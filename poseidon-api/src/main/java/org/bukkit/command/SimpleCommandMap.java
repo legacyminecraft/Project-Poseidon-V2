@@ -1,6 +1,7 @@
 package org.bukkit.command;
 
 import org.bukkit.Server;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -152,6 +153,20 @@ public class SimpleCommandMap implements CommandMap {
         aliases.clear();
         setDefaultCommands(server);
     }
+
+    // Poseidon start
+    public synchronized void unregisterAll(Plugin plugin) {
+        Iterator<Map.Entry<String, Command>> iterator = knownCommands.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Command> entry = iterator.next();
+            if (entry.getValue() instanceof PluginCommand command && command.getPlugin() == plugin) {
+                iterator.remove();
+                aliases.remove(entry.getKey());
+                command.unregister(this);
+            }
+        }
+    }
+    // Poseidon end
 
     public @Nullable Command getCommand(String name) {
         return knownCommands.get(name.toLowerCase());

@@ -3,6 +3,7 @@ package com.legacyminecraft.poseidon.network.protocol;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketCodec;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketDecoder;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketEncoder;
+import org.bukkit.plugin.Plugin;
 
 /**
  * Represents a protocol manager which can be used to register and unregister
@@ -99,4 +100,6 @@ public interface ProtocolManager {
      *         packet with this class was registered
      */
     <P extends DuplexPacket> boolean unregisterDuplexPacket(Class<P> packetClass);
+
+    int unregisterAll(Plugin plugin);
 }
