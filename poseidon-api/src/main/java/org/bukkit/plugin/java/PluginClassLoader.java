@@ -2,10 +2,12 @@ package org.bukkit.plugin.java;
 
 import org.bukkit.plugin.PluginDescriptionFile;
 
+import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -61,4 +63,22 @@ public class PluginClassLoader extends URLClassLoader {
     public Set<String> getClasses() {
         return classes.keySet();
     }
+
+    // Poseidon start
+    Set<Class<?>> getOwnClasses() {
+        Set<Class<?>> own = new HashSet<>();
+        for (Class<?> clazz : classes.values()) {
+            if (clazz.getClassLoader() == this) {
+                own.add(clazz);
+            }
+        }
+        return own;
+    }
+
+    @Override
+    public void close() throws IOException {
+        classes.clear();
+        super.close();
+    }
+    // Poseidon end
 }

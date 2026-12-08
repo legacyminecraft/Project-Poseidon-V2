@@ -10,6 +10,7 @@ import com.legacyminecraft.poseidon.messaging.StandardMessenger;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
 import com.legacyminecraft.poseidon.performance.spark.PoseidonSpark;
+import com.legacyminecraft.poseidon.plugin.PluginReloader;
 import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
@@ -195,6 +196,8 @@ public final class CraftServer implements Server {
         } else {
             pluginFolder.mkdir();
         }
+
+        PluginReloader.ensureUpdateDirectory(pluginFolder);
     }
 
     public void enablePlugins(PluginLoadOrder type) {
@@ -217,7 +220,13 @@ public final class CraftServer implements Server {
         pluginManager.disablePlugins();
     }
 
-    private void loadPlugin(Plugin plugin) {
+    // Poseidon start
+    public void registerServerAliases() {
+        commandMap.registerServerAliases();
+    }
+    // Poseidon end
+
+    public void loadPlugin(Plugin plugin) { // Poseidon - private -> public
         try {
             pluginManager.enablePlugin(plugin);
 
