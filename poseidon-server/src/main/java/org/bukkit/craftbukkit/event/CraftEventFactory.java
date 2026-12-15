@@ -1,6 +1,7 @@
 package org.bukkit.craftbukkit.event;
 
 import com.legacyminecraft.poseidon.event.entity.ItemDespawnEvent;
+import com.legacyminecraft.poseidon.event.entity.SpawnerSpawnEvent;
 import net.minecraft.server.ChunkCoordinates;
 import net.minecraft.server.EntityChicken;
 import net.minecraft.server.EntityCow;
@@ -29,6 +30,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.CreatureSpawner;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.block.CraftBlock;
@@ -189,6 +191,21 @@ public class CraftEventFactory {
 
         return event;
     }
+
+    // Poseidon start
+    /**
+     * SpawnerSpawnEvent
+     */
+    public static SpawnerSpawnEvent callSpawnerSpawnEvent(net.minecraft.server.Entity spawnee, int spawnerX, int spawnerY, int spawnerZ) {
+        org.bukkit.entity.Entity entity = spawnee.getBukkitEntity();
+        BlockState state = entity.getWorld().getBlockAt(spawnerX, spawnerY, spawnerZ).getState();
+        CreatureSpawner spawner = state instanceof CreatureSpawner ? (CreatureSpawner) state : null;
+
+        SpawnerSpawnEvent event = new SpawnerSpawnEvent(entity, spawner);
+        entity.getServer().getPluginManager().callEvent(event);
+        return event;
+    }
+    // Poseidon end
 
     /**
      * CreatureSpawnEvent
