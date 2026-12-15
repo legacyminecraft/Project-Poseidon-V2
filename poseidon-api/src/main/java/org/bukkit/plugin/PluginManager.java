@@ -169,6 +169,10 @@ public interface PluginManager {
      */
     void disablePlugin(Plugin plugin);
 
+    // Poseidon start
+    void unloadPlugin(Plugin plugin);
+    // Poseidon end
+
     /**
      * Gets a {@link Permission} from its fully qualified name
      *

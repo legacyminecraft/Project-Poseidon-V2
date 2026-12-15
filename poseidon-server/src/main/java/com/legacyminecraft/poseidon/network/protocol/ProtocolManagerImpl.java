@@ -5,6 +5,7 @@ import com.legacyminecraft.poseidon.network.protocol.codec.PacketCodec;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketDecoder;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketEncoder;
 import net.minecraft.server.*;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -127,6 +128,23 @@ public final class ProtocolManagerImpl implements ProtocolManager {
 
         synchronized (this) {
             return internalUnregisterOutbound(packetClass) || internalUnregisterInbound(packetClass);
+        }
+    }
+
+    @Override
+    public int unregisterAll(Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+
+        ClassLoader loader = plugin.getClass().getClassLoader();
+        if (loader == null || loader == ProtocolManagerImpl.class.getClassLoader()) {
+            return 0;
+        }
+
+        synchronized (this) {
+            int before = this.outboundRegistrations.size() + this.inboundRegistrations.size();
+            this.outboundRegistrations.keySet().removeIf(packetClass -> packetClass.getClassLoader() == loader);
+            this.inboundRegistrations.values().removeIf(registration -> registration.packetClass().getClassLoader() == loader);
+            return before - this.outboundRegistrations.size() - this.inboundRegistrations.size();
         }
     }
 

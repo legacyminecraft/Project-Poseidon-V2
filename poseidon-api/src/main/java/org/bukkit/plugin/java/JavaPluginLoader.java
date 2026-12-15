@@ -7,6 +7,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventException;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockBurnEvent;
@@ -1087,9 +1088,11 @@ public class JavaPluginLoader implements PluginLoader {
                 loaders.put(pluginName, (PluginClassLoader) jPlugin.getClassLoader());
             }
 
+            jPlugin.enableFailure = null; // Poseidon
             try {
                 jPlugin.setEnabled(true);
             } catch (Throwable ex) {
+                jPlugin.enableFailure = ex; // Poseidon
                 server.getLogger().log(Level.SEVERE, "Error occurred while enabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
@@ -1126,4 +1129,76 @@ public class JavaPluginLoader implements PluginLoader {
             }
         }
     }
+
+    // Poseidon start
+    public File getPluginFile(Plugin plugin) {
+        if (!(plugin instanceof JavaPlugin jPlugin)) {
+            throw new IllegalArgumentException("Plugin is not associated with this PluginLoader");
+        }
+
+        return jPlugin.getFile();
+    }
+
+    public @Nullable Throwable getEnableFailure(Plugin plugin) {
+        if (!(plugin instanceof JavaPlugin jPlugin)) {
+            throw new IllegalArgumentException("Plugin is not associated with this PluginLoader");
+        }
+
+        return jPlugin.enableFailure;
+    }
+
+    @Override
+    public void unloadPlugin(Plugin plugin) {
+        if (!(plugin instanceof JavaPlugin jPlugin)) {
+            throw new IllegalArgumentException("Plugin is not associated with this PluginLoader");
+        }
+
+        if (plugin.isEnabled()) {
+            throw new IllegalStateException("Plugin must be disabled before it is unloaded");
+        }
+
+        ClassLoader cloader = jPlugin.getClassLoader();
+        String pluginName = jPlugin.getDescription().getName();
+
+        if (loaders.get(pluginName) == cloader) {
+            loaders.remove(pluginName);
+        }
+
+        if (!(cloader instanceof PluginClassLoader loader)) {
+            return;
+        }
+
+        for (Class<?> clazz : loader.getOwnClasses()) {
+            classes.remove(clazz.getName(), clazz);
+        }
+
+        discardHandlerLists(loader);
+
+        try {
+            loader.close();
+        } catch (IOException ex) {
+            server.getLogger().log(Level.WARNING, "Could not close the class loader of " + plugin.getDescription().getFullName() + ": " + ex.getMessage(), ex);
+        }
+    }
+
+    private void discardHandlerLists(PluginClassLoader loader) {
+        for (Class<?> clazz : loader.getOwnClasses()) {
+            if (!Event.class.isAssignableFrom(clazz)) {
+                continue;
+            }
+
+            try {
+                Method method = clazz.getDeclaredMethod("getHandlerList");
+                method.setAccessible(true);
+                if (method.invoke(null) instanceof HandlerList list) {
+                    HandlerList.discard(list);
+                }
+            } catch (NoSuchMethodException ignored) {
+                // Inherit list of parent event
+            } catch (Throwable ex) {
+                server.getLogger().log(Level.FINE, "Could not discard the handler list of " + clazz.getName(), ex);
+            }
+        }
+    }
+    // Poseidon end
 }

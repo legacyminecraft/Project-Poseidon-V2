@@ -63,6 +63,20 @@ public class HandlerList {
         }
     }
 
+    // Poseidon start
+    public static void discard(HandlerList list) {
+        synchronized (allLists) {
+            allLists.remove(list);
+        }
+        synchronized (list) {
+            for (List<RegisteredListener> slot : list.handlerslots.values()) {
+                slot.clear();
+            }
+            list.handlers = null;
+        }
+    }
+    // Poseidon end
+
     /**
      * Unregister a specific plugin's listeners from all handler lists.
      *

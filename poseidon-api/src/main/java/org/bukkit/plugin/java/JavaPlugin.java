@@ -30,6 +30,7 @@ public abstract class JavaPlugin implements Plugin {
     private ClassLoader classLoader = null;
     private Configuration config = null;
     private boolean naggable = true;
+    @Nullable Throwable enableFailure = null;
     //private EbeanServer ebean = null; // Poseidon
 
     public JavaPlugin() {}

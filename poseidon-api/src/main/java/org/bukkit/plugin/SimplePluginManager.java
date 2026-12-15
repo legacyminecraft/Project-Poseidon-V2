@@ -12,6 +12,8 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.permissions.Permissible;
 import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionAttachment;
+import org.bukkit.permissions.PermissionAttachmentInfo;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.util.FileUtil;
 import org.jspecify.annotations.Nullable;
@@ -477,9 +479,89 @@ public final class SimplePluginManager implements PluginManager {
         }
     }
 
+    // Poseidon start
+    @Override
+    public void unloadPlugin(final Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+
+        String fullName = plugin.getDescription().getFullName();
+
+        disablePlugin(plugin);
+
+        synchronized (this) {
+            plugins.remove(plugin);
+            lookupNames.remove(plugin.getDescription().getName(), plugin);
+        }
+
+        try {
+            commandMap.unregisterAll(plugin);
+        } catch (Throwable ex) {
+            server.getLogger().log(Level.SEVERE, "Error occurred while unregistering commands for " + fullName + ": " + ex.getMessage(), ex);
+        }
+
+        try {
+            List<Permission> declared = plugin.getDescription().getPermissions();
+            if (declared != null) {
+                for (Permission permission : declared) {
+                    removePermission(permission);
+                }
+            }
+        } catch (Throwable ex) {
+            server.getLogger().log(Level.SEVERE, "Error occurred while unregistering permissions for " + fullName + ": " + ex.getMessage(), ex);
+        }
+
+        try {
+            removeAttachments(plugin);
+        } catch (Throwable ex) {
+            server.getLogger().log(Level.SEVERE, "Error occurred while removing permission attachments for " + fullName + ": " + ex.getMessage(), ex);
+        }
+
+        unregisterPackets(plugin);
+
+        try {
+            plugin.getPluginLoader().unloadPlugin(plugin);
+        } catch (Throwable ex) {
+            server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unloading " + fullName + ": " + ex.getMessage(), ex);
+        }
+
+        HandlerList.bakeAll();
+    }
+
+    private void unregisterPackets(Plugin plugin) {
+        try {
+            server.getProtocolManager().unregisterAll(plugin);
+        } catch (Throwable ex) {
+            server.getLogger().log(Level.SEVERE, "Error occurred while unregistering packets for " + plugin.getDescription().getFullName() + ": " + ex.getMessage(), ex);
+        }
+    }
+
+    private void removeAttachments(Plugin plugin) {
+        List<Permissible> permissibles = new ArrayList<>(List.of(server.getOnlinePlayers()));
+        permissibles.add(server.getConsoleSender());
+
+        for (Permissible permissible : permissibles) {
+            // Several permissions can share one attachment collect them first
+            Set<PermissionAttachment> owned = new HashSet<>();
+            for (PermissionAttachmentInfo info : permissible.getEffectivePermissions()) {
+                PermissionAttachment attachment = info.getAttachment();
+                if (attachment != null && attachment.getPlugin() == plugin) {
+                    owned.add(attachment);
+                }
+            }
+
+            for (PermissionAttachment attachment : owned) {
+                permissible.removeAttachment(attachment);
+            }
+        }
+    }
+    // Poseidon end
+
     public void clearPlugins() {
         synchronized (this) {
             disablePlugins();
+            for (Plugin plugin : plugins) { // Poseidon - a reload loads the plugins again so their packets have to go
+                unregisterPackets(plugin);
+            }
             plugins.clear();
             lookupNames.clear();
             HandlerList.unregisterAll(); // Poseidon
@@ -632,7 +714,18 @@ public final class SimplePluginManager implements PluginManager {
     }
 
     public void removePermission(String name) {
-        permissions.remove(name);
+        // Poseidon start
+        Permission removed = permissions.remove(name);
+
+        if (removed != null) {
+            if (defaultPerms.get(true).remove(removed)) {
+                dirtyPermissibles(true);
+            }
+            if (defaultPerms.get(false).remove(removed)) {
+                dirtyPermissibles(false);
+            }
+        }
+        // Poseidon end
     }
 
     public void recalculatePermissionDefaults(Permission perm) {

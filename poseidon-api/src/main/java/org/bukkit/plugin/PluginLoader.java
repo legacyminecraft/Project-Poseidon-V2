@@ -91,4 +91,9 @@ public interface PluginLoader {
      * @param plugin Plugin to disable
      */
     void disablePlugin(Plugin plugin);
+
+    // Poseidon start
+    default void unloadPlugin(Plugin plugin) {
+    }
+    // Poseidon end
 }
