@@ -1,393 +1,609 @@
 package org.bukkit.craftbukkit.scheduler;
 
-import org.bukkit.craftbukkit.CraftServer;
+import com.google.common.base.Preconditions;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scheduler.BukkitWorker;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.TreeMap;
+import java.util.PriorityQueue;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Future;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
+import java.util.function.Predicate;
 import java.util.logging.Level;
-import java.util.logging.Logger;
 
-public class CraftScheduler implements BukkitScheduler, Runnable {
+/**
+ * The fundamental concepts for this implementation:
+ * <ul>
+ * <li>Main thread owns {@link #head} and {@link #currentTick}, but it may be
+ *     read from any thread</li>
+ * <li>Main thread exclusively controls {@link #temp} and {@link #pending}.
+ *     They are never to be accessed outside of the main thread; alternatives
+ *     exist to prevent locking.</li>
+ * <li>{@link #head} to {@link #tail} act as a linked list/queue, with 1
+ *     consumer and infinite producers. Adding to the tail is atomic and very
+ *     efficient; utility method is {@link #handle(CraftTask, long)} or
+ *     {@link #addTask(CraftTask)}.</li>
+ * <li>Changing the period on a task is delicate. Any future task needs to
+ *     notify waiting threads. Async tasks must be synchronized to make sure
+ *     that any thread that's finishing will remove itself from
+ *     {@link #runners}. Another utility method is provided for this,
+ *     {@link #cancelTask(int)}</li>
+ * <li>{@link #runners} provides a moderately up-to-date view of active tasks.
+ *     If the linked head to tail set is read, all remaining tasks that were
+ *     active at the time execution started will be located in runners.</li>
+ * <li>Async tasks are responsible for removing themselves from runners</li>
+ * <li>Sync tasks are only to be removed from runners on the main thread when
+ *     coupled with a removal from pending and temp.</li>
+ * <li>Most of the design in this scheduler relies on queuing special tasks to
+ *     perform any data changes on the main thread. When executed from inside
+ *     a synchronous method, the scheduler will be updated before next
+ *     execution by virtue of the frequent {@link #parsePending()} calls.</li>
+ * </ul>
+ * Async tasks are delegated to a separate {@link CraftAsyncScheduler}, so
+ * they are never processed by the main thread.
+ */
+public class CraftScheduler implements BukkitScheduler {
 
-    private static final Logger logger = Logger.getLogger("Minecraft");
-
-    private final CraftServer server;
-
-    private final CraftThreadManager craftThreadManager = new CraftThreadManager();
-
-    private final LinkedList<CraftTask> mainThreadQueue = new LinkedList<>();
-    private final LinkedList<CraftTask> syncedTasks = new LinkedList<>();
-
-    private final TreeMap<CraftTask, Boolean> schedulerQueue = new TreeMap<>();
-
-    private final Object currentTickSync = new Object();
-    private Long currentTick = 0L;
-
-    // This lock locks the mainThreadQueue and the currentTick value
-    private final Lock mainThreadLock = new ReentrantLock();
-    private final Lock syncedTasksLock = new ReentrantLock();
-
-    public void run() {
-
-        while (true) {
-            boolean stop = false;
-            long firstTick = -1;
-            long currentTick = -1;
-            CraftTask first = null;
-            do {
-                synchronized (this.schedulerQueue) {
-                    first = null;
-                    if (!this.schedulerQueue.isEmpty()) {
-                        first = this.schedulerQueue.firstKey();
-                        if (first != null) {
-                            currentTick = getCurrentTick();
-
-                            firstTick = first.getExecutionTick();
-
-                            if (currentTick >= firstTick) {
-                                this.schedulerQueue.remove(first);
-                                processTask(first);
-                                if (first.getPeriod() >= 0) {
-                                    first.updateExecution();
-                                    this.schedulerQueue.put(first, first.isSync());
-                                }
-                            } else {
-                                stop = true;
-                            }
-                        } else {
-                            stop = true;
-                        }
-                    } else {
-                        stop = true;
-                    }
-                }
-            } while (!stop);
-
-            long sleepTime = 0;
-            if (first == null) {
-                sleepTime = 60000L;
-            } else {
-                currentTick = getCurrentTick();
-                sleepTime = (firstTick - currentTick) * 50 + 25;
-            }
-
-            if (sleepTime < 50L) {
-                sleepTime = 50L;
-            } else if (sleepTime > 60000L) {
-                sleepTime = 60000L;
-            }
-
-            synchronized (this.schedulerQueue) {
-                try {
-                    this.schedulerQueue.wait(sleepTime);
-                } catch (InterruptedException ie) {}
-            }
+    /**
+     * The start ID for the counter.
+     */
+    private static final int START_ID = 1;
+    /**
+     * Increment the {@link #ids} field and reset it to the {@link #START_ID}
+     * if it reaches {@link Integer#MAX_VALUE}.
+     */
+    private static final IntUnaryOperator INCREMENT_IDS = previous -> {
+        // We reached the end, go back to the start!
+        if (previous == Integer.MAX_VALUE) {
+            return CraftScheduler.START_ID;
         }
+        return previous + 1;
+    };
+    /**
+     * Counter for IDs. Order doesn't matter, only uniqueness.
+     */
+    private final AtomicInteger ids = new AtomicInteger(CraftScheduler.START_ID);
+    /**
+     * Current head of linked-list. This reference is always stale,
+     * {@link CraftTask#getNext()} is the live reference.
+     */
+    private volatile CraftTask head = new CraftTask();
+    /**
+     * Tail of a linked-list. AtomicReference only matters when adding to
+     * queue.
+     */
+    private final AtomicReference<CraftTask> tail = new AtomicReference<>(this.head);
+    /**
+     * Main thread logic only.
+     */
+    final PriorityQueue<CraftTask> pending = new PriorityQueue<>(10,
+            Comparator.comparingLong(CraftTask::getNextRun)
+                    // If the tasks should run on the same tick they should be run FIFO
+                    .thenComparingLong(CraftTask::getCreatedAt));
+    /**
+     * Main thread logic only.
+     */
+    private final List<CraftTask> temp = new ArrayList<>();
+    /**
+     * These are tasks that are currently active. It's provided for 'viewing'
+     * the current state.
+     */
+    final ConcurrentHashMap<Integer, CraftTask> runners = new ConcurrentHashMap<>();
+    /**
+     * The sync task that is currently running on the main thread.
+     */
+    private volatile @Nullable CraftTask currentTask = null;
+    volatile int currentTick = -1;
+
+    private final CraftScheduler asyncScheduler;
+    private final boolean isAsyncScheduler;
+
+    public CraftScheduler() {
+        this(false);
     }
 
-    void processTask(CraftTask task) {
-        if (task.isSync()) {
-            addToMainThreadQueue(task);
-        } else {
-            this.craftThreadManager.executeTask(task.getTask(), task.getOwner(), task.getIdNumber());
-        }
+    CraftScheduler(boolean isAsync) {
+        this.isAsyncScheduler = isAsync;
+        this.asyncScheduler = isAsync ? this : new CraftAsyncScheduler();
     }
 
-    public CraftScheduler(CraftServer server) {
-        this.server = server;
-
-        Thread t = new Thread(this);
-        t.setName("CraftScheduler"); // Poseidon
-        t.start();
-
-    }
-
-    // If the main thread cannot obtain the lock, it doesn't wait
-    public void mainThreadHeartbeat(long currentTick) {
-        if (this.syncedTasksLock.tryLock()) {
-            try {
-                if (this.mainThreadLock.tryLock()) {
-                    try {
-                        this.currentTick = currentTick;
-                        while (!this.mainThreadQueue.isEmpty()) {
-                            this.syncedTasks.addLast(this.mainThreadQueue.removeFirst());
-                        }
-                    } finally {
-                        this.mainThreadLock.unlock();
-                    }
-                }
-                long breakTime = System.currentTimeMillis() + 35; // max time spent in loop = 35ms
-                while (!this.syncedTasks.isEmpty() && System.currentTimeMillis() <= breakTime) {
-                    CraftTask task = this.syncedTasks.removeFirst();
-                    try {
-                        task.getTask().run();
-                    } catch (Throwable t) {
-                        // Bad plugin!
-                        logger.log(Level.WARNING, "Task of '" + task.getOwner().getDescription().getName() + "' generated an exception", t);
-                        synchronized (this.schedulerQueue) {
-                            this.schedulerQueue.remove(task);
-                        }
-                    }
-                }
-            } finally {
-                this.syncedTasksLock.unlock();
-            }
-        }
-    }
-
-    long getCurrentTick() {
-        this.mainThreadLock.lock();
-        long tempTick = 0;
-        try {
-            tempTick = this.currentTick;
-        } finally {
-            this.mainThreadLock.unlock();
-        }
-        return tempTick;
-    }
-
-    void addToMainThreadQueue(CraftTask task) {
-        this.mainThreadLock.lock();
-        try {
-            this.mainThreadQueue.addLast(task);
-        } finally {
-            this.mainThreadLock.unlock();
-        }
-    }
-
-    void wipeSyncedTasks() {
-        this.syncedTasksLock.lock();
-        try {
-            this.syncedTasks.clear();
-        } finally {
-            this.syncedTasksLock.unlock();
-        }
-    }
-
-    void wipeMainThreadQueue() {
-        this.mainThreadLock.lock();
-        try {
-            this.mainThreadQueue.clear();
-        } finally {
-            this.mainThreadLock.unlock();
-        }
-    }
-
-    public int scheduleSyncDelayedTask(Plugin plugin, Runnable task, long delay) {
-        return scheduleSyncRepeatingTask(plugin, task, delay, -1);
-    }
-
-    public int scheduleSyncDelayedTask(Plugin plugin, Runnable task) {
+    @Override
+    public int scheduleSyncDelayedTask(final Plugin plugin, final Runnable task) {
         return scheduleSyncDelayedTask(plugin, task, 0L);
     }
 
-    public int scheduleSyncRepeatingTask(Plugin plugin, Runnable task, long delay, long period) {
-        if (plugin == null) {
-            throw new IllegalArgumentException("Plugin cannot be null");
-        }
-        if (task == null) {
-            throw new IllegalArgumentException("Task cannot be null");
-        }
-        if (delay < 0) {
-            throw new IllegalArgumentException("Delay cannot be less than 0");
-        }
-
-        CraftTask newTask = new CraftTask(plugin, task, true, getCurrentTick() + delay, period);
-
-        synchronized (this.schedulerQueue) {
-            this.schedulerQueue.put(newTask, true);
-            this.schedulerQueue.notify();
-        }
-        return newTask.getIdNumber();
+    @Override
+    public BukkitTask runTask(Plugin plugin, Runnable runnable) {
+        return runTaskLater(plugin, runnable, 0L);
     }
 
-    public int scheduleAsyncDelayedTask(Plugin plugin, Runnable task, long delay) {
-        return scheduleAsyncRepeatingTask(plugin, task, delay, -1);
+    @Override
+    public void runTask(Plugin plugin, Consumer<? super BukkitTask> task) throws IllegalArgumentException {
+        runTaskLater(plugin, task, 0L);
     }
 
-    public int scheduleAsyncDelayedTask(Plugin plugin, Runnable task) {
+    @Deprecated
+    @Override
+    public int scheduleAsyncDelayedTask(final Plugin plugin, final Runnable task) {
         return scheduleAsyncDelayedTask(plugin, task, 0L);
     }
 
-    public int scheduleAsyncRepeatingTask(Plugin plugin, Runnable task, long delay, long period) {
-        if (plugin == null) {
-            throw new IllegalArgumentException("Plugin cannot be null");
-        }
-        if (task == null) {
-            throw new IllegalArgumentException("Task cannot be null");
-        }
-        if (delay < 0) {
-            throw new IllegalArgumentException("Delay cannot be less than 0");
-        }
-
-        CraftTask newTask = new CraftTask(plugin, task, false, getCurrentTick() + delay, period);
-
-        synchronized (this.schedulerQueue) {
-            this.schedulerQueue.put(newTask, false);
-            this.schedulerQueue.notify();
-        }
-        return newTask.getIdNumber();
+    @Override
+    public BukkitTask runTaskAsynchronously(Plugin plugin, Runnable runnable) {
+        return runTaskLaterAsynchronously(plugin, runnable, 0L);
     }
 
-    public <T> Future<T> callSyncMethod(Plugin plugin, Callable<T> task) {
-        CraftFuture<T> craftFuture = new CraftFuture<>(this, task);
-        synchronized (craftFuture) {
-            int taskId = scheduleSyncDelayedTask(plugin, craftFuture);
-            craftFuture.setTaskId(taskId);
-        }
-        return craftFuture;
+    @Override
+    public void runTaskAsynchronously(Plugin plugin, Consumer<? super BukkitTask> task)
+            throws IllegalArgumentException {
+        runTaskLaterAsynchronously(plugin, task, 0L);
     }
 
-    public void cancelTask(int taskId) {
-        this.syncedTasksLock.lock();
-        try {
-            synchronized (this.schedulerQueue) {
-                this.mainThreadLock.lock();
-                try {
-                    Iterator<CraftTask> itr = this.schedulerQueue.keySet().iterator();
-                    while (itr.hasNext()) {
-                        CraftTask current = itr.next();
-                        if (current.getIdNumber() == taskId) {
-                            itr.remove();
-                        }
-                    }
-                    itr = this.mainThreadQueue.iterator();
-                    while (itr.hasNext()) {
-                        CraftTask current = itr.next();
-                        if (current.getIdNumber() == taskId) {
-                            itr.remove();
-                        }
-                    }
-                    itr = this.syncedTasks.iterator();
-                    while (itr.hasNext()) {
-                        CraftTask current = itr.next();
-                        if (current.getIdNumber() == taskId) {
-                            itr.remove();
-                        }
-                    }
-                } finally {
-                    this.mainThreadLock.unlock();
+    @Override
+    public int scheduleSyncDelayedTask(final Plugin plugin, final Runnable task, final long delay) {
+        return scheduleSyncRepeatingTask(plugin, task, delay, CraftTask.NO_REPEATING);
+    }
+
+    @Override
+    public BukkitTask runTaskLater(Plugin plugin, Runnable runnable, long delay) {
+        return runTaskTimer(plugin, runnable, delay, CraftTask.NO_REPEATING);
+    }
+
+    @Override
+    public void runTaskLater(Plugin plugin, Consumer<? super BukkitTask> task, long delay)
+            throws IllegalArgumentException {
+        runTaskTimer(plugin, task, delay, CraftTask.NO_REPEATING);
+    }
+
+    @Deprecated
+    @Override
+    public int scheduleAsyncDelayedTask(final Plugin plugin, final Runnable task, final long delay) {
+        return scheduleAsyncRepeatingTask(plugin, task, delay, CraftTask.NO_REPEATING);
+    }
+
+    @Override
+    public BukkitTask runTaskLaterAsynchronously(Plugin plugin, Runnable runnable, long delay) {
+        return runTaskTimerAsynchronously(plugin, runnable, delay, CraftTask.NO_REPEATING);
+    }
+
+    @Override
+    public void runTaskLaterAsynchronously(Plugin plugin, Consumer<? super BukkitTask> task, long delay)
+            throws IllegalArgumentException {
+        runTaskTimerAsynchronously(plugin, task, delay, CraftTask.NO_REPEATING);
+    }
+
+    @Override
+    public void runTaskTimerAsynchronously(Plugin plugin, Consumer<? super BukkitTask> task, long delay,
+            long period) throws IllegalArgumentException {
+        runTaskTimerAsynchronously(plugin, (Object) task, delay, period);
+    }
+
+    @Override
+    public int scheduleSyncRepeatingTask(final Plugin plugin, final Runnable runnable, long delay, long period) {
+        return runTaskTimer(plugin, runnable, delay, period).getTaskId();
+    }
+
+    @Override
+    public BukkitTask runTaskTimer(Plugin plugin, Runnable runnable, long delay, long period) {
+        return runTaskTimer(plugin, (Object) runnable, delay, period);
+    }
+
+    @Override
+    public void runTaskTimer(Plugin plugin, Consumer<? super BukkitTask> task, long delay, long period)
+            throws IllegalArgumentException {
+        runTaskTimer(plugin, (Object) task, delay, period);
+    }
+
+    public BukkitTask runTaskTimer(Plugin plugin, Object runnable, long delay, long period) {
+        CraftScheduler.validate(plugin, runnable);
+        return handle(new CraftTask(plugin, runnable, nextId(), CraftScheduler.sanitizePeriod(period)),
+                Math.max(delay, 0L));
+    }
+
+    @Deprecated
+    @Override
+    public int scheduleAsyncRepeatingTask(final Plugin plugin, final Runnable runnable, long delay, long period) {
+        return runTaskTimerAsynchronously(plugin, runnable, delay, period).getTaskId();
+    }
+
+    @Override
+    public BukkitTask runTaskTimerAsynchronously(Plugin plugin, Runnable runnable, long delay, long period) {
+        return runTaskTimerAsynchronously(plugin, (Object) runnable, delay, period);
+    }
+
+    public BukkitTask runTaskTimerAsynchronously(Plugin plugin, Object runnable, long delay, long period) {
+        CraftScheduler.validate(plugin, runnable);
+        CraftTask task = new CraftAsyncTask(this.asyncScheduler.runners, plugin, runnable, nextId(),
+                CraftScheduler.sanitizePeriod(period));
+        return handle(task, Math.max(delay, 0L));
+    }
+
+    @Override
+    public <T> Future<T> callSyncMethod(final Plugin plugin, final Callable<T> task) {
+        CraftScheduler.validate(plugin, task);
+        final CraftFuture<T> future = new CraftFuture<>(task, plugin, nextId());
+        handle(future, 0L);
+        return future;
+    }
+
+    @Override
+    public void cancelTask(final int taskId) {
+        if (taskId <= 0) {
+            return;
+        }
+        if (!this.isAsyncScheduler) {
+            this.asyncScheduler.cancelTask(taskId);
+        }
+        CraftTask task = this.runners.get(taskId);
+        if (task != null) {
+            task.cancel0();
+        }
+        task = new CraftTask(new Runnable() {
+            @Override
+            public void run() {
+                if (!check(CraftScheduler.this.temp)) {
+                    check(CraftScheduler.this.pending);
                 }
             }
-        } finally {
-            this.syncedTasksLock.unlock();
-        }
 
-        this.craftThreadManager.interruptTask(taskId);
-    }
-
-    public void cancelTasks(Plugin plugin) {
-        this.syncedTasksLock.lock();
-        try {
-            synchronized (this.schedulerQueue) {
-                this.mainThreadLock.lock();
-                try {
-                    Iterator<CraftTask> itr = this.schedulerQueue.keySet().iterator();
-                    while (itr.hasNext()) {
-                        CraftTask current = itr.next();
-                        if (current.getOwner().equals(plugin)) {
-                            itr.remove();
+            private boolean check(final Iterable<CraftTask> collection) {
+                final Iterator<CraftTask> tasks = collection.iterator();
+                while (tasks.hasNext()) {
+                    final CraftTask task = tasks.next();
+                    if (task.getTaskId() == taskId) {
+                        task.cancel0();
+                        tasks.remove();
+                        if (task.isSync()) {
+                            CraftScheduler.this.runners.remove(taskId);
                         }
+                        return true;
                     }
-                    itr = this.mainThreadQueue.iterator();
-                    while (itr.hasNext()) {
-                        CraftTask current = itr.next();
-                        if (current.getOwner().equals(plugin)) {
-                            itr.remove();
-                        }
-                    }
-                    itr = this.syncedTasks.iterator();
-                    while (itr.hasNext()) {
-                        CraftTask current = itr.next();
-                        if (current.getOwner().equals(plugin)) {
-                            itr.remove();
-                        }
-                    }
-                } finally {
-                    this.mainThreadLock.unlock();
                 }
+                return false;
             }
-        } finally {
-            this.syncedTasksLock.unlock();
+        });
+        handle(task, 0L);
+        for (CraftTask taskPending = this.head.getNext(); taskPending != null; taskPending = taskPending.getNext()) {
+            if (taskPending == task) {
+                return;
+            }
+            if (taskPending.getTaskId() == taskId) {
+                taskPending.cancel0();
+            }
         }
-
-        this.craftThreadManager.interruptTasks(plugin);
     }
 
+    @Override
+    public void cancelTasks(final Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "Cannot cancel tasks of null plugin");
+        cancelTasks(owner -> owner.equals(plugin));
+    }
+
+    @Override
     public void cancelAllTasks() {
-        synchronized (this.schedulerQueue) {
-            this.schedulerQueue.clear();
+        cancelTasks(owner -> true);
+    }
+
+    void cancelTasks(final Predicate<Plugin> filter) {
+        if (!this.isAsyncScheduler) {
+            this.asyncScheduler.cancelTasks(filter);
         }
-        wipeMainThreadQueue();
-        wipeSyncedTasks();
+        final CraftTask task = new CraftTask(new Runnable() {
+            @Override
+            public void run() {
+                check(CraftScheduler.this.pending);
+                check(CraftScheduler.this.temp);
+            }
 
-        this.craftThreadManager.interruptAllTasks();
-    }
-
-    public boolean isCurrentlyRunning(int taskId) {
-        return this.craftThreadManager.isAlive(taskId);
-    }
-
-    public boolean isQueued(int taskId) {
-        synchronized (this.schedulerQueue) {
-            Iterator<CraftTask> itr = this.schedulerQueue.keySet().iterator();
-            while (itr.hasNext()) {
-                CraftTask current = itr.next();
-                if (current.getIdNumber() == taskId) {
-                    return true;
+            void check(final Iterable<CraftTask> collection) {
+                final Iterator<CraftTask> tasks = collection.iterator();
+                while (tasks.hasNext()) {
+                    final CraftTask task = tasks.next();
+                    if (filter.test(task.getOwner())) {
+                        task.cancel0();
+                        tasks.remove();
+                        if (task.isSync()) {
+                            CraftScheduler.this.runners.remove(task.getTaskId());
+                        }
+                    }
                 }
             }
+        });
+        handle(task, 0L);
+        for (CraftTask taskPending = this.head.getNext(); taskPending != null; taskPending = taskPending.getNext()) {
+            if (taskPending == task) {
+                break;
+            }
+            if (taskPending.getTaskId() != -1 && filter.test(taskPending.getOwner())) {
+                taskPending.cancel0();
+            }
+        }
+        for (CraftTask runner : this.runners.values()) {
+            if (filter.test(runner.getOwner())) {
+                runner.cancel0();
+            }
+        }
+    }
+
+    @Override
+    public boolean isCurrentlyRunning(final int taskId) {
+        if (!this.isAsyncScheduler && this.asyncScheduler.isCurrentlyRunning(taskId)) {
+            return true;
+        }
+        final CraftTask task = this.runners.get(taskId);
+        if (task == null) {
             return false;
         }
+        if (task.isSync()) {
+            return task == this.currentTask;
+        }
+        final CraftAsyncTask asyncTask = (CraftAsyncTask) task;
+        synchronized (asyncTask.getWorkers()) {
+            return !asyncTask.getWorkers().isEmpty();
+        }
     }
 
+    @Override
+    public boolean isQueued(final int taskId) {
+        if (taskId <= 0) {
+            return false;
+        }
+        if (!this.isAsyncScheduler && this.asyncScheduler.isQueued(taskId)) {
+            return true;
+        }
+        for (CraftTask task = this.head.getNext(); task != null; task = task.getNext()) {
+            if (task.getTaskId() == taskId) {
+                return task.getPeriod() >= CraftTask.NO_REPEATING; // The task will run
+            }
+        }
+        CraftTask task = this.runners.get(taskId);
+        return task != null && task.getPeriod() >= CraftTask.NO_REPEATING;
+    }
+
+    @Override
     public List<BukkitWorker> getActiveWorkers() {
-        synchronized (this.craftThreadManager.workers) {
-            List<BukkitWorker> workerList = new ArrayList<>(this.craftThreadManager.workers.size());
-            Iterator<CraftWorker> itr = this.craftThreadManager.workers.iterator();
-
-            while (itr.hasNext()) {
-                workerList.add(itr.next());
-            }
-            return workerList;
+        if (!this.isAsyncScheduler) {
+            return this.asyncScheduler.getActiveWorkers();
         }
+        final List<BukkitWorker> workers = new ArrayList<>();
+        for (final CraftTask taskObj : this.runners.values()) {
+            // Iterator will be a best-effort (may fail to grab very new values) if called from an async thread
+            if (taskObj.isSync()) {
+                continue;
+            }
+            final CraftAsyncTask task = (CraftAsyncTask) taskObj;
+            synchronized (task.getWorkers()) {
+                // This will never have an issue with stale threads; it's state-safe
+                workers.addAll(task.getWorkers());
+            }
+        }
+        return workers;
     }
 
+    @Override
     public List<BukkitTask> getPendingTasks() {
-        List<CraftTask> taskList = null;
-        this.syncedTasksLock.lock();
-        try {
-            synchronized (this.schedulerQueue) {
-                this.mainThreadLock.lock();
-                try {
-                    taskList = new ArrayList<>(this.mainThreadQueue.size() + this.syncedTasks.size() + this.schedulerQueue.size());
-                    taskList.addAll(this.mainThreadQueue);
-                    taskList.addAll(this.syncedTasks);
-                    taskList.addAll(this.schedulerQueue.keySet());
-                } finally {
-                    this.mainThreadLock.unlock();
-                }
+        final List<CraftTask> truePending = new ArrayList<>();
+        for (CraftTask task = this.head.getNext(); task != null; task = task.getNext()) {
+            if (task.getTaskId() != -1) {
+                // -1 is special code
+                truePending.add(task);
             }
-        } finally {
-            this.syncedTasksLock.unlock();
         }
-        List<BukkitTask> newTaskList = new ArrayList<>(taskList.size());
 
-        for (CraftTask craftTask : taskList) {
-            newTaskList.add(craftTask);
+        final List<BukkitTask> pending = new ArrayList<>();
+        for (CraftTask task : this.runners.values()) {
+            if (task.getPeriod() >= CraftTask.NO_REPEATING) {
+                pending.add(task);
+            }
         }
-        return newTaskList;
+
+        for (final CraftTask task : truePending) {
+            if (task.getPeriod() >= CraftTask.NO_REPEATING && !pending.contains(task)) {
+                pending.add(task);
+            }
+        }
+        if (!this.isAsyncScheduler) {
+            pending.addAll(this.asyncScheduler.getPendingTasks());
+        }
+        return pending;
     }
 
+    /**
+     * This method is designed to never block or wait for locks; an immediate
+     * execution of all current tasks.
+     */
+    public void mainThreadHeartbeat() {
+        this.currentTick++;
+        if (!this.isAsyncScheduler) {
+            this.asyncScheduler.mainThreadHeartbeat();
+        }
+        final List<CraftTask> temp = this.temp;
+        parsePending();
+        while (isReady(this.currentTick)) {
+            final CraftTask task = this.pending.remove();
+            if (task.getPeriod() < CraftTask.NO_REPEATING) {
+                if (task.isSync()) {
+                    this.runners.remove(task.getTaskId(), task);
+                }
+                parsePending();
+                continue;
+            }
+            if (task.isSync()) {
+                this.currentTask = task;
+                try {
+                    task.run();
+                } catch (final Throwable throwable) {
+                    task.getOwner().getLogger().log(Level.WARNING, String.format(
+                            "Task #%s for %s generated an exception",
+                            task.getTaskId(),
+                            task.getOwner().getDescription().getFullName()), throwable);
+                } finally {
+                    this.currentTask = null;
+                }
+                parsePending();
+            } else {
+                task.getOwner().getLogger().log(Level.SEVERE, "Unexpected Async Task in the Sync Scheduler");
+                // We don't need to parse pending (async tasks must live with race-conditions if they attempt
+                // to cancel between these few lines of code)
+            }
+            final long period = task.getPeriod(); // State consistency
+            if (period > 0) {
+                task.setNextRun(this.currentTick + period);
+                temp.add(task);
+            } else if (task.isSync()) {
+                this.runners.remove(task.getTaskId());
+            }
+        }
+        this.pending.addAll(temp);
+        temp.clear();
+    }
+
+    protected void addTask(final CraftTask task) {
+        final CraftTask tailTask = this.tail.getAndSet(task);
+        tailTask.setNext(task);
+    }
+
+    protected CraftTask handle(final CraftTask task, final long delay) {
+        if (!this.isAsyncScheduler && !task.isSync()) {
+            this.asyncScheduler.handle(task, delay);
+            return task;
+        }
+        task.setNextRun(this.currentTick + delay);
+        addTask(task);
+        return task;
+    }
+
+    private static void validate(final Plugin plugin, final Object task) {
+        Preconditions.checkArgument(plugin != null, "Plugin cannot be null");
+        Preconditions.checkArgument(task instanceof Runnable || task instanceof Consumer || task instanceof Callable,
+                "Task must be Runnable, Consumer, or Callable");
+        if (!plugin.isEnabled()) {
+            throw new IllegalPluginAccessException("Plugin attempted to register task while disabled");
+        }
+    }
+
+    private static long sanitizePeriod(long period) {
+        if (period == CraftTask.ERROR) {
+            return 1L;
+        } else if (period < CraftTask.NO_REPEATING) {
+            return CraftTask.NO_REPEATING;
+        }
+        return period;
+    }
+
+    private int nextId() {
+        Preconditions.checkArgument(this.runners.size() < Integer.MAX_VALUE,
+                "There are already %s tasks scheduled! Cannot schedule more", Integer.MAX_VALUE);
+        int id;
+        do {
+            id = this.ids.updateAndGet(CraftScheduler.INCREMENT_IDS);
+        } while (this.runners.containsKey(id) || this.asyncScheduler.runners.containsKey(id)); // Avoid duplicate IDs
+        return id;
+    }
+
+    void parsePending() {
+        CraftTask head = this.head;
+        CraftTask task = head.getNext();
+        CraftTask lastTask = head;
+        for (; task != null; task = (lastTask = task).getNext()) {
+            if (task.getTaskId() == -1) {
+                task.run();
+            } else if (task.getPeriod() >= CraftTask.NO_REPEATING) {
+                this.pending.add(task);
+                this.runners.put(task.getTaskId(), task);
+            }
+        }
+        // We split this because of the way things are ordered for all of the async calls in CraftScheduler
+        // (it prevents race-conditions)
+        for (task = head; task != lastTask; task = head) {
+            head = task.getNext();
+            task.setNext(null);
+        }
+        this.head = lastTask;
+    }
+
+    private boolean isReady(final int currentTick) {
+        CraftTask task = this.pending.peek();
+        return task != null && task.getNextRun() <= currentTick;
+    }
+
+    @Deprecated
+    @Override
+    public int scheduleSyncDelayedTask(Plugin plugin, BukkitRunnable task, long delay) {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTaskLater(Plugin, long)");
+    }
+
+    @Deprecated
+    @Override
+    public int scheduleSyncDelayedTask(Plugin plugin, BukkitRunnable task) {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTask(Plugin)");
+    }
+
+    @Deprecated
+    @Override
+    public int scheduleSyncRepeatingTask(Plugin plugin, BukkitRunnable task, long delay, long period) {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTaskTimer(Plugin, long, long)");
+    }
+
+    @Deprecated
+    @Override
+    public BukkitTask runTask(Plugin plugin, BukkitRunnable task) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTask(Plugin)");
+    }
+
+    @Deprecated
+    @Override
+    public BukkitTask runTaskAsynchronously(Plugin plugin, BukkitRunnable task) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTaskAsynchronously(Plugin)");
+    }
+
+    @Deprecated
+    @Override
+    public BukkitTask runTaskLater(Plugin plugin, BukkitRunnable task, long delay) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTaskLater(Plugin, long)");
+    }
+
+    @Deprecated
+    @Override
+    public BukkitTask runTaskLaterAsynchronously(Plugin plugin, BukkitRunnable task, long delay)
+            throws IllegalArgumentException {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTaskLaterAsynchronously(Plugin, long)");
+    }
+
+    @Deprecated
+    @Override
+    public BukkitTask runTaskTimer(Plugin plugin, BukkitRunnable task, long delay, long period)
+            throws IllegalArgumentException {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTaskTimer(Plugin, long, long)");
+    }
+
+    @Deprecated
+    @Override
+    public BukkitTask runTaskTimerAsynchronously(Plugin plugin, BukkitRunnable task, long delay, long period)
+            throws IllegalArgumentException {
+        throw new UnsupportedOperationException("Use BukkitRunnable#runTaskTimerAsynchronously(Plugin, long, long)");
+    }
+
+    @Override
+    public Executor getMainThreadExecutor(Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "Plugin cannot be null");
+        return command -> {
+            Preconditions.checkArgument(command != null, "Command cannot be null");
+            runTask(plugin, command);
+        };
+    }
 }

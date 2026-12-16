@@ -1,106 +1,139 @@
 package org.bukkit.craftbukkit.scheduler;
 
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
+import org.jspecify.annotations.Nullable;
 
-public class CraftTask implements Comparable<Object>, BukkitTask {
+import java.util.function.Consumer;
 
-    private final Runnable task;
-    private final boolean syncTask;
-    private long executionTick;
-    private final long period;
-    private final Plugin owner;
-    private final int idNumber;
+public class CraftTask implements BukkitTask, Runnable {
 
-    private static Integer idCounter = 1;
-    private static Object idCounterSync = new Object();
+    public static final int ERROR = 0;
+    public static final int NO_REPEATING = -1;
+    public static final int CANCEL = -2;
+    public static final int PROCESS_FOR_FUTURE = -3;
+    public static final int DONE_FOR_FUTURE = -4;
 
-    CraftTask(Plugin owner, Runnable task, boolean syncTask) {
-        this(owner, task, syncTask, -1, -1);
+    private volatile @Nullable CraftTask next = null;
+    /**
+     * -1 means no repeating <br>
+     * -2 means cancel <br>
+     * -3 means processing for Future <br>
+     * -4 means done for Future <br>
+     * Never 0 <br>
+     * >0 means number of ticks to wait between each execution
+     */
+    private volatile long period;
+    private long nextRun;
+    private final @Nullable Runnable rTask;
+    private final @Nullable Consumer<BukkitTask> cTask;
+    private final @Nullable Plugin plugin;
+    private final int id;
+    private final long createdAt = System.nanoTime();
+
+    CraftTask() {
+        this(null, null, CraftTask.NO_REPEATING, CraftTask.NO_REPEATING);
     }
 
-    CraftTask(Plugin owner, Runnable task, boolean syncTask, long executionTick) {
-        this(owner, task, syncTask, executionTick, -1);
+    CraftTask(final Object task) {
+        this(null, task, CraftTask.NO_REPEATING, CraftTask.NO_REPEATING);
     }
 
-    CraftTask(Plugin owner, Runnable task, boolean syncTask, long executionTick, long period) {
-        this.task = task;
-        this.syncTask = syncTask;
-        this.executionTick = executionTick;
+    @SuppressWarnings("unchecked")
+    CraftTask(final @Nullable Plugin plugin, final @Nullable Object task, final int id, final long period) {
+        this.plugin = plugin;
+        if (task instanceof Runnable runnable) {
+            this.rTask = runnable;
+            this.cTask = null;
+        } else if (task instanceof Consumer<?> consumer) {
+            this.cTask = (Consumer<BukkitTask>) consumer;
+            this.rTask = null;
+        } else if (task == null) {
+            // Head or Future task
+            this.rTask = null;
+            this.cTask = null;
+        } else {
+            throw new AssertionError("Illegal task class " + task);
+        }
+        this.id = id;
         this.period = period;
-        this.owner = owner;
-        this.idNumber = CraftTask.getNextId();
     }
 
-    static int getNextId() {
-        synchronized (idCounterSync) {
-            idCounter++;
-            return idCounter;
+    @Override
+    public final int getTaskId() {
+        return this.id;
+    }
+
+    @Override
+    public final Plugin getOwner() {
+        if (this.plugin == null) {
+            throw new IllegalStateException("Internal task #" + this.id + " has no owner");
+        }
+        return this.plugin;
+    }
+
+    @Override
+    public boolean isSync() {
+        return true;
+    }
+
+    @Override
+    public void run() {
+        if (this.rTask != null) {
+            this.rTask.run();
+        } else if (this.cTask != null) {
+            this.cTask.accept(this);
         }
     }
 
-    Runnable getTask() {
-        return this.task;
-    }
-
-    public boolean isSync() {
-        return this.syncTask;
-    }
-
-    long getExecutionTick() {
-        return this.executionTick;
+    long getCreatedAt() {
+        return this.createdAt;
     }
 
     long getPeriod() {
         return this.period;
     }
 
-    public Plugin getOwner() {
-        return this.owner;
+    void setPeriod(long period) {
+        this.period = period;
     }
 
-    void updateExecution() {
-        this.executionTick += this.period;
+    long getNextRun() {
+        return this.nextRun;
     }
 
-    public int getTaskId() {
-        return getIdNumber();
+    void setNextRun(long nextRun) {
+        this.nextRun = nextRun;
     }
 
-    int getIdNumber() {
-        return this.idNumber;
+    @Nullable CraftTask getNext() {
+        return this.next;
     }
 
-    public int compareTo(Object other) {
-        if (!(other instanceof CraftTask o)) {
-            return 0;
-        } else {
-            long timeDiff = this.executionTick - o.getExecutionTick();
-            if (timeDiff > 0) {
-                return 1;
-            } else if (timeDiff < 0) {
-                return -1;
-            } else {
-                return getIdNumber() - o.getIdNumber();
-            }
-        }
+    void setNext(@Nullable CraftTask next) {
+        this.next = next;
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (other == null) {
-            return false;
-        }
-
-        if (!(other instanceof CraftTask otherCraftTask)) {
-            return false;
-        }
-
-        return otherCraftTask.getIdNumber() == getIdNumber();
+    public boolean isCancelled() {
+        return this.period == CraftTask.CANCEL;
     }
 
     @Override
-    public int hashCode() {
-        return getIdNumber();
+    public void cancel() {
+        Bukkit.getScheduler().cancelTask(this.id);
+    }
+
+    /**
+     * This method properly sets the status to cancelled, synchronizing when
+     * required.
+     *
+     * @return false if it is a craft future task that has already begun
+     *     execution, true otherwise
+     */
+    boolean cancel0() {
+        setPeriod(CraftTask.CANCEL);
+        return true;
     }
 }

@@ -485,7 +485,7 @@ public class MinecraftServer implements Runnable, ICommandListener {
         }
         // Poseidon end
 
-        ((CraftScheduler) this.server.getScheduler()).mainThreadHeartbeat(this.ticks); // CraftBukkit
+        ((CraftScheduler) this.server.getScheduler()).mainThreadHeartbeat(); // CraftBukkit // Poseidon - modern scheduler
 
         for (this.j = 0; this.j < this.worlds.size(); ++this.j) { // CraftBukkit
             // if (j == 0 || this.propertyManager.getBoolean("allow-nether", true)) { // CraftBukkit

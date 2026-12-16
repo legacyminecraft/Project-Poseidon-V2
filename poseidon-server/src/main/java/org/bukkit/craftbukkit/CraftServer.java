@@ -104,7 +104,7 @@ public final class CraftServer implements Server {
     private final String serverVersion;
     private final String protocolVersion = "1.7.3";
     private final ServicesManager servicesManager = new SimpleServicesManager();
-    private final BukkitScheduler scheduler = new CraftScheduler(this);
+    private final BukkitScheduler scheduler = new CraftScheduler(); // Poseidon - modern scheduler
     private final Messenger messenger; // Poseidon - implement plugin messaging
     private final InternalCommandMap commandMap = new InternalCommandMap(this); // Poseidon - SimpleCommandMap -> InternalCommandMap
     private final PluginManager pluginManager = new SimplePluginManager(this, this.commandMap);

@@ -1,5 +1,6 @@
 package org.bukkit.craftbukkit.scheduler;
 
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.Callable;
@@ -9,96 +10,104 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-public class CraftFuture<T> implements Runnable, Future<T> {
+class CraftFuture<T> extends CraftTask implements Future<T> {
 
-    private final CraftScheduler craftScheduler;
     private final Callable<T> callable;
-    private final ObjectContainer<T> returnStore = new ObjectContainer<>();
-    private boolean done = false;
-    private boolean running = false;
-    private boolean cancelled = false;
-    private @Nullable Exception e = null;
-    private int taskId = -1;
+    private @Nullable T value;
+    private @Nullable Exception exception = null;
 
-    CraftFuture(CraftScheduler craftScheduler, Callable<T> callable) {
+    CraftFuture(final Callable<T> callable, final Plugin plugin, final int id) {
+        super(plugin, null, id, CraftTask.NO_REPEATING);
         this.callable = callable;
-        this.craftScheduler = craftScheduler;
     }
 
+    @Override
+    public synchronized boolean cancel(final boolean mayInterruptIfRunning) {
+        if (getPeriod() != CraftTask.NO_REPEATING) {
+            return false;
+        }
+        setPeriod(CraftTask.CANCEL);
+        notifyAll();
+        return true;
+    }
+
+    @Override
+    public boolean isDone() {
+        final long period = getPeriod();
+        return period != CraftTask.NO_REPEATING && period != CraftTask.PROCESS_FOR_FUTURE;
+    }
+
+    @Override
+    public @Nullable T get() throws CancellationException, InterruptedException, ExecutionException {
+        try {
+            return get(0, TimeUnit.MILLISECONDS);
+        } catch (final TimeoutException e) {
+            throw new Error(e);
+        }
+    }
+
+    @Override
+    public synchronized @Nullable T get(long timeout, final TimeUnit unit)
+            throws InterruptedException, ExecutionException, TimeoutException {
+        timeout = unit.toMillis(timeout);
+        long period = getPeriod();
+        long timestamp = timeout > 0 ? System.currentTimeMillis() : 0L;
+        while (true) {
+            if (period == CraftTask.NO_REPEATING || period == CraftTask.PROCESS_FOR_FUTURE) {
+                wait(timeout);
+                period = getPeriod();
+                if (period == CraftTask.NO_REPEATING || period == CraftTask.PROCESS_FOR_FUTURE) {
+                    if (timeout == 0L) {
+                        continue;
+                    }
+                    timeout += timestamp - (timestamp = System.currentTimeMillis());
+                    if (timeout > 0) {
+                        continue;
+                    }
+                    throw new TimeoutException();
+                }
+            }
+            if (period == CraftTask.CANCEL) {
+                throw new CancellationException();
+            }
+            if (period == CraftTask.DONE_FOR_FUTURE) {
+                if (this.exception == null) {
+                    return this.value;
+                }
+                throw new ExecutionException(this.exception);
+            }
+            throw new IllegalStateException(
+                    "Expected " + CraftTask.NO_REPEATING + " to " + CraftTask.DONE_FOR_FUTURE + ", got " + period);
+        }
+    }
+
+    @Override
     public void run() {
         synchronized (this) {
-            if (this.cancelled) {
+            if (getPeriod() == CraftTask.CANCEL) {
                 return;
             }
-            this.running = true;
+            setPeriod(CraftTask.PROCESS_FOR_FUTURE);
         }
         try {
-            this.returnStore.setObject(this.callable.call());
-        } catch (Exception e) {
-            this.e = e;
-        }
-        synchronized (this) {
-            this.running = false;
-            this.done = true;
-            this.notify();
-        }
-    }
-
-    public T get() throws InterruptedException, ExecutionException {
-        try {
-            return get(0L, TimeUnit.MILLISECONDS);
-        } catch (TimeoutException te) {}
-        return null;
-    }
-
-    public T get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
-        synchronized (this) {
-            if (isDone()) {
-                return getResult();
+            this.value = this.callable.call();
+        } catch (final Exception e) {
+            this.exception = e;
+        } finally {
+            synchronized (this) {
+                setPeriod(CraftTask.DONE_FOR_FUTURE);
+                notifyAll();
             }
-            this.wait(TimeUnit.MILLISECONDS.convert(timeout, unit));
-            return getResult();
         }
     }
 
-    public T getResult() throws ExecutionException {
-        if (this.cancelled) {
-            throw new CancellationException();
+    @Override
+    synchronized boolean cancel0() {
+        if (getPeriod() != CraftTask.NO_REPEATING) {
+            return false;
         }
-        if (this.e != null) {
-            throw new ExecutionException(this.e);
-        }
-        return this.returnStore.getObject();
-    }
-
-    public boolean isDone() {
-        synchronized (this) {
-            return this.done;
-        }
-    }
-
-    public boolean isCancelled() {
-        synchronized (this) {
-            return this.cancelled;
-        }
-    }
-
-    public boolean cancel(boolean mayInterruptIfRunning) {
-        synchronized (this) {
-            if (this.cancelled) {
-                return false;
-            }
-            this.cancelled = true;
-            if (this.taskId != -1) {
-                this.craftScheduler.cancelTask(this.taskId);
-            }
-            return !this.running && !this.done;
-        }
-    }
-
-    public void setTaskId(int taskId) {
-        synchronized (this) {
-            this.taskId = taskId;
-        }
+        setPeriod(CraftTask.CANCEL);
+        notifyAll();
+        return true;
     }
 }

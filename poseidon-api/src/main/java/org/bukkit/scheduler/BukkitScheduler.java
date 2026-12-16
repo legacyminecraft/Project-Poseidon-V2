@@ -1,151 +1,501 @@
 package org.bukkit.scheduler;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 
 public interface BukkitScheduler {
 
     /**
-     * Schedules a once off task to occur after a delay
-     * This task will be executed by the main server thread
+     * Schedules a once off task to occur after a delay.
+     * <p>
+     * This task will be executed by the main server thread.
      *
-     * @param Plugin Plugin that owns the task
-     * @param Runnable Task to be executed
-     * @param long Delay in server ticks before executing task
-     * @return int Task id number (-1 if scheduling failed)
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @param delay Delay in server ticks before executing task
+     * @return Task id number (-1 if scheduling failed)
      */
     int scheduleSyncDelayedTask(Plugin plugin, Runnable task, long delay);
 
+    // Poseidon start - backport modern scheduler API
     /**
-     * Schedules a once off task to occur as soon as possible
-     * This task will be executed by the main server thread
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @param delay Delay in server ticks before executing task
+     * @return Task id number (-1 if scheduling failed)
+     * @deprecated Use {@link BukkitRunnable#runTaskLater(Plugin, long)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    int scheduleSyncDelayedTask(Plugin plugin, BukkitRunnable task, long delay);
+    // Poseidon end
+
+    /**
+     * Schedules a once off task to occur as soon as possible.
+     * <p>
+     * This task will be executed by the main server thread.
      *
-     * @param Plugin Plugin that owns the task
-     * @param Runnable Task to be executed
-     * @return int Task id number (-1 if scheduling failed)
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @return Task id number (-1 if scheduling failed)
      */
     int scheduleSyncDelayedTask(Plugin plugin, Runnable task);
 
+    // Poseidon start - backport modern scheduler API
     /**
-     * Schedules a repeating task
-     * This task will be executed by the main server thread
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @return Task id number (-1 if scheduling failed)
+     * @deprecated Use {@link BukkitRunnable#runTask(Plugin)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    int scheduleSyncDelayedTask(Plugin plugin, BukkitRunnable task);
+    // Poseidon end
+
+    /**
+     * Schedules a repeating task.
+     * <p>
+     * This task will be executed by the main server thread.
      *
-     * @param Plugin Plugin that owns the task
-     * @param Runnable Task to be executed
-     * @param long Delay in server ticks before executing first repeat
-     * @param long Period in server ticks of the task
-     * @return int Task id number (-1 if scheduling failed)
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @param delay Delay in server ticks before executing first repeat
+     * @param period Period in server ticks of the task
+     * @return Task id number (-1 if scheduling failed)
      */
     int scheduleSyncRepeatingTask(Plugin plugin, Runnable task, long delay, long period);
 
+    // Poseidon start - backport modern scheduler API
     /**
-     * Schedules a once off task to occur after a delay
-     * This task will be executed by a thread managed by the scheduler
-     *
-     * @param Plugin Plugin that owns the task
-     * @param Runnable Task to be executed
-     * @param long Delay in server ticks before executing task
-     * @return int Task id number (-1 if scheduling failed)
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @param delay Delay in server ticks before executing first repeat
+     * @param period Period in server ticks of the task
+     * @return Task id number (-1 if scheduling failed)
+     * @deprecated Use {@link BukkitRunnable#runTaskTimer(Plugin, long, long)}
      */
+    @Deprecated
+    @PoseidonBackport
+    int scheduleSyncRepeatingTask(Plugin plugin, BukkitRunnable task, long delay, long period);
+    // Poseidon end
+
+    /**
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Schedules a once off task to occur after a delay. This task will be
+     * executed by a thread managed by the scheduler.
+     *
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @param delay Delay in server ticks before executing task
+     * @return Task id number (-1 if scheduling failed)
+     * @deprecated This name is misleading, as it does not schedule "a sync"
+     *     task, but rather, "an async" task. Use
+     *     {@link #runTaskLaterAsynchronously(Plugin, Runnable, long)}
+     */
+    @Deprecated // Poseidon - deprecate
     int scheduleAsyncDelayedTask(Plugin plugin, Runnable task, long delay);
 
     /**
-     * Schedules a once off task to occur as soon as possible
-     * This task will be executed by a thread managed by the scheduler
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Schedules a once off task to occur as soon as possible. This task will
+     * be executed by a thread managed by the scheduler.
      *
-     * @param Plugin Plugin that owns the task
-     * @param Runnable Task to be executed
-     * @return int Task id number (-1 if scheduling failed)
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @return Task id number (-1 if scheduling failed)
+     * @deprecated This name is misleading, as it does not schedule "a sync"
+     *     task, but rather, "an async" task. Use
+     *     {@link #runTaskAsynchronously(Plugin, Runnable)}
      */
+    @Deprecated // Poseidon - deprecate
     int scheduleAsyncDelayedTask(Plugin plugin, Runnable task);
 
     /**
-     * Schedules a repeating task
-     * This task will be executed by a thread managed by the scheduler
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Schedules a repeating task. This task will be executed by a thread
+     * managed by the scheduler.
      *
-     * @param Plugin Plugin that owns the task
-     * @param Runnable Task to be executed
-     * @param long Delay in server ticks before executing first repeat
-     * @param long Period in server ticks of the task
-     * @return int Task id number (-1 if scheduling failed)
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @param delay Delay in server ticks before executing first repeat
+     * @param period Period in server ticks of the task
+     * @return Task id number (-1 if scheduling failed)
+     * @deprecated This name is misleading, as it does not schedule "a sync"
+     *     task, but rather, "an async" task. Use
+     *     {@link #runTaskTimerAsynchronously(Plugin, Runnable, long, long)}
      */
+    @Deprecated // Poseidon - deprecate
     int scheduleAsyncRepeatingTask(Plugin plugin, Runnable task, long delay, long period);
 
     /**
-     * Calls a method on the main thread and returns a Future object
-     * This task will be executed by the main server thread
+     * Calls a method on the main thread and returns a Future object. This
+     * task will be executed by the main server thread.
+     * <ul>
+     * <li>Note: The Future.get() methods must NOT be called from the main
+     *     thread.
+     * <li>Note2: There is at least an average of 10ms latency until the
+     *     isDone() method returns true.
+     * </ul>
      *
-     * Note:  The Future.get() methods must NOT be called from the main thread
-     * Note2: There is at least an average of 10ms latency until the isDone() method returns true
-     *
-     * @param Plugin Plugin that owns the task
-     * @param Callable Task to be executed
-     * @return Future Future object related to the task
+     * @param <T> The callable's return type
+     * @param plugin Plugin that owns the task
+     * @param task Task to be executed
+     * @return Future object related to the task
      */
     <T> Future<T> callSyncMethod(Plugin plugin, Callable<T> task);
 
     /**
-     * Removes task from scheduler
+     * Removes task from scheduler.
      *
-     * @param int Id number of task to be removed
+     * @param taskId Id number of task to be removed
      */
     void cancelTask(int taskId);
 
     /**
-     * Removes all tasks associated with a particular plugin from the scheduler
+     * Removes all tasks associated with a particular plugin from the
+     * scheduler.
      *
-     * @param Plugin Owner of tasks to be removed
+     * @param plugin Owner of tasks to be removed
      */
     void cancelTasks(Plugin plugin);
 
     /**
-     * Removes all tasks from the scheduler
+     * Removes all tasks from the scheduler.
      */
     void cancelAllTasks();
 
     /**
      * Check if the task currently running.
-     *
-     * A repeating task might not be running currently, but will be running in the future.
-     * A task that has finished, and does not repeat, will not be running ever again.
-     *
-     * Explicitly, a task is running if there exists a thread for it, and that thread is alive.
+     * <p>
+     * A repeating task might not be running currently, but will be running in
+     * the future. A task that has finished, and does not repeat, will not be
+     * running ever again.
+     * <p>
+     * Explicitly, a task is running if there exists a thread for it, and that
+     * thread is alive.
      *
      * @param taskId The task to check.
-     *
      * @return If the task is currently running.
      */
     boolean isCurrentlyRunning(int taskId);
 
     /**
      * Check if the task queued to be run later.
-     *
-     * If a repeating task is currently running, it might not be queued now but could be in the future.
-     * A task that is not queued, and not running, will not be queued again.
+     * <p>
+     * If a repeating task is currently running, it might not be queued now
+     * but could be in the future. A task that is not queued, and not running,
+     * will not be queued again.
      *
      * @param taskId The task to check.
-     *
      * @return If the task is queued to be run.
      */
     boolean isQueued(int taskId);
 
     /**
      * Returns a list of all active workers.
-     *
-     * This list contains asynch tasks that are being executed by separate threads.
+     * <p>
+     * This list contains async tasks that are being executed by separate
+     * threads.
      *
      * @return Active workers
      */
     List<BukkitWorker> getActiveWorkers();
 
     /**
-     * Returns a list of all pending tasks.  The ordering of the tasks is not related to their order of execution.
+     * Returns a list of all pending tasks. The ordering of the tasks is not
+     * related to their order of execution.
      *
-     * @return Active workers
+     * @return Pending tasks
      */
     List<BukkitTask> getPendingTasks();
 
+    // Poseidon start - backport modern scheduler API
+    /**
+     * Returns a task that will run on the next server tick.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    BukkitTask runTask(Plugin plugin, Runnable task) throws IllegalArgumentException;
+
+    /**
+     * Returns a task that will run on the next server tick.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    void runTask(Plugin plugin, Consumer<? super BukkitTask> task) throws IllegalArgumentException;
+
+    /**
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     * @deprecated Use {@link BukkitRunnable#runTask(Plugin)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    BukkitTask runTask(Plugin plugin, BukkitRunnable task) throws IllegalArgumentException;
+
+    /**
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Returns a task that will run asynchronously.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    BukkitTask runTaskAsynchronously(Plugin plugin, Runnable task) throws IllegalArgumentException;
+
+    /**
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Returns a task that will run asynchronously.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    void runTaskAsynchronously(Plugin plugin, Consumer<? super BukkitTask> task) throws IllegalArgumentException;
+
+    /**
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     * @deprecated Use {@link BukkitRunnable#runTaskAsynchronously(Plugin)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    BukkitTask runTaskAsynchronously(Plugin plugin, BukkitRunnable task) throws IllegalArgumentException;
+
+    /**
+     * Returns a task that will run after the specified number of server
+     * ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    BukkitTask runTaskLater(Plugin plugin, Runnable task, long delay) throws IllegalArgumentException;
+
+    /**
+     * Returns a task that will run after the specified number of server
+     * ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    void runTaskLater(Plugin plugin, Consumer<? super BukkitTask> task, long delay) throws IllegalArgumentException;
+
+    /**
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     * @deprecated Use {@link BukkitRunnable#runTaskLater(Plugin, long)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    BukkitTask runTaskLater(Plugin plugin, BukkitRunnable task, long delay) throws IllegalArgumentException;
+
+    /**
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Returns a task that will run asynchronously after the specified number
+     * of server ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    BukkitTask runTaskLaterAsynchronously(Plugin plugin, Runnable task, long delay) throws IllegalArgumentException;
+
+    /**
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Returns a task that will run asynchronously after the specified number
+     * of server ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    void runTaskLaterAsynchronously(Plugin plugin, Consumer<? super BukkitTask> task, long delay)
+            throws IllegalArgumentException;
+
+    /**
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     * @deprecated Use
+     *     {@link BukkitRunnable#runTaskLaterAsynchronously(Plugin, long)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    BukkitTask runTaskLaterAsynchronously(Plugin plugin, BukkitRunnable task, long delay)
+            throws IllegalArgumentException;
+
+    /**
+     * Returns a task that will repeatedly run until cancelled, starting after
+     * the specified number of server ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @param period the ticks to wait between runs
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    BukkitTask runTaskTimer(Plugin plugin, Runnable task, long delay, long period) throws IllegalArgumentException;
+
+    /**
+     * Returns a task that will repeatedly run until cancelled, starting after
+     * the specified number of server ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @param period the ticks to wait between runs
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    void runTaskTimer(Plugin plugin, Consumer<? super BukkitTask> task, long delay, long period)
+            throws IllegalArgumentException;
+
+    /**
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task
+     * @param period the ticks to wait between runs
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     * @deprecated Use {@link BukkitRunnable#runTaskTimer(Plugin, long, long)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    BukkitTask runTaskTimer(Plugin plugin, BukkitRunnable task, long delay, long period)
+            throws IllegalArgumentException;
+
+    /**
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Returns a task that will repeatedly run asynchronously until cancelled,
+     * starting after the specified number of server ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task for the first
+     *     time
+     * @param period the ticks to wait between runs
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    BukkitTask runTaskTimerAsynchronously(Plugin plugin, Runnable task, long delay, long period)
+            throws IllegalArgumentException;
+
+    /**
+     * <b>Asynchronous tasks should never access any API in Bukkit. Great care
+     * should be taken to assure the thread-safety of asynchronous tasks.</b>
+     * <p>
+     * Returns a task that will repeatedly run asynchronously until cancelled,
+     * starting after the specified number of server ticks.
+     *
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task for the first
+     *     time
+     * @param period the ticks to wait between runs
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     */
+    @PoseidonBackport
+    void runTaskTimerAsynchronously(Plugin plugin, Consumer<? super BukkitTask> task, long delay, long period)
+            throws IllegalArgumentException;
+
+    /**
+     * @param plugin the reference to the plugin scheduling task
+     * @param task the task to be run
+     * @param delay the ticks to wait before running the task for the first
+     *     time
+     * @param period the ticks to wait between runs
+     * @return a BukkitTask that contains the id number
+     * @throws IllegalArgumentException if plugin is null
+     * @throws IllegalArgumentException if task is null
+     * @deprecated Use
+     *     {@link BukkitRunnable#runTaskTimerAsynchronously(Plugin, long, long)}
+     */
+    @Deprecated
+    @PoseidonBackport
+    BukkitTask runTaskTimerAsynchronously(Plugin plugin, BukkitRunnable task, long delay, long period)
+            throws IllegalArgumentException;
+
+    /**
+     * Returns an executor that will run tasks on the next server tick.
+     *
+     * @param plugin the reference to the plugin scheduling tasks
+     * @return an executor associated with the given plugin
+     */
+    @PoseidonBackport
+    Executor getMainThreadExecutor(Plugin plugin);
+    // Poseidon end
 }
