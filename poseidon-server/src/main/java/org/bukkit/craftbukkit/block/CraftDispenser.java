@@ -1,6 +1,5 @@
 package org.bukkit.craftbukkit.block;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import net.minecraft.server.BlockDispenser;
 import net.minecraft.server.TileEntityDispenser;
 import org.bukkit.Material;
@@ -9,6 +8,7 @@ import org.bukkit.block.Dispenser;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.inventory.CraftInventory;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.persistence.PersistentDataContainer;
 
 import java.util.Random;
 

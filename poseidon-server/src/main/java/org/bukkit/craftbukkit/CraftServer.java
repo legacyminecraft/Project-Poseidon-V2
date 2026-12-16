@@ -5,16 +5,10 @@ import com.google.common.collect.MapMaker;
 import com.legacyminecraft.poseidon.Poseidon;
 import com.legacyminecraft.poseidon.PoseidonServer;
 import com.legacyminecraft.poseidon.command.InternalCommandMap;
-import com.legacyminecraft.poseidon.messaging.Messenger;
-import com.legacyminecraft.poseidon.messaging.StandardMessenger;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
 import com.legacyminecraft.poseidon.performance.spark.PoseidonSpark;
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
 import com.legacyminecraft.poseidon.profile.ProfileNotFoundException;
 import com.legacyminecraft.poseidon.service.ServiceClientException;
 import net.minecraft.server.ChunkCoordinates;
@@ -48,6 +42,9 @@ import org.bukkit.craftbukkit.inventory.CraftRecipe;
 import org.bukkit.craftbukkit.inventory.CraftShapedRecipe;
 import org.bukkit.craftbukkit.inventory.CraftShapelessRecipe;
 import org.bukkit.craftbukkit.map.CraftMapView;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
+import org.bukkit.craftbukkit.plugin.messaging.StandardMessenger;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.craftbukkit.scheduler.CraftScheduler;
 import org.bukkit.entity.Player;
 import org.bukkit.event.world.WorldInitEvent;
@@ -61,6 +58,7 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.permissions.Permissible;
 import org.bukkit.permissions.Permission;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginLoadOrder;
 import org.bukkit.plugin.PluginManager;
@@ -68,6 +66,8 @@ import org.bukkit.plugin.ServicesManager;
 import org.bukkit.plugin.SimplePluginManager;
 import org.bukkit.plugin.SimpleServicesManager;
 import org.bukkit.plugin.java.JavaPluginLoader;
+import org.bukkit.plugin.messaging.Messenger;
+import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitWorker;
 import org.bukkit.util.config.Configuration;
@@ -950,12 +950,12 @@ public final class CraftServer implements Server {
     public PlayerProfile createProfile(UUID id, String name, boolean online) {
         Preconditions.checkArgument(id != null, "id cannot be null");
         Preconditions.checkArgument(name != null, "name cannot be null");
-        return new PlayerProfileImpl(new MinecraftProfile(id, name, online));
+        return new CraftPlayerProfile(new MinecraftProfile(id, name, online));
     }
 
     public PlayerProfile createOfflineProfile(String name) {
         Preconditions.checkArgument(name != null, "name cannot be null");
-        return new PlayerProfileImpl(MinecraftProfile.createOffline(name));
+        return new CraftPlayerProfile(MinecraftProfile.createOffline(name));
     }
     // Poseidon end
 
@@ -1014,7 +1014,7 @@ public final class CraftServer implements Server {
     // Poseidon start - PersistentDataContainer API
     @Override
     public PersistentDataContainer createPersistentDataContainer() {
-        return new PersistentDataContainerImpl();
+        return new CraftPersistentDataContainer();
     }
     // Poseidon end
 }

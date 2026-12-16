@@ -1,8 +1,6 @@
 package org.bukkit.craftbukkit.entity;
 
 import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
 import net.minecraft.server.EntityPlayer;
 import net.minecraft.server.EntityTracker;
 import net.minecraft.server.EntityTrackerEntry;
@@ -27,10 +25,12 @@ import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.map.CraftMapView;
 import org.bukkit.craftbukkit.map.RenderData;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.map.MapView;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.profile.PlayerProfile;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetSocketAddress;
@@ -92,7 +92,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public PlayerProfile getPlayerProfile() {
-        return new PlayerProfileImpl(this.getHandle().profile);
+        return new CraftPlayerProfile(this.getHandle().profile);
     }
     // Poseidon end
 

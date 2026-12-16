@@ -1,6 +1,5 @@
 package org.bukkit.block;
 
-import com.legacyminecraft.poseidon.block.TileState;
 import org.bukkit.entity.CreatureType;
 import org.jspecify.annotations.Nullable;
 

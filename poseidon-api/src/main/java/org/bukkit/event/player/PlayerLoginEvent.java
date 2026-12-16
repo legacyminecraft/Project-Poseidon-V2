@@ -1,5 +1,6 @@
 package org.bukkit.event.player;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 
@@ -37,6 +38,7 @@ public class PlayerLoginEvent extends PlayerEvent {
      *
      * @return the IP address
      */
+    @PoseidonBackport
     public InetAddress getAddress() {
         return this.ipAddress;
     }

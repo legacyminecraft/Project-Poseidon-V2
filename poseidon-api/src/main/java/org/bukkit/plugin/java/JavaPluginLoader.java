@@ -1,6 +1,7 @@
 package org.bukkit.plugin.java;
 
 import com.google.common.base.Preconditions;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Server;
 import org.bukkit.event.CustomEventListener;
 import org.bukkit.event.Event;
@@ -276,6 +277,7 @@ public class JavaPluginLoader implements PluginLoader {
     }
 
     // Poseidon start
+    @PoseidonBackport
     public PluginDescriptionFile getPluginDescription(File file) throws InvalidDescriptionException {
         try (JarFile jar = new JarFile(file)) {
             JarEntry entry = jar.getJarEntry("plugin.yml");
@@ -979,6 +981,7 @@ public class JavaPluginLoader implements PluginLoader {
     }
 
     // Poseidon start
+    @PoseidonBackport
     public Map<Class<? extends Event>, Set<RegisteredListener>> createRegisteredListeners(Listener listener, Plugin plugin) {
         Preconditions.checkArgument(plugin != null, "plugin cannot be null");
         Preconditions.checkArgument(listener != null, "listener cannot be null");

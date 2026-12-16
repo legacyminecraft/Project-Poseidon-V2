@@ -1,10 +1,8 @@
 package net.minecraft.server;
 
 import com.legacyminecraft.poseidon.Poseidon;
-import com.legacyminecraft.poseidon.event.entity.PlayerDeathEvent;
 import com.legacyminecraft.poseidon.event.profile.PlayerProfileNameChangedEvent;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
 import com.legacyminecraft.poseidon.util.ChunkPos;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -13,8 +11,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.inventory.CraftInventoryPlayer;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.Nullable;
 
@@ -113,7 +113,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
         String lastKnownName = nbttagcompound.getString("lastKnownName");
         if (lastKnownName != null && !lastKnownName.isEmpty() && !this.profile.name().equals(lastKnownName)) {
             MinecraftServer.log.info(lastKnownName + " has changed their name to " + this.profile.name() + " (UUID: " + this.profile.id() + ")");
-            new PlayerProfileNameChangedEvent(new PlayerProfileImpl(this.profile), lastKnownName).callEvent();
+            new PlayerProfileNameChangedEvent(new CraftPlayerProfile(this.profile), lastKnownName).callEvent();
         }
     }
     // Poseidon end

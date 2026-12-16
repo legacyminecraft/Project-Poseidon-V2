@@ -1,6 +1,7 @@
 package org.bukkit.event;
 
 import com.google.common.base.Preconditions;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Bukkit;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockBurnEvent;
@@ -105,10 +106,12 @@ public abstract class Event implements Serializable {
     // Poseidon start
     private final boolean isAsync;
 
+    @PoseidonBackport
     protected Event() {
         this(false);
     }
 
+    @PoseidonBackport
     protected Event(boolean isAsync) {
         this.type = Type.FIXED_EVENT;
         this.name = getClass().getName();
@@ -141,6 +144,7 @@ public abstract class Event implements Serializable {
      *
      * @return false if event was cancelled, if cancellable. otherwise true.
      */
+    @PoseidonBackport
     public boolean callEvent() {
         Bukkit.getPluginManager().callEvent(this);
         if (this instanceof Cancellable cancellable) {
@@ -185,6 +189,7 @@ public abstract class Event implements Serializable {
      *
      * @return false by default, true if the event fires asynchronously
      */
+    @PoseidonBackport
     public final boolean isAsynchronous() {
         return isAsync;
     }

@@ -1,8 +1,8 @@
 package com.legacyminecraft.poseidon.network.login;
 
-import com.legacyminecraft.poseidon.event.player.AsyncPlayerPreLoginEvent;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerPreLoginEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +19,7 @@ public final class CallPreLoginEventsLoginStage implements LoginStage {
     public void run(LoginProcessHandler loginProcessHandler) {
         MinecraftProfile profile = loginProcessHandler.getProfile();
         InetAddress ipAddress = loginProcessHandler.getNetLoginHandler().networkManager.getClientAddress().getAddress();
-        AsyncPlayerPreLoginEvent asyncEvent = new AsyncPlayerPreLoginEvent(new PlayerProfileImpl(profile), ipAddress);
+        AsyncPlayerPreLoginEvent asyncEvent = new AsyncPlayerPreLoginEvent(new CraftPlayerProfile(profile), ipAddress);
         asyncEvent.callEvent();
 
         if (asyncEvent.getResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {

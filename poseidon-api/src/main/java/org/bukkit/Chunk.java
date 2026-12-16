@@ -1,9 +1,9 @@
 package org.bukkit;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataHolder;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Entity;
+import org.bukkit.persistence.PersistentDataHolder;
 
 /**
  * Represents a chunk of blocks

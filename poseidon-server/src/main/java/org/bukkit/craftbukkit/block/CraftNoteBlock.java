@@ -1,6 +1,5 @@
 package org.bukkit.craftbukkit.block;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import net.minecraft.server.TileEntityNote;
 import org.bukkit.Instrument;
 import org.bukkit.Material;
@@ -8,6 +7,7 @@ import org.bukkit.Note;
 import org.bukkit.block.Block;
 import org.bukkit.block.NoteBlock;
 import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.persistence.PersistentDataContainer;
 
 public class CraftNoteBlock extends CraftBlockState implements NoteBlock {
     private final CraftWorld world;

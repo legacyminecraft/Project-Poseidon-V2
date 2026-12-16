@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
 import com.legacyminecraft.poseidon.world.ChunkSection;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public class Chunk {
 
     // Poseidon start
     private final ChunkSection[] sections;
-    public final PersistentDataContainerImpl container = new PersistentDataContainerImpl();
+    public final CraftPersistentDataContainer container = new CraftPersistentDataContainer();
     // Poseidon end
 
     public Chunk(World world, int i, int j) {

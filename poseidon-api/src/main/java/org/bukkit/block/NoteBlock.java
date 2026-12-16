@@ -1,6 +1,5 @@
 package org.bukkit.block;
 
-import com.legacyminecraft.poseidon.block.TileState;
 import org.bukkit.Instrument;
 import org.bukkit.Note;
 

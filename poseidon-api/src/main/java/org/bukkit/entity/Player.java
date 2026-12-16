@@ -1,6 +1,6 @@
 package org.bukkit.entity;
 
-import com.legacyminecraft.poseidon.messaging.PluginMessageRecipient;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
 import org.bukkit.Achievement;
 import org.bukkit.Effect;
@@ -12,6 +12,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.command.CommandSender;
 import org.bukkit.map.MapView;
+import org.bukkit.plugin.messaging.PluginMessageRecipient;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetSocketAddress;
@@ -333,6 +334,7 @@ public interface Player extends HumanEntity, CommandSender, OfflinePlayer, Plugi
      *
      * @param player Player to hide
      */
+    @PoseidonBackport
     void hidePlayer(Player player);
 
     /**
@@ -340,6 +342,7 @@ public interface Player extends HumanEntity, CommandSender, OfflinePlayer, Plugi
      *
      * @param player Player to show
      */
+    @PoseidonBackport
     void showPlayer(Player player);
 
     /**
@@ -348,6 +351,7 @@ public interface Player extends HumanEntity, CommandSender, OfflinePlayer, Plugi
      * @param player Player to check
      * @return True if the provided player is not being hidden from this player
      */
+    @PoseidonBackport
     boolean canSee(Player player);
     // Poseidon end
 
@@ -358,6 +362,7 @@ public interface Player extends HumanEntity, CommandSender, OfflinePlayer, Plugi
      * @return the player connection, or null if this player is not connected
      *         to the server anymore
      */
+    @PoseidonBackport
     @Nullable PlayerConnection getConnection();
 
     /**
@@ -365,6 +370,7 @@ public interface Player extends HumanEntity, CommandSender, OfflinePlayer, Plugi
      *
      * @return the player's ping
      */
+    @PoseidonBackport
     int getPing();
     // Poseidon end
 }

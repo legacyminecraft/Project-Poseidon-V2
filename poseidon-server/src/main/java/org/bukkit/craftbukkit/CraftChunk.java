@@ -1,6 +1,5 @@
 package org.bukkit.craftbukkit;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import net.minecraft.server.BiomeBase;
 import net.minecraft.server.ChunkPosition;
 import net.minecraft.server.WorldChunkManager;
@@ -12,6 +11,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.entity.Entity;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;

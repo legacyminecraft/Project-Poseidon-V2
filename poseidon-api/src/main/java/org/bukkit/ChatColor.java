@@ -1,6 +1,7 @@
 package org.bukkit;
 
 import com.google.common.base.Preconditions;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -143,6 +144,7 @@ public enum ChatColor {
      *        character.
      * @return Text containing the {@link #COLOR_CHAR} color code character.
      */
+    @PoseidonBackport
     public static String translateAlternateColorCodes(char altColorChar, String textToTranslate) {
         Preconditions.checkArgument(textToTranslate != null, "textToTranslate cannot be null");
 

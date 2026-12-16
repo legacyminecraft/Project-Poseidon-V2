@@ -1,5 +1,6 @@
 package org.bukkit.plugin.java;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Server;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -70,6 +71,7 @@ public abstract class JavaPlugin implements Plugin {
      *
      * @return Logger associated with this plugin
      */
+    @PoseidonBackport
     public Logger getLogger() {
         return logger;
     }

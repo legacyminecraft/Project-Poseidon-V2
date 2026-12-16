@@ -1,5 +1,6 @@
 package org.bukkit.plugin;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.event.Event;
 import org.bukkit.event.Event.Priority;
 import org.bukkit.event.EventPriority;
@@ -125,6 +126,7 @@ public interface PluginManager {
      * @param listener Listener to register
      * @param plugin Plugin to register
      */
+    @PoseidonBackport
     void registerEvents(Listener listener, Plugin plugin);
 
     /**
@@ -136,6 +138,7 @@ public interface PluginManager {
      * @param executor EventExecutor to register
      * @param plugin Plugin to register
      */
+    @PoseidonBackport
     void registerEvent(Class<? extends Event> event, Listener listener, EventPriority priority, EventExecutor executor, Plugin plugin);
 
     /**
@@ -148,6 +151,7 @@ public interface PluginManager {
      * @param plugin Plugin to register
      * @param ignoreCancelled Whether to pass cancelled events or not
      */
+    @PoseidonBackport
     void registerEvent(Class<? extends Event> event, Listener listener, EventPriority priority, EventExecutor executor, Plugin plugin, boolean ignoreCancelled);
     // Poseidon end
 

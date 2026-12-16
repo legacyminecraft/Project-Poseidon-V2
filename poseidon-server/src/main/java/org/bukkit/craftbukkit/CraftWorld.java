@@ -1,6 +1,5 @@
 package org.bukkit.craftbukkit;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import com.legacyminecraft.poseidon.util.ChunkPos;
 import net.minecraft.server.BiomeBase;
 import net.minecraft.server.ChunkCoordinates;
@@ -93,6 +92,7 @@ import org.bukkit.event.world.SpawnChangeEvent;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 

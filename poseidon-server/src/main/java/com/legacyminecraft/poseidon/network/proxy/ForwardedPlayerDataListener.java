@@ -1,10 +1,10 @@
 package com.legacyminecraft.poseidon.network.proxy;
 
 import com.legacyminecraft.poseidon.Poseidon;
-import com.legacyminecraft.poseidon.messaging.PluginMessageListener;
 import com.legacyminecraft.poseidon.network.connection.AbstractPlayerConnection;
 import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
 import com.legacyminecraft.poseidon.network.login.LoginState;
+import org.bukkit.plugin.messaging.PluginMessageListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

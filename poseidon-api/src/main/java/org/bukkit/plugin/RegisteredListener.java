@@ -1,5 +1,6 @@
 package org.bukkit.plugin;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventException;
@@ -18,6 +19,7 @@ public class RegisteredListener {
     private final boolean ignoreCancelled; // Poseidon
 
     // Poseidon - change signature
+    @PoseidonBackport
     public RegisteredListener(final Listener listener, final EventExecutor executor, final EventPriority priority, final Plugin plugin, final boolean ignoreCancelled) {
         this.listener = listener;
         this.priority = priority;
@@ -55,6 +57,7 @@ public class RegisteredListener {
      * Whether this listener accepts cancelled events
      * @return True when ignoring cancelled events
      */
+    @PoseidonBackport
     public boolean isIgnoringCancelled() {
         return ignoreCancelled;
     }

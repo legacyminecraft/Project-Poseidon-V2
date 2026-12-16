@@ -1,6 +1,7 @@
 package org.bukkit.plugin;
 
 import com.google.common.base.Preconditions;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Server;
 import org.bukkit.command.Command;
 import org.bukkit.command.PluginCommandYamlParser;
@@ -553,6 +554,7 @@ public final class SimplePluginManager implements PluginManager {
     }
 
     // Poseidon start
+    @PoseidonBackport
     @Override
     public void registerEvents(Listener listener, Plugin plugin) {
         if (!plugin.isEnabled()) {
@@ -564,11 +566,13 @@ public final class SimplePluginManager implements PluginManager {
         }
     }
 
+    @PoseidonBackport
     @Override
     public void registerEvent(Class<? extends Event> event, Listener listener, EventPriority priority, EventExecutor executor, Plugin plugin) {
         registerEvent(event, listener, priority, executor, plugin, false);
     }
 
+    @PoseidonBackport
     public void registerEvent(Class<? extends Event> event, Listener listener, EventPriority priority, EventExecutor executor, Plugin plugin, boolean ignoreCancelled) {
         Preconditions.checkArgument(listener != null, "listener cannot be null");
         Preconditions.checkArgument(priority != null, "priority cannot be null");

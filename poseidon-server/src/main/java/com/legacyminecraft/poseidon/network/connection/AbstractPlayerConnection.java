@@ -1,9 +1,6 @@
 package com.legacyminecraft.poseidon.network.connection;
 
 import com.google.common.base.Preconditions;
-import com.legacyminecraft.poseidon.event.messaging.PlayerRegisterChannelEvent;
-import com.legacyminecraft.poseidon.event.messaging.PlayerUnregisterChannelEvent;
-import com.legacyminecraft.poseidon.messaging.StandardMessenger;
 import com.legacyminecraft.poseidon.network.login.LoginState;
 import com.legacyminecraft.poseidon.network.ping.ServerListPingHandler;
 import com.legacyminecraft.poseidon.network.protocol.OutboundPacket;
@@ -14,7 +11,10 @@ import net.minecraft.server.NetHandler;
 import net.minecraft.server.NetServerHandler;
 import net.minecraft.server.Packet250PluginMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.plugin.messaging.StandardMessenger;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerRegisterChannelEvent;
+import org.bukkit.event.player.PlayerUnregisterChannelEvent;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 

@@ -1,10 +1,8 @@
 package org.bukkit;
 
-import com.legacyminecraft.poseidon.messaging.Messenger;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
 import org.bukkit.World.Environment;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -13,8 +11,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.map.MapView;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicesManager;
+import org.bukkit.plugin.messaging.Messenger;
+import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.jspecify.annotations.Nullable;
 
@@ -103,14 +104,17 @@ public final class Bukkit {
     }
 
     // Poseidon start - implement server list ping protocol
+    @PoseidonBackport
     public static String getMotd() {
         return server.getMotd();
     }
 
+    @PoseidonBackport
     public static void setMotd(String motd) {
         server.setMotd(motd);
     }
 
+    @PoseidonBackport
     public static @Nullable ServerIcon getServerIcon() {
         return server.getServerIcon();
     }
@@ -145,6 +149,7 @@ public final class Bukkit {
     }
 
     // Poseidon start - profile API
+    @PoseidonBackport
     public static @Nullable Player getPlayer(UUID id) {
         return server.getPlayer(id);
     }
@@ -163,6 +168,7 @@ public final class Bukkit {
     }
 
     // Poseidon start - implement plugin messaging
+    @PoseidonBackport
     public static Messenger getMessenger() {
         return server.getMessenger();
     }
@@ -285,10 +291,12 @@ public final class Bukkit {
     }
 
     // Poseidon start - profile API
+    @PoseidonBackport
     public static @Nullable OfflinePlayer getOfflinePlayerIfCached(String name) {
         return server.getOfflinePlayerIfCached(name);
     }
 
+    @PoseidonBackport
     public static OfflinePlayer getOfflinePlayer(UUID id) {
         return server.getOfflinePlayer(id);
     }
@@ -331,10 +339,12 @@ public final class Bukkit {
     }
 
     // Poseidon start
+    @PoseidonBackport
     public static ConsoleCommandSender getConsoleSender() {
         return server.getConsoleSender();
     }
 
+    @PoseidonBackport
     public static boolean isPrimaryThread() {
         return server.isPrimaryThread();
     }

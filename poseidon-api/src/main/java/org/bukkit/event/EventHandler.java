@@ -1,5 +1,6 @@
 package org.bukkit.event;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -8,6 +9,7 @@ import java.lang.annotation.Target;
 /**
  * An annotation to mark methods as being event handler methods
  */
+@PoseidonBackport
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface EventHandler {

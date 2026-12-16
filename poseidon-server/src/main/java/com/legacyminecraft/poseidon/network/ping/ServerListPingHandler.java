@@ -8,13 +8,13 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.legacyminecraft.poseidon.Poseidon;
-import com.legacyminecraft.poseidon.event.network.ServerListPingEvent;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolUtil;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
 import com.legacyminecraft.poseidon.util.InternalBukkitAccess;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.server.ServerListPingEvent;
+import org.bukkit.profile.PlayerProfile;
 import org.jspecify.annotations.Nullable;
 
 import java.io.DataInput;

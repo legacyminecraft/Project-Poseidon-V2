@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.event.block.BlockGrowEvent;
 import org.bukkit.block.BlockState;
+import org.bukkit.event.block.BlockGrowEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Random;

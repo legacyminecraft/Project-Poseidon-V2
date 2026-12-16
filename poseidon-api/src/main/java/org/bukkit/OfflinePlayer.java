@@ -1,9 +1,10 @@
 package org.bukkit;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataHolder;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.ServerOperator;
+import org.bukkit.persistence.PersistentDataHolder;
+import org.bukkit.profile.PlayerProfile;
 import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
@@ -33,6 +34,7 @@ public interface OfflinePlayer extends ServerOperator, PersistentDataHolder { //
      *
      * @return Player UUID
      */
+    @PoseidonBackport
     UUID getUniqueId();
 
     /**
@@ -40,6 +42,7 @@ public interface OfflinePlayer extends ServerOperator, PersistentDataHolder { //
      *
      * @return the player's profile
      */
+    @PoseidonBackport
     PlayerProfile getPlayerProfile();
 
     /**
@@ -50,6 +53,7 @@ public interface OfflinePlayer extends ServerOperator, PersistentDataHolder { //
      *
      * @return Online player
      */
+    @PoseidonBackport
     @Nullable Player getPlayer();
     // Poseidon end
 

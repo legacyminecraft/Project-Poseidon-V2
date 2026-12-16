@@ -1,8 +1,8 @@
 package com.legacyminecraft.poseidon.network.connection;
 
-import com.legacyminecraft.poseidon.messaging.PluginMessageRecipient;
 import com.legacyminecraft.poseidon.network.protocol.OutboundPacket;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.messaging.PluginMessageRecipient;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetSocketAddress;

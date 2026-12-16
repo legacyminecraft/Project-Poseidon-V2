@@ -1,7 +1,5 @@
 package org.bukkit.craftbukkit.event;
 
-import com.legacyminecraft.poseidon.event.entity.ItemDespawnEvent;
-import com.legacyminecraft.poseidon.event.entity.SpawnerSpawnEvent;
 import net.minecraft.server.ChunkCoordinates;
 import net.minecraft.server.EntityChicken;
 import net.minecraft.server.EntityCow;
@@ -46,7 +44,9 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.EntityTameEvent;
+import org.bukkit.event.entity.ItemDespawnEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.SpawnerSpawnEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerEvent;

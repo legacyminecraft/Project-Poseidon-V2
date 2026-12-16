@@ -1,10 +1,10 @@
 package org.bukkit.entity;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataHolder;
 import org.bukkit.Location;
 import org.bukkit.Server;
 import org.bukkit.World;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.persistence.PersistentDataHolder;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 

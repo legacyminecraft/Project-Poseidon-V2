@@ -1,5 +1,6 @@
 package org.bukkit.plugin;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Bukkit;
 import org.bukkit.permissions.Permission;
 import org.jspecify.annotations.Nullable;
@@ -121,6 +122,7 @@ public final class PluginDescriptionFile {
     }
 
     // Poseidon start - backport loadbefore field
+    @PoseidonBackport
     public List<String> getLoadBefore() {
         return loadBefore;
     }
@@ -145,6 +147,7 @@ public final class PluginDescriptionFile {
      *
      * @return the prefixed logging token
      */
+    @PoseidonBackport
     public @Nullable String getPrefix() {
         return prefix;
     }

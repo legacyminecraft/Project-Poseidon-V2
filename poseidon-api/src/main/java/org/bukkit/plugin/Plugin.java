@@ -1,5 +1,6 @@
 package org.bukkit.plugin;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Server;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.generator.ChunkGenerator;
@@ -58,6 +59,7 @@ public interface Plugin extends CommandExecutor {
      *
      * @return Logger associated with this plugin
      */
+    @PoseidonBackport
     Logger getLogger();
     // Poseidon end
 

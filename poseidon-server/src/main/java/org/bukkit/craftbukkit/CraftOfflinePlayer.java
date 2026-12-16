@@ -1,15 +1,15 @@
 package org.bukkit.craftbukkit;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
 import net.minecraft.server.NBTTagCompound;
 import net.minecraft.server.PlayerNBTManager;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Server;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.profile.PlayerProfile;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -58,7 +58,7 @@ public class CraftOfflinePlayer implements OfflinePlayer {
     }
 
     public PlayerProfile getPlayerProfile() {
-        return new PlayerProfileImpl(this.profile);
+        return new CraftPlayerProfile(this.profile);
     }
 
     public @Nullable Player getPlayer() {
@@ -144,12 +144,12 @@ public class CraftOfflinePlayer implements OfflinePlayer {
                 this.currentData = Optional.ofNullable(getData()).orElse(new NBTTagCompound());
             }
 
-            NBTTagCompound compound = this.currentData.k(PersistentDataContainerImpl.TAG_KEY);
-            if (!this.currentData.hasKey(PersistentDataContainerImpl.TAG_KEY)) {
-                this.currentData.a(PersistentDataContainerImpl.TAG_KEY, compound);
+            NBTTagCompound compound = this.currentData.k(CraftPersistentDataContainer.TAG_KEY);
+            if (!this.currentData.hasKey(CraftPersistentDataContainer.TAG_KEY)) {
+                this.currentData.a(CraftPersistentDataContainer.TAG_KEY, compound);
             }
 
-            T result = function.apply(new PersistentDataContainerImpl(compound));
+            T result = function.apply(new CraftPersistentDataContainer(compound));
             if (!nestedAccess) {
                 saveData(this.currentData);
             }

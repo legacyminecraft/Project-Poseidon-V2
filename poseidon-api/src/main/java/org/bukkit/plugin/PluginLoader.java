@@ -1,5 +1,6 @@
 package org.bukkit.plugin;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.event.Event;
 import org.bukkit.event.Listener;
 
@@ -45,6 +46,7 @@ public interface PluginLoader {
      * @throws InvalidDescriptionException If the plugin description file
      *         could not be created
      */
+    @PoseidonBackport
     PluginDescriptionFile getPluginDescription(File file) throws InvalidDescriptionException;
     // Poseidon end
 
@@ -71,6 +73,7 @@ public interface PluginLoader {
      * @param plugin The plugin to use when creating registered listeners
      * @return The registered listeners.
      */
+    @PoseidonBackport
     Map<Class<? extends Event>, Set<RegisteredListener>> createRegisteredListeners(Listener listener, Plugin plugin);
     // Poseidon end
 

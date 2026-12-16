@@ -1,5 +1,10 @@
 package org.bukkit.event;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.RegisteredListener;
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -7,13 +12,10 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map.Entry;
 
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.RegisteredListener;
-import org.jspecify.annotations.Nullable;
-
 /**
  * A list of event handlers, stored per-event. Based on lahwran's fevents.
  */
+@PoseidonBackport
 public class HandlerList {
 
     /**

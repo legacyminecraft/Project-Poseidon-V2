@@ -1,5 +1,6 @@
 package org.bukkit.event.entity;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
@@ -23,6 +24,7 @@ public class ProjectileHitEvent extends EntityEvent implements Cancellable { // 
 
     private boolean cancelled;
 
+    @PoseidonBackport
     public ProjectileHitEvent(Projectile projectile, Entity hitEntity) {
         super(Type.PROJECTILE_HIT, projectile);
         this.projectile = projectile;
@@ -53,6 +55,7 @@ public class ProjectileHitEvent extends EntityEvent implements Cancellable { // 
      *
      * @return hit entity or else {@code null}
      */
+    @PoseidonBackport
     public @Nullable Entity getHitEntity() {
         return this.hitEntity;
     }
@@ -62,6 +65,7 @@ public class ProjectileHitEvent extends EntityEvent implements Cancellable { // 
      *
      * @return hit block or else {@code null}
      */
+    @PoseidonBackport
     public @Nullable Block getHitBlock() {
         return this.hitBlock;
     }
@@ -71,15 +75,18 @@ public class ProjectileHitEvent extends EntityEvent implements Cancellable { // 
      *
      * @return hit face or else {@code null}
      */
+    @PoseidonBackport
     public @Nullable BlockFace getHitBlockFace() {
         return this.hitFace;
     }
 
+    @PoseidonBackport
     @Override
     public boolean isCancelled() {
         return this.cancelled;
     }
 
+    @PoseidonBackport
     @Override
     public void setCancelled(boolean cancel) {
         this.cancelled = cancel;

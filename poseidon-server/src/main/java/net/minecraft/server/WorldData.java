@@ -1,6 +1,6 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public class WorldData {
     private boolean n;
     private int o;
 
-    public final PersistentDataContainerImpl container = new PersistentDataContainerImpl(); // Poseidon
+    public final CraftPersistentDataContainer container = new CraftPersistentDataContainer(); // Poseidon
 
     public WorldData(NBTTagCompound nbttagcompound) {
         this.a = nbttagcompound.getLong("RandomSeed");
@@ -45,7 +45,7 @@ public class WorldData {
         }
 
         // Poseidon start - PersistentDataContainer API
-        PersistentDataContainerImpl container = new PersistentDataContainerImpl(nbttagcompound.k(PersistentDataContainerImpl.TAG_KEY));
+        CraftPersistentDataContainer container = new CraftPersistentDataContainer(nbttagcompound.k(CraftPersistentDataContainer.TAG_KEY));
         container.copyTo(this.container, true);
         // Poseidon end
     }
@@ -115,7 +115,7 @@ public class WorldData {
         if (nbttagcompound1 != null) {
             nbttagcompound.a("Player", nbttagcompound1);
         }
-        nbttagcompound.a(PersistentDataContainerImpl.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
+        nbttagcompound.a(CraftPersistentDataContainer.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
     }
 
     public long getSeed() {
