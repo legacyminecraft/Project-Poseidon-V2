@@ -244,6 +244,13 @@ public final class PoseidonWorldConfig {
         public boolean fixPlayerDeathAnimation = true;
     }
 
+    public Generation generation;
+
+    @ConfigSerializable
+    public static final class Generation {
+        public boolean randomizeOreGeneration = false;
+    }
+
     public Items items;
 
     @ConfigSerializable
