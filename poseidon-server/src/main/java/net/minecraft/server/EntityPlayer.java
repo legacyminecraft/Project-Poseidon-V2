@@ -140,11 +140,6 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
         this.activeContainer.a();
 
         // Poseidon start
-        if (!this.world.isStatic && this.activeContainer != null && !this.activeContainer.b(this)) {
-            this.y();
-            this.activeContainer = this.defaultContainer;
-        }
-
         int length = Math.min(this.removeQueue.size(), 127);
         for (int i = 0; i < length; i++) {
             int entityId = this.removeQueue.getInt(i);
@@ -431,6 +426,22 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
             this.netServerHandler.a(this.locX, this.locY, this.locZ, this.yaw, this.pitch);
         }
     }
+
+    // Poseidon start - the player's position is driven by the client, so undo the movement simulated during the
+    // player tick, unless the player was teleported meanwhile
+    public void a(float f, float f1) {
+        double d0 = this.locX;
+        double d1 = this.locY;
+        double d2 = this.locZ;
+        int teleportCount = this.netServerHandler.teleportCount;
+
+        super.a(f, f1);
+        if (this.netServerHandler.teleportCount == teleportCount) {
+            this.br = 0.0F;
+            this.setPosition(d0, d1, d2);
+        }
+    }
+    // Poseidon end
 
     protected void a(double d0, boolean flag) {}
 

@@ -54,6 +54,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
     // Poseidon start
     private int ticks = 0;
     private short pingId = -1;
+    int teleportCount = 0;
     // Poseidon end
 
     // Poseidon - change signature
@@ -112,6 +113,13 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
 
     public void a() {
         this.i = false;
+
+        // Poseidon start - run the full player tick every server tick instead of on every movement packet
+        if (!this.player.dead && !this.disconnected.get()) {
+            this.player.a(true);
+        }
+        // Poseidon end
+
         this.networkManager.b();
         if (this.f - this.g > 20) {
             this.sendPacket(new Packet0KeepAlive());
@@ -299,7 +307,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
                 }
 
                 this.player.onGround = packet10flying.g;
-                this.player.a(true);
+                //this.player.a(true); // Poseidon
                 this.player.move(d5, 0.0D, d4);
                 this.player.setLocation(d1, d2, d3, f, f1);
                 this.player.motX = d5;
@@ -322,7 +330,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
             }
 
             if (this.player.isSleeping()) {
-                this.player.a(true);
+                //this.player.a(true); // Poseidon
                 this.player.setLocation(this.x, this.y, this.z, this.player.yaw, this.player.pitch);
                 worldserver.playerJoinedWorld(this.player);
                 return;
@@ -364,7 +372,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
                 f3 = packet10flying.pitch;
             }
 
-            this.player.a(true);
+            //this.player.a(true); // Poseidon
             this.player.br = 0.0F;
             this.player.setLocation(this.x, this.y, this.z, f2, f3);
             if (!this.checkMovement) {
@@ -494,6 +502,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
         this.justTeleported = true;
         // CraftBukkit end
 
+        this.teleportCount++; // Poseidon
         this.checkMovement = false;
         this.x = d0;
         this.y = d1;
