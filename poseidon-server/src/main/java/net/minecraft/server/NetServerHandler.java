@@ -198,7 +198,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
 
         // CraftBukkit start
         Player player = this.getPlayer();
-        Location from = new Location(player.getWorld(), lastPosX, lastPosY, lastPosZ, lastYaw, lastPitch); // Get the Players previous Event location.
+        Location from = new Location(player.getWorld(), this.lastPosX, this.lastPosY, this.lastPosZ, this.lastYaw, this.lastPitch); // Get the Players previous Event location.
         Location to = player.getLocation().clone(); // Start off the To location as the Players current location.
 
         // If the packet contains movement information then we update the To location with the correct XYZ.
@@ -806,7 +806,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
                 }
 
                 s = String.format(event.getFormat(), event.getPlayer().getDisplayName(), event.getMessage());
-                minecraftServer.console.sendMessage(s);
+                this.minecraftServer.console.sendMessage(s);
                 for (Player recipient : event.getRecipients()) {
                     recipient.sendMessage(s);
                 }

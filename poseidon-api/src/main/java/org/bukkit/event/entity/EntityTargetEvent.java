@@ -27,7 +27,7 @@ public class EntityTargetEvent extends EntityEvent implements Cancellable {
      * Returns the reason for the targeting
      */
     public TargetReason getReason() {
-        return reason;
+        return this.reason;
     }
 
     /**
@@ -36,7 +36,7 @@ public class EntityTargetEvent extends EntityEvent implements Cancellable {
      * the mob forgets its target.
      */
     public @Nullable Entity getTarget() {
-        return target;
+        return this.target;
     }
 
     /**
@@ -55,7 +55,7 @@ public class EntityTargetEvent extends EntityEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

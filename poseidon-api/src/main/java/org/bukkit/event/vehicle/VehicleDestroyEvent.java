@@ -27,11 +27,11 @@ public class VehicleDestroyEvent extends VehicleEvent implements Cancellable {
      * @return the Entity that has destroyed the vehicle
      */
     public @Nullable Entity getAttacker() {
-        return attacker;
+        return this.attacker;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

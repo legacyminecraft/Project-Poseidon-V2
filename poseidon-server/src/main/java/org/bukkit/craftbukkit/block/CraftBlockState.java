@@ -44,7 +44,7 @@ public class CraftBlockState implements BlockState {
      * @return World containing this block
      */
     public World getWorld() {
-        return world;
+        return this.world;
     }
 
     /**
@@ -53,7 +53,7 @@ public class CraftBlockState implements BlockState {
      * @return x-coordinate
      */
     public int getX() {
-        return x;
+        return this.x;
     }
 
     /**
@@ -62,7 +62,7 @@ public class CraftBlockState implements BlockState {
      * @return y-coordinate
      */
     public int getY() {
-        return y;
+        return this.y;
     }
 
     /**
@@ -71,7 +71,7 @@ public class CraftBlockState implements BlockState {
      * @return z-coordinate
      */
     public int getZ() {
-        return z;
+        return this.z;
     }
 
     /**
@@ -80,7 +80,7 @@ public class CraftBlockState implements BlockState {
      * @return Containing Chunk
      */
     public Chunk getChunk() {
-        return chunk;
+        return this.chunk;
     }
 
     /**
@@ -109,7 +109,7 @@ public class CraftBlockState implements BlockState {
      * @return block specific metadata
      */
     public MaterialData getData() {
-        return data;
+        return this.data;
     }
 
     /**
@@ -148,7 +148,7 @@ public class CraftBlockState implements BlockState {
      * @return block type-id
      */
     public int getTypeId() {
-        return type;
+        return this.type;
     }
 
     /**
@@ -157,11 +157,11 @@ public class CraftBlockState implements BlockState {
      * @return light level
      */
     public byte getLightLevel() {
-        return light;
+        return this.light;
     }
 
     public Block getBlock() {
-        return world.getBlockAt(x, y, z);
+        return this.world.getBlockAt(this.x, this.y, this.z);
     }
 
     public boolean update() {
@@ -187,20 +187,20 @@ public class CraftBlockState implements BlockState {
     }
 
     private void createData(final byte data) {
-        Material mat = Material.getMaterial(type);
+        Material mat = Material.getMaterial(this.type);
         if (mat == null || mat.getData() == null) {
-            this.data = new MaterialData(type, data);
+            this.data = new MaterialData(this.type, data);
         } else {
             this.data = mat.getNewData(data);
         }
     }
 
     public byte getRawData() {
-        return data.getData();
+        return this.data.getData();
     }
 
     public Location getLocation() {
-        return new Location(world, x, y, z);
+        return new Location(this.world, this.x, this.y, this.z);
     }
 
     public void setData(byte data) {

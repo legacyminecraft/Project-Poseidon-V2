@@ -66,11 +66,11 @@ public final class SimplePluginManager implements PluginManager {
     // Poseidon end
 
     public SimplePluginManager(Server instance, SimpleCommandMap commandMap) {
-        server = instance;
+        this.server = instance;
         this.commandMap = commandMap;
 
-        defaultPerms.put(true, new HashSet<>());
-        defaultPerms.put(false, new HashSet<>());
+        this.defaultPerms.put(true, new HashSet<>());
+        this.defaultPerms.put(false, new HashSet<>());
     }
 
     /**
@@ -87,7 +87,7 @@ public final class SimplePluginManager implements PluginManager {
 
             try {
                 constructor = loader.getConstructor(Server.class);
-                instance = constructor.newInstance(server);
+                instance = constructor.newInstance(this.server);
             } catch (NoSuchMethodException ex) {
                 String className = loader.getName();
 
@@ -103,7 +103,7 @@ public final class SimplePluginManager implements PluginManager {
 
         synchronized (this) {
             for (Pattern pattern : patterns) {
-                fileAssociations.put(pattern, instance);
+                this.fileAssociations.put(pattern, instance);
             }
         }
     }
@@ -116,10 +116,10 @@ public final class SimplePluginManager implements PluginManager {
      */
     public Plugin[] loadPlugins(File directory) {
         List<Plugin> result = new ArrayList<>();
-        Set<Pattern> filters = fileAssociations.keySet();
+        Set<Pattern> filters = this.fileAssociations.keySet();
 
-        if (!(server.getUpdateFolder().equals(""))) {
-            updateDirectory = new File(directory, server.getUpdateFolder());
+        if (!(this.server.getUpdateFolder().equals(""))) {
+            updateDirectory = new File(directory, this.server.getUpdateFolder());
         }
 
         // Poseidon start - backport plugin load ordering from newer Bukkit
@@ -153,7 +153,7 @@ public final class SimplePluginManager implements PluginManager {
                             files.softDependencies.remove(plugin);
                             files.dependencies.remove(plugin);
 
-                            server.getLogger().log(
+                            this.server.getLogger().log(
                                     Level.SEVERE,
                                     "Could not load '" + path + "' in folder '" + directory.getPath() + "'",
                                     new UnknownDependencyException(dependency));
@@ -191,7 +191,7 @@ public final class SimplePluginManager implements PluginManager {
                         result.add(loadPlugin(path.toFile()));
                         loadedPlugins.add(plugin);
                     } catch (InvalidPluginException | UnknownDependencyException ex) {
-                        server.getLogger().log(Level.SEVERE, "Could not load '" + path + "' in folder '" + directory.getPath() + "'", ex);
+                        this.server.getLogger().log(Level.SEVERE, "Could not load '" + path + "' in folder '" + directory.getPath() + "'", ex);
                     }
                 }
             }
@@ -215,7 +215,7 @@ public final class SimplePluginManager implements PluginManager {
                             loadedPlugins.add(plugin);
                             break;
                         } catch (InvalidPluginException | UnknownDependencyException ex) {
-                            server.getLogger().log(Level.SEVERE, "Could not load '" + path + "' in folder '" + directory.getPath() + "'", ex);
+                            this.server.getLogger().log(Level.SEVERE, "Could not load '" + path + "' in folder '" + directory.getPath() + "'", ex);
                         }
                     }
                 }
@@ -228,7 +228,7 @@ public final class SimplePluginManager implements PluginManager {
                     while (failedPluginIterator.hasNext()) {
                         Path path = failedPluginIterator.next();
                         failedPluginIterator.remove();
-                        server.getLogger().log(Level.SEVERE, "Could not load '" + path + "' in folder '" + directory.getPath() + "': circular dependency detected");
+                        this.server.getLogger().log(Level.SEVERE, "Could not load '" + path + "' in folder '" + directory.getPath() + "': circular dependency detected");
                     }
                 }
             }
@@ -246,7 +246,7 @@ public final class SimplePluginManager implements PluginManager {
             PluginLoader loader = null;
             for (Pattern filter : filters) {
                 if (filter.matcher(file.getName()).find()) {
-                    loader = fileAssociations.get(filter);
+                    loader = this.fileAssociations.get(filter);
                 }
             }
 
@@ -258,13 +258,13 @@ public final class SimplePluginManager implements PluginManager {
             try {
                 description = loader.getPluginDescription(file);
             } catch (InvalidDescriptionException ex) {
-                server.getLogger().log(Level.SEVERE, "Could not load '" + file.getPath() + "' in folder '" + directory.getPath() + "'", ex);
+                this.server.getLogger().log(Level.SEVERE, "Could not load '" + file.getPath() + "' in folder '" + directory.getPath() + "'", ex);
                 continue;
             }
 
             Path replacedFile = plugins.put(description.getName(), file.toPath());
             if (replacedFile != null) {
-                server.getLogger().severe(String.format(
+                this.server.getLogger().severe(String.format(
                     "Ambiguous plugin name `%s' for files `%s' and `%s' in `%s'",
                     description.getName(),
                     file.getPath(),
@@ -343,12 +343,12 @@ public final class SimplePluginManager implements PluginManager {
         if (updateDirectory != null && updateDirectory.isDirectory() && (updateFile = new File(updateDirectory, file.getName())).isFile()) {
             if (FileUtil.copy(updateFile, file)) {
                 // Poseidon - add log for replacing plugin file from update directory
-                server.getLogger().info("An updated file for \"" + file.getName() + "\" has been found in the update folder. Replaced the original file.");
+                this.server.getLogger().info("An updated file for \"" + file.getName() + "\" has been found in the update folder. Replaced the original file.");
                 updateFile.delete();
             }
         }
 
-        Set<Pattern> filters = fileAssociations.keySet();
+        Set<Pattern> filters = this.fileAssociations.keySet();
         Plugin result = null;
 
         for (Pattern filter : filters) {
@@ -356,15 +356,15 @@ public final class SimplePluginManager implements PluginManager {
             Matcher match = filter.matcher(name);
 
             if (match.find()) {
-                PluginLoader loader = fileAssociations.get(filter);
+                PluginLoader loader = this.fileAssociations.get(filter);
 
                 result = loader.loadPlugin(file, ignoreSoftDependencies);
             }
         }
 
         if (result != null) {
-            plugins.add(result);
-            lookupNames.put(result.getDescription().getName(), result);
+            this.plugins.add(result);
+            this.lookupNames.put(result.getDescription().getName(), result);
         }
 
         return result;
@@ -379,11 +379,11 @@ public final class SimplePluginManager implements PluginManager {
      * @return Plugin if it exists, otherwise null
      */
     public synchronized @Nullable Plugin getPlugin(String name) {
-        return lookupNames.get(name);
+        return this.lookupNames.get(name);
     }
 
     public synchronized Plugin[] getPlugins() {
-        return plugins.toArray(new Plugin[0]);
+        return this.plugins.toArray(new Plugin[0]);
     }
 
     /**
@@ -407,7 +407,7 @@ public final class SimplePluginManager implements PluginManager {
      * @return true if the plugin is enabled, otherwise false
      */
     public boolean isPluginEnabled(@Nullable Plugin plugin) {
-        if ((plugin != null) && (plugins.contains(plugin))) {
+        if ((plugin != null) && (this.plugins.contains(plugin))) {
             return plugin.isEnabled();
         } else {
             return false;
@@ -419,13 +419,13 @@ public final class SimplePluginManager implements PluginManager {
             List<Command> pluginCommands = PluginCommandYamlParser.parse(plugin);
 
             if (!pluginCommands.isEmpty()) {
-                commandMap.registerAll(plugin.getDescription().getName(), pluginCommands);
+                this.commandMap.registerAll(plugin.getDescription().getName(), pluginCommands);
             }
             
             try {
                 plugin.getPluginLoader().enablePlugin(plugin);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while enabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while enabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
             HandlerList.bakeAll(); // Poseidon
@@ -446,33 +446,33 @@ public final class SimplePluginManager implements PluginManager {
             try {
                 plugin.getPluginLoader().disablePlugin(plugin);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while disabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while disabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
             try {
-                server.getScheduler().cancelTasks(plugin);
+                this.server.getScheduler().cancelTasks(plugin);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while cancelling tasks for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while cancelling tasks for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
             try {
-                server.getServicesManager().unregisterAll(plugin);
+                this.server.getServicesManager().unregisterAll(plugin);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering services for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering services for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
             // Poseidon start
             try {
                 HandlerList.unregisterAll(plugin);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering events for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering events for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
             try {
-                server.getMessenger().unregisterInboundChannels(plugin);
-                server.getMessenger().unregisterOutboundChannels(plugin);
+                this.server.getMessenger().unregisterInboundChannels(plugin);
+                this.server.getMessenger().unregisterOutboundChannels(plugin);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering plugin channels for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering plugin channels for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
             // Poseidon end
         }
@@ -481,13 +481,13 @@ public final class SimplePluginManager implements PluginManager {
     public void clearPlugins() {
         synchronized (this) {
             disablePlugins();
-            plugins.clear();
-            lookupNames.clear();
+            this.plugins.clear();
+            this.lookupNames.clear();
             HandlerList.unregisterAll(); // Poseidon
-            fileAssociations.clear();
-            permissions.clear();
-            defaultPerms.get(true).clear();
-            defaultPerms.get(false).clear();
+            this.fileAssociations.clear();
+            this.permissions.clear();
+            this.defaultPerms.get(true).clear();
+            this.defaultPerms.get(false).clear();
         }
     }
 
@@ -498,9 +498,9 @@ public final class SimplePluginManager implements PluginManager {
      */
     public void callEvent(Event event) { // Poseidon - not synchronized
         // Poseidon start
-        if (event.isAsynchronous() && server.isPrimaryThread()) {
+        if (event.isAsynchronous() && this.server.isPrimaryThread()) {
             throw new IllegalStateException(event.getEventName() + " may only be triggered asynchronously.");
-        } else if (!event.isAsynchronous() && !server.isPrimaryThread()) {
+        } else if (!event.isAsynchronous() && !this.server.isPrimaryThread()) {
             throw new IllegalStateException(event.getEventName() + " may only be triggered synchronously.");
         }
 
@@ -520,7 +520,7 @@ public final class SimplePluginManager implements PluginManager {
             try {
                 registration.callEvent(event);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Could not pass event " + event.getEventName() + " to " + registration.getPlugin().getDescription().getName(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Could not pass event " + event.getEventName() + " to " + registration.getPlugin().getDescription().getName(), ex);
             }
         }
     }
@@ -613,22 +613,22 @@ public final class SimplePluginManager implements PluginManager {
     // Poseidon end
 
     public @Nullable Permission getPermission(String name) {
-        return permissions.get(name.toLowerCase());
+        return this.permissions.get(name.toLowerCase());
     }
 
     public void addPermission(Permission perm) {
         String name = perm.getName().toLowerCase();
 
-        if (permissions.containsKey(name)) {
+        if (this.permissions.containsKey(name)) {
             throw new IllegalArgumentException("The permission " + name + " is already defined!");
         }
 
-        permissions.put(name, perm);
+        this.permissions.put(name, perm);
         calculatePermissionDefault(perm);
     }
 
     public Set<Permission> getDefaultPermissions(boolean op) {
-        return Set.copyOf(defaultPerms.get(op)); // Poseidon - use JDK set
+        return Set.copyOf(this.defaultPerms.get(op)); // Poseidon - use JDK set
     }
 
     public void removePermission(Permission perm) {
@@ -636,13 +636,13 @@ public final class SimplePluginManager implements PluginManager {
     }
 
     public void removePermission(String name) {
-        permissions.remove(name);
+        this.permissions.remove(name);
     }
 
     public void recalculatePermissionDefaults(Permission perm) {
-        if (permissions.containsValue(perm)) {
-            defaultPerms.get(true).remove(perm);
-            defaultPerms.get(false).remove(perm);
+        if (this.permissions.containsValue(perm)) {
+            this.defaultPerms.get(true).remove(perm);
+            this.defaultPerms.get(false).remove(perm);
 
             calculatePermissionDefault(perm);
         }
@@ -650,11 +650,11 @@ public final class SimplePluginManager implements PluginManager {
 
     private void calculatePermissionDefault(Permission perm) {
         if ((perm.getDefault() == PermissionDefault.OP) || (perm.getDefault() == PermissionDefault.TRUE)) {
-            defaultPerms.get(true).add(perm);
+            this.defaultPerms.get(true).add(perm);
             dirtyPermissibles(true);
         }
         if ((perm.getDefault() == PermissionDefault.NOT_OP) || (perm.getDefault() == PermissionDefault.TRUE)) {
-            defaultPerms.get(false).add(perm);
+            this.defaultPerms.get(false).add(perm);
             dirtyPermissibles(false);
         }
     }
@@ -669,11 +669,11 @@ public final class SimplePluginManager implements PluginManager {
 
     public void subscribeToPermission(String permission, Permissible permissible) {
         String name = permission.toLowerCase();
-        Map<Permissible, Boolean> map = permSubs.get(name);
+        Map<Permissible, Boolean> map = this.permSubs.get(name);
 
         if (map == null) {
             map = new WeakHashMap<>(); // Poseidon - use WeakHashMap
-            permSubs.put(name, map);
+            this.permSubs.put(name, map);
         }
 
         map.put(permissible, true);
@@ -681,20 +681,20 @@ public final class SimplePluginManager implements PluginManager {
 
     public void unsubscribeFromPermission(String permission, Permissible permissible) {
         String name = permission.toLowerCase();
-        Map<Permissible, Boolean> map = permSubs.get(name);
+        Map<Permissible, Boolean> map = this.permSubs.get(name);
 
         if (map != null) {
             map.remove(permissible);
 
             if (map.isEmpty()) {
-                permSubs.remove(name);
+                this.permSubs.remove(name);
             }
         }
     }
 
     public Set<Permissible> getPermissionSubscriptions(String permission) {
         String name = permission.toLowerCase();
-        Map<Permissible, Boolean> map = permSubs.get(name);
+        Map<Permissible, Boolean> map = this.permSubs.get(name);
 
         if (map == null) {
             // Poseidon start - use JDK set
@@ -706,30 +706,30 @@ public final class SimplePluginManager implements PluginManager {
     }
 
     public void subscribeToDefaultPerms(boolean op, Permissible permissible) {
-        Map<Permissible, Boolean> map = defSubs.get(op);
+        Map<Permissible, Boolean> map = this.defSubs.get(op);
 
         if (map == null) {
             map = new WeakHashMap<>(); // Poseidon - use WeakHashMap
-            defSubs.put(op, map);
+            this.defSubs.put(op, map);
         }
 
         map.put(permissible, true);
     }
 
     public void unsubscribeFromDefaultPerms(boolean op, Permissible permissible) {
-        Map<Permissible, Boolean> map = defSubs.get(op);
+        Map<Permissible, Boolean> map = this.defSubs.get(op);
 
         if (map != null) {
             map.remove(permissible);
 
             if (map.isEmpty()) {
-                defSubs.remove(op);
+                this.defSubs.remove(op);
             }
         }
     }
 
     public Set<Permissible> getDefaultPermSubscriptions(boolean op) {
-        Map<Permissible, Boolean> map = defSubs.get(op);
+        Map<Permissible, Boolean> map = this.defSubs.get(op);
 
         if (map == null) {
             // Poseidon start - use JDK set
@@ -741,6 +741,6 @@ public final class SimplePluginManager implements PluginManager {
     }
 
     public Set<Permission> getPermissions() {
-        return new HashSet<>(permissions.values());
+        return new HashSet<>(this.permissions.values());
     }
 }

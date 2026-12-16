@@ -32,7 +32,7 @@ public class EntityExplodeEvent extends EntityEvent implements Cancellable {
      * removed from the explosion event.
      */
     public List<Block> blockList() {
-        return blocks;
+        return this.blocks;
     }
 
     /**
@@ -41,7 +41,7 @@ public class EntityExplodeEvent extends EntityEvent implements Cancellable {
      * the Entity no longer exists in the world.
      */
     public Location getLocation() {
-        return location;
+        return this.location;
     }
 
     /**
@@ -50,7 +50,7 @@ public class EntityExplodeEvent extends EntityEvent implements Cancellable {
      * @return
      */
     public float getYield() {
-        return yield;
+        return this.yield;
     }
 
     /**
@@ -61,7 +61,7 @@ public class EntityExplodeEvent extends EntityEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

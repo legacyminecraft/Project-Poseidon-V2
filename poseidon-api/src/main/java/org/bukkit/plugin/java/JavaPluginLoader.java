@@ -148,7 +148,7 @@ public class JavaPluginLoader implements PluginLoader {
     protected final Map<String, PluginClassLoader> loaders = new HashMap<>();
 
     public JavaPluginLoader(Server instance) {
-        server = instance;
+        this.server = instance;
     }
 
     public Plugin loadPlugin(File file) throws InvalidPluginException, UnknownDependencyException { // Poseidon - remove InvalidDescriptionException
@@ -178,7 +178,7 @@ public class JavaPluginLoader implements PluginLoader {
         if (dataFolder.equals(oldDataFolder)) {
             // They are equal -- nothing needs to be done!
         } else if (dataFolder.isDirectory() && oldDataFolder.isDirectory()) {
-            server.getLogger().log(Level.INFO, String.format(
+            this.server.getLogger().log(Level.INFO, String.format(
                 "While loading %s (%s) found old-data folder: %s next to the new one: %s",
                 description.getName(),
                 file,
@@ -189,7 +189,7 @@ public class JavaPluginLoader implements PluginLoader {
             if (!oldDataFolder.renameTo(dataFolder)) {
                 throw new InvalidPluginException(new Exception("Unable to rename old data folder: '" + oldDataFolder + "' to: '" + dataFolder + "'"));
             }
-            server.getLogger().log(Level.INFO, String.format(
+            this.server.getLogger().log(Level.INFO, String.format(
                 "While loading %s (%s) renamed data folder: '%s' to '%s'",
                 description.getName(),
                 file,
@@ -220,10 +220,10 @@ public class JavaPluginLoader implements PluginLoader {
         }
 
         for (String pluginName : depend) {
-            if (loaders == null) {
+            if (this.loaders == null) {
                 throw new UnknownDependencyException(pluginName);
             }
-            PluginClassLoader current = loaders.get(pluginName);
+            PluginClassLoader current = this.loaders.get(pluginName);
 
             if (current == null) {
                 throw new UnknownDependencyException(pluginName);
@@ -244,10 +244,10 @@ public class JavaPluginLoader implements PluginLoader {
             }
 
             for (String pluginName : softDepend) {
-                if (loaders == null) {
+                if (this.loaders == null) {
                     throw new UnknownSoftDependencyException(pluginName);
                 }
-                PluginClassLoader current = loaders.get(pluginName);
+                PluginClassLoader current = this.loaders.get(pluginName);
 
                 if (current == null) {
                     throw new UnknownSoftDependencyException(pluginName);
@@ -266,12 +266,12 @@ public class JavaPluginLoader implements PluginLoader {
             result = loader.plugin;
             // Poseidon end
 
-            result.initialize(this, server, description, dataFolder, file, loader);
+            result.initialize(this, this.server, description, dataFolder, file, loader);
         } catch (Throwable ex) {
             throw new InvalidPluginException(ex);
         }
 
-        loaders.put(description.getName(), loader);
+        this.loaders.put(description.getName(), loader);
 
         return result;
     }
@@ -316,17 +316,17 @@ public class JavaPluginLoader implements PluginLoader {
     }
 
     public Pattern[] getPluginFileFilters() {
-        return fileFilters;
+        return this.fileFilters;
     }
 
     public @Nullable Class<?> getClassByName(final String name) {
-        Class<?> cachedClass = classes.get(name);
+        Class<?> cachedClass = this.classes.get(name);
 
         if (cachedClass != null) {
             return cachedClass;
         } else {
-            for (String current : loaders.keySet()) {
-                PluginClassLoader loader = loaders.get(current);
+            for (String current : this.loaders.keySet()) {
+                PluginClassLoader loader = this.loaders.get(current);
 
                 try {
                     cachedClass = loader.findClass(name, false);
@@ -340,8 +340,8 @@ public class JavaPluginLoader implements PluginLoader {
     }
 
     public void setClass(final String name, final Class<?> clazz) {
-        if (!classes.containsKey(name)) {
-            classes.put(name, clazz);
+        if (!this.classes.containsKey(name)) {
+            this.classes.put(name, clazz);
         }
     }
 
@@ -1086,19 +1086,19 @@ public class JavaPluginLoader implements PluginLoader {
         if (!plugin.isEnabled()) {
             String pluginName = jPlugin.getDescription().getName();
 
-            if (!loaders.containsKey(pluginName)) {
-                loaders.put(pluginName, (PluginClassLoader) jPlugin.getClassLoader());
+            if (!this.loaders.containsKey(pluginName)) {
+                this.loaders.put(pluginName, (PluginClassLoader) jPlugin.getClassLoader());
             }
 
             try {
                 jPlugin.setEnabled(true);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred while enabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred while enabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
             // Perhaps abort here, rather than continue going, but as it stands,
             // an abort is not possible the way it's currently written
-            server.getPluginManager().callEvent(new PluginEnableEvent(plugin));
+            this.server.getPluginManager().callEvent(new PluginEnableEvent(plugin));
         }
     }
 
@@ -1113,18 +1113,18 @@ public class JavaPluginLoader implements PluginLoader {
             try {
                 jPlugin.setEnabled(false);
             } catch (Throwable ex) {
-                server.getLogger().log(Level.SEVERE, "Error occurred while disabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+                this.server.getLogger().log(Level.SEVERE, "Error occurred while disabling " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
 
-            server.getPluginManager().callEvent(new PluginDisableEvent(plugin));
+            this.server.getPluginManager().callEvent(new PluginDisableEvent(plugin));
 
-            loaders.remove(jPlugin.getDescription().getName());
+            this.loaders.remove(jPlugin.getDescription().getName());
 
             if (cloader instanceof PluginClassLoader loader) {
                 Set<String> names = loader.getClasses();
 
                 for (String name : names) {
-                    classes.remove(name);
+                    this.classes.remove(name);
                 }
             }
         }

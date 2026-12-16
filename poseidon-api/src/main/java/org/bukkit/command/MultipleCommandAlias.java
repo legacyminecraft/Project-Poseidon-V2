@@ -16,7 +16,7 @@ public class MultipleCommandAlias extends Command {
     public boolean execute(CommandSender sender, String commandLabel, String[] args) {
         boolean result = false;
 
-        for (Command command : commands) {
+        for (Command command : this.commands) {
             result |= command.execute(sender, commandLabel, args);
         }
 

@@ -29,10 +29,10 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
     }
 
     public Chunk getOrCreateChunk(int x, int z) {
-        random.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
-        byte[] types = generator.generate(world.getWorld(), random, x, z);
+        this.random.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
+        byte[] types = this.generator.generate(this.world.getWorld(), this.random, x, z);
 
-        Chunk chunk = new Chunk(world, types, x, z);
+        Chunk chunk = new Chunk(this.world, types, x, z);
 
         chunk.initLighting();
 
@@ -56,7 +56,7 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
     }
 
     public byte[] generate(org.bukkit.World world, Random random, int x, int z) {
-        return generator.generate(world, random, x, z);
+        return this.generator.generate(world, random, x, z);
     }
 
     public Chunk getChunkAt(int x, int z) {
@@ -64,10 +64,10 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
     }
 
     public boolean canSpawn(org.bukkit.World world, int x, int z) {
-        return generator.canSpawn(world, x, z);
+        return this.generator.canSpawn(world, x, z);
     }
 
     public List<BlockPopulator> getDefaultPopulators(org.bukkit.World world) {
-        return generator.getDefaultPopulators(world);
+        return this.generator.getDefaultPopulators(world);
     }
 }

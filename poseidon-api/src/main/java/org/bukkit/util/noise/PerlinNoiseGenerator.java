@@ -36,7 +36,7 @@ public class PerlinNoiseGenerator extends NoiseGenerator {
             114, 67, 29, 24, 72, 243, 141, 128, 195, 78, 66, 215, 61, 156, 180};
 
         for (int i = 0; i < 512; i++) {
-            perm[i] = p[i & 255];
+            this.perm[i] = p[i & 255];
         }
     }
 
@@ -64,21 +64,21 @@ public class PerlinNoiseGenerator extends NoiseGenerator {
      * @param rand Random to construct with
      */
     public PerlinNoiseGenerator(Random rand) {
-        offsetX = rand.nextDouble() * 256;
-        offsetY = rand.nextDouble() * 256;
-        offsetZ = rand.nextDouble() * 256;
+        this.offsetX = rand.nextDouble() * 256;
+        this.offsetY = rand.nextDouble() * 256;
+        this.offsetZ = rand.nextDouble() * 256;
 
         for (int i = 0; i < 256; i++) {
-            perm[i] = rand.nextInt(256);
+            this.perm[i] = rand.nextInt(256);
         }
 
         for (int i = 0; i < 256; i++) {
             int pos = rand.nextInt(256 - i) + i;
-            int old = perm[i];
+            int old = this.perm[i];
 
-            perm[i] = perm[pos];
-            perm[pos] = old;
-            perm[i + 256] = perm[i];
+            this.perm[i] = this.perm[pos];
+            this.perm[pos] = old;
+            this.perm[i + 256] = this.perm[i];
         }
     }
 
@@ -126,9 +126,9 @@ public class PerlinNoiseGenerator extends NoiseGenerator {
 
     @Override
     public double noise(double x, double y, double z) {
-        x += offsetX;
-        y += offsetY;
-        z += offsetZ;
+        x += this.offsetX;
+        y += this.offsetY;
+        z += this.offsetZ;
 
         int floorX = floor(x);
         int floorY = floor(y);
@@ -150,21 +150,21 @@ public class PerlinNoiseGenerator extends NoiseGenerator {
         double fZ = fade(z);
 
         // Hash coordinates of the cube corners
-        int A = perm[X] + Y;
-        int AA = perm[A] + Z;
-        int AB = perm[A + 1] + Z;
-        int B = perm[X + 1] + Y;
-        int BA = perm[B] + Z;
-        int BB = perm[B + 1] + Z;
+        int A = this.perm[X] + Y;
+        int AA = this.perm[A] + Z;
+        int AB = this.perm[A + 1] + Z;
+        int B = this.perm[X + 1] + Y;
+        int BA = this.perm[B] + Z;
+        int BB = this.perm[B + 1] + Z;
 
-        return lerp(fZ, lerp(fY, lerp(fX, grad(perm[AA], x, y, z),
-                        grad(perm[BA], x - 1, y, z)),
-                    lerp(fX, grad(perm[AB], x, y - 1, z),
-                        grad(perm[BB], x - 1, y - 1, z))),
-                lerp(fY, lerp(fX, grad(perm[AA + 1], x, y, z - 1),
-                        grad(perm[BA + 1], x - 1, y, z - 1)),
-                    lerp(fX, grad(perm[AB + 1], x, y - 1, z - 1),
-                        grad(perm[BB + 1], x - 1, y - 1, z - 1))));
+        return lerp(fZ, lerp(fY, lerp(fX, grad(this.perm[AA], x, y, z),
+                        grad(this.perm[BA], x - 1, y, z)),
+                    lerp(fX, grad(this.perm[AB], x, y - 1, z),
+                        grad(this.perm[BB], x - 1, y - 1, z))),
+                lerp(fY, lerp(fX, grad(this.perm[AA + 1], x, y, z - 1),
+                        grad(this.perm[BA + 1], x - 1, y, z - 1)),
+                    lerp(fX, grad(this.perm[AB + 1], x, y - 1, z - 1),
+                        grad(this.perm[BB + 1], x - 1, y - 1, z - 1))));
     }
 
     /**

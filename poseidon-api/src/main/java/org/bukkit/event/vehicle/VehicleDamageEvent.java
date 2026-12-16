@@ -29,7 +29,7 @@ public class VehicleDamageEvent extends VehicleEvent implements Cancellable {
      * @return the Entity that is attacking the vehicle
      */
     public @Nullable Entity getAttacker() {
-        return attacker;
+        return this.attacker;
     }
 
     /**
@@ -38,7 +38,7 @@ public class VehicleDamageEvent extends VehicleEvent implements Cancellable {
      * @return the damage done to the vehicle
      */
     public int getDamage() {
-        return damage;
+        return this.damage;
     }
 
     /**
@@ -51,7 +51,7 @@ public class VehicleDamageEvent extends VehicleEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

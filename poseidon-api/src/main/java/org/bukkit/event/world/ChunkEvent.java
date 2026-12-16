@@ -20,6 +20,6 @@ public abstract class ChunkEvent extends WorldEvent {
      * @return Chunk that triggered this event
      */
     public Chunk getChunk() {
-        return chunk;
+        return this.chunk;
     }
 }

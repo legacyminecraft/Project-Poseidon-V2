@@ -12,14 +12,14 @@ public class CraftSlot implements org.bukkit.inventory.Slot {
     }
 
     public Inventory getInventory() {
-        return new CraftInventory(slot.inventory);
+        return new CraftInventory(this.slot.inventory);
     }
 
     public int getIndex() {
-        return slot.index;
+        return this.slot.index;
     }
 
     public ItemStack getItem() {
-        return new CraftItemStack(slot.getItem());
+        return new CraftItemStack(this.slot.getItem());
     }
 }

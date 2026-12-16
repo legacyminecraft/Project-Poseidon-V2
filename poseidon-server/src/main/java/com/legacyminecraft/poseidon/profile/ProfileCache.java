@@ -105,7 +105,7 @@ public final class ProfileCache {
     }
 
     public void load() {
-        try (BufferedReader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(this.file.toPath(), StandardCharsets.UTF_8)) {
             List<ProfileCacheEntry> entries = gson.fromJson(reader, ENTRY_TYPE);
             for (ProfileCacheEntry entry : entries) {
                 internalAdd(entry);
@@ -124,7 +124,7 @@ public final class ProfileCache {
     public void save() {
         log.info("Saving profile cache");
         List<ProfileCacheEntry> entries = getEntries();
-        try (BufferedWriter writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedWriter writer = Files.newBufferedWriter(this.file.toPath(), StandardCharsets.UTF_8)) {
             gson.toJson(entries, ENTRY_TYPE, writer);
         } catch (Exception e) {
             log.error("Failed to save profile cache", e);

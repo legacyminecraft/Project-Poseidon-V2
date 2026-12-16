@@ -33,7 +33,7 @@ public abstract class OctaveGenerator {
      * @return X scale
      */
     public double getXScale() {
-        return xScale;
+        return this.xScale;
     }
 
     /**
@@ -42,7 +42,7 @@ public abstract class OctaveGenerator {
      * @param scale New X scale
      */
     public void setXScale(double scale) {
-        xScale = scale;
+        this.xScale = scale;
     }
 
     /**
@@ -51,7 +51,7 @@ public abstract class OctaveGenerator {
      * @return Y scale
      */
     public double getYScale() {
-        return yScale;
+        return this.yScale;
     }
 
     /**
@@ -60,7 +60,7 @@ public abstract class OctaveGenerator {
      * @param scale New Y scale
      */
     public void setYScale(double scale) {
-        yScale = scale;
+        this.yScale = scale;
     }
 
     /**
@@ -69,7 +69,7 @@ public abstract class OctaveGenerator {
      * @return Z scale
      */
     public double getZScale() {
-        return zScale;
+        return this.zScale;
     }
 
     /**
@@ -78,7 +78,7 @@ public abstract class OctaveGenerator {
      * @param scale New Z scale
      */
     public void setZScale(double scale) {
-        zScale = scale;
+        this.zScale = scale;
     }
 
     /**
@@ -87,7 +87,7 @@ public abstract class OctaveGenerator {
      * @return Clone of the individual octaves
      */
     public NoiseGenerator[] getOctaves() {
-        return octaves.clone();
+        return this.octaves.clone();
     }
 
     /**
@@ -173,12 +173,12 @@ public abstract class OctaveGenerator {
         double freq = 1;
         double max = 0;
 
-        x *= xScale;
-        y *= yScale;
-        z *= zScale;
+        x *= this.xScale;
+        y *= this.yScale;
+        z *= this.zScale;
 
-        for (int i = 0; i < octaves.length; i++) {
-            result += octaves[i].noise(x * freq, y * freq, z * freq) * amp;
+        for (int i = 0; i < this.octaves.length; i++) {
+            result += this.octaves[i].noise(x * freq, y * freq, z * freq) * amp;
             max += amp;
             freq *= frequency;
             amp *= amplitude;

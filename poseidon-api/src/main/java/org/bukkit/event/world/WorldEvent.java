@@ -22,6 +22,6 @@ public abstract class WorldEvent extends Event {
      * @return World which caused this event
      */
     public World getWorld() {
-        return world;
+        return this.world;
     }
 }

@@ -53,11 +53,11 @@ public class InvalidDescriptionException extends Exception {
      */
     @Override
     public @Nullable Throwable getCause() {
-        return cause;
+        return this.cause;
     }
 
     @Override
     public String getMessage() {
-        return message;
+        return this.message;
     }
 }

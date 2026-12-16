@@ -48,7 +48,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
 
     @Override
     public boolean isOp() {
-        return server.getHandle().isOp(getName());
+        return this.server.getHandle().isOp(getName());
     }
 
     @Override
@@ -56,12 +56,12 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         if (value == isOp()) return;
 
         if (value) {
-            server.getHandle().e(getName());
+            this.server.getHandle().e(getName());
         } else {
-            server.getHandle().f(getName());
+            this.server.getHandle().f(getName());
         }
 
-        perm.recalculatePermissions();
+        this.perm.recalculatePermissions();
     }
 
     public boolean isPlayer() {
@@ -69,7 +69,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public boolean isOnline() {
-        for (EntityPlayer player : server.getHandle().players) {
+        for (EntityPlayer player : this.server.getHandle().players) {
             if (player.name.equalsIgnoreCase(getName())) {
                 return true;
             }
@@ -83,7 +83,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
 
     @Override
     public EntityPlayer getHandle() {
-        return (EntityPlayer) entity;
+        return (EntityPlayer) this.entity;
     }
 
     // Poseidon start
@@ -212,7 +212,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public boolean performCommand(String command) {
-        return server.dispatchCommand(this, command);
+        return this.server.dispatchCommand(this, command);
     }
 
     public void playNote(Location loc, byte instrument, byte note) {
@@ -291,7 +291,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         Location to = location;
         // Create & Call the Teleport Event.
         PlayerTeleportEvent event = new PlayerTeleportEvent(this, from, to);
-        server.getPluginManager().callEvent(event);
+        this.server.getPluginManager().callEvent(event);
         // Return False to inform the Plugin that the Teleport was unsuccessful/cancelled.
         if (event.isCancelled()) {
             return false;
@@ -314,7 +314,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         if (fromWorld == toWorld) {
             entity.netServerHandler.teleport(to);
         } else {
-            server.getHandle().moveToWorld(entity, toWorld.dimension, to);
+            this.server.getHandle().moveToWorld(entity, toWorld.dimension, to);
         }
         return true;
     }
@@ -328,11 +328,11 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public void loadData() {
-        server.getHandle().playerFileData.b(getHandle());
+        this.server.getHandle().playerFileData.b(getHandle());
     }
 
     public void saveData() {
-        server.getHandle().playerFileData.a(getHandle());
+        this.server.getHandle().playerFileData.a(getHandle());
     }
 
     public void updateInventory() {
@@ -412,26 +412,26 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public boolean isBanned() {
-        return server.getHandle().banByName.contains(getName().toLowerCase());
+        return this.server.getHandle().banByName.contains(getName().toLowerCase());
     }
 
     public void setBanned(boolean value) {
         if (value) {
-            server.getHandle().a(getName().toLowerCase());
+            this.server.getHandle().a(getName().toLowerCase());
         } else {
-            server.getHandle().b(getName().toLowerCase());
+            this.server.getHandle().b(getName().toLowerCase());
         }
     }
 
     public boolean isWhitelisted() {
-        return server.getHandle().e().contains(getName().toLowerCase());
+        return this.server.getHandle().e().contains(getName().toLowerCase());
     }
 
     public void setWhitelisted(boolean value) {
         if (value) {
-            server.getHandle().k(getName().toLowerCase());
+            this.server.getHandle().k(getName().toLowerCase());
         } else {
-            server.getHandle().l(getName().toLowerCase());
+            this.server.getHandle().l(getName().toLowerCase());
         }
     }
 

@@ -29,47 +29,47 @@ public class CraftBlock implements Block {
     }
 
     public World getWorld() {
-        return chunk.getWorld();
+        return this.chunk.getWorld();
     }
 
     public Location getLocation() {
-        return new Location(getWorld(), x, y, z);
+        return new Location(getWorld(), this.x, this.y, this.z);
     }
 
     public BlockVector getVector() {
-        return new BlockVector(x, y, z);
+        return new BlockVector(this.x, this.y, this.z);
     }
 
     public int getX() {
-        return x;
+        return this.x;
     }
 
     public int getY() {
-        return y;
+        return this.y;
     }
 
     public int getZ() {
-        return z;
+        return this.z;
     }
 
     public Chunk getChunk() {
-        return chunk;
+        return this.chunk;
     }
 
     public void setData(final byte data) {
-        chunk.getHandle().world.setData(x, y, z, data);
+        this.chunk.getHandle().world.setData(this.x, this.y, this.z, data);
     }
 
     public void setData(final byte data, boolean applyPhysics) {
         if (applyPhysics) {
-            chunk.getHandle().world.setData(x, y, z, data);
+            this.chunk.getHandle().world.setData(this.x, this.y, this.z, data);
         } else {
-            chunk.getHandle().world.setRawData(x, y, z, data);
+            this.chunk.getHandle().world.setRawData(this.x, this.y, this.z, data);
         }
     }
 
     public byte getData() {
-        return (byte) chunk.getHandle().world.getData(x, y, z); // Poseidon - use World::getData
+        return (byte) this.chunk.getHandle().world.getData(this.x, this.y, this.z); // Poseidon - use World::getData
     }
 
     public void setType(final Material type) {
@@ -77,24 +77,24 @@ public class CraftBlock implements Block {
     }
 
     public boolean setTypeId(final int type) {
-        return chunk.getHandle().world.setTypeId(x, y, z, type);
+        return this.chunk.getHandle().world.setTypeId(this.x, this.y, this.z, type);
     }
 
     public boolean setTypeId(final int type, final boolean applyPhysics) {
         if (applyPhysics) {
             return setTypeId(type);
         } else {
-            return chunk.getHandle().world.setRawTypeId(x, y, z, type);
+            return this.chunk.getHandle().world.setRawTypeId(this.x, this.y, this.z, type);
         }
     }
 
     public boolean setTypeIdAndData(final int type, final byte data, final boolean applyPhysics) {
         if (applyPhysics) {
-            return chunk.getHandle().world.setTypeIdAndData(x, y, z, type, data);
+            return this.chunk.getHandle().world.setTypeIdAndData(this.x, this.y, this.z, type, data);
         } else {
-            boolean success = chunk.getHandle().world.setRawTypeIdAndData(x, y, z, type, data);
+            boolean success = this.chunk.getHandle().world.setRawTypeIdAndData(this.x, this.y, this.z, type, data);
             if (success) {
-                chunk.getHandle().world.notify(x, y, z);
+                this.chunk.getHandle().world.notify(this.x, this.y, this.z);
             }
             return success;
         }
@@ -105,11 +105,11 @@ public class CraftBlock implements Block {
     }
 
     public int getTypeId() {
-        return chunk.getHandle().world.getTypeId(x, y, z); // Poseidon - use World::getTypeId
+        return this.chunk.getHandle().world.getTypeId(this.x, this.y, this.z); // Poseidon - use World::getTypeId
     }
 
     public byte getLightLevel() {
-        return (byte) chunk.getHandle().world.getLightLevel(this.x, this.y, this.z);
+        return (byte) this.chunk.getHandle().world.getLightLevel(this.x, this.y, this.z);
     }
 
     public Block getFace(final BlockFace face) {
@@ -149,7 +149,7 @@ public class CraftBlock implements Block {
 
     @Override
     public String toString() {
-        return "CraftBlock{" + "chunk=" + chunk + "x=" + x + "y=" + y + "z=" + z + '}';
+        return "CraftBlock{" + "chunk=" + this.chunk + "x=" + this.x + "y=" + this.y + "z=" + this.z + '}';
     }
 
     /**
@@ -197,7 +197,7 @@ public class CraftBlock implements Block {
     }
 
     public Biome getBiome() {
-        return biomeBaseToBiome(chunk.getHandle().world.getWorldChunkManager().getBiome(x, z));
+        return biomeBaseToBiome(this.chunk.getHandle().world.getWorldChunkManager().getBiome(this.x, this.z));
     }
 
     public static final Biome biomeBaseToBiome(BiomeBase base) {
@@ -233,19 +233,19 @@ public class CraftBlock implements Block {
     }
 
     public double getTemperature() {
-        return getWorld().getTemperature(x, z);
+        return getWorld().getTemperature(this.x, this.z);
     }
 
     public double getHumidity() {
-        return getWorld().getHumidity(x, z);
+        return getWorld().getHumidity(this.x, this.z);
     }
 
     public boolean isBlockPowered() {
-        return chunk.getHandle().world.isBlockPowered(x, y, z);
+        return this.chunk.getHandle().world.isBlockPowered(this.x, this.y, this.z);
     }
 
     public boolean isBlockIndirectlyPowered() {
-        return chunk.getHandle().world.isBlockIndirectlyPowered(x, y, z);
+        return this.chunk.getHandle().world.isBlockIndirectlyPowered(this.x, this.y, this.z);
     }
 
     // Poseidon start
@@ -275,23 +275,23 @@ public class CraftBlock implements Block {
     // Poseidon end
 
     public boolean isBlockFacePowered(BlockFace face) {
-        return chunk.getHandle().world.isBlockFacePowered(x, y, z, blockFaceToNotch(face));
+        return this.chunk.getHandle().world.isBlockFacePowered(this.x, this.y, this.z, blockFaceToNotch(face));
     }
 
     public boolean isBlockFaceIndirectlyPowered(BlockFace face) {
-        return chunk.getHandle().world.isBlockFaceIndirectlyPowered(x, y, z, blockFaceToNotch(face));
+        return this.chunk.getHandle().world.isBlockFaceIndirectlyPowered(this.x, this.y, this.z, blockFaceToNotch(face));
     }
 
     public int getBlockPower(BlockFace face) {
         int power = 0;
         BlockRedstoneWire wire = (BlockRedstoneWire) net.minecraft.server.Block.REDSTONE_WIRE;
-        net.minecraft.server.World world = chunk.getHandle().world;
-        if ((face == BlockFace.DOWN || face == BlockFace.SELF) && world.isBlockFacePowered(x, y - 1, z, 0)) power = wire.getPower(world, x, y - 1, z, power);
-        if ((face == BlockFace.UP || face == BlockFace.SELF) && world.isBlockFacePowered(x, y + 1, z, 1)) power = wire.getPower(world, x, y + 1, z, power);
-        if ((face == BlockFace.EAST || face == BlockFace.SELF) && world.isBlockFacePowered(x, y, z - 1, 2)) power = wire.getPower(world, x, y, z - 1, power);
-        if ((face == BlockFace.WEST || face == BlockFace.SELF) && world.isBlockFacePowered(x, y, z + 1, 3)) power = wire.getPower(world, x, y, z + 1, power);
-        if ((face == BlockFace.NORTH || face == BlockFace.SELF) && world.isBlockFacePowered(x - 1, y, z, 4)) power = wire.getPower(world, x - 1, y, z, power);
-        if ((face == BlockFace.SOUTH || face == BlockFace.SELF) && world.isBlockFacePowered(x + 1, y, z, 5)) power = wire.getPower(world, x + 1, y, z, power);
+        net.minecraft.server.World world = this.chunk.getHandle().world;
+        if ((face == BlockFace.DOWN || face == BlockFace.SELF) && world.isBlockFacePowered(this.x, this.y - 1, this.z, 0)) power = wire.getPower(world, this.x, this.y - 1, this.z, power);
+        if ((face == BlockFace.UP || face == BlockFace.SELF) && world.isBlockFacePowered(this.x, this.y + 1, this.z, 1)) power = wire.getPower(world, this.x, this.y + 1, this.z, power);
+        if ((face == BlockFace.EAST || face == BlockFace.SELF) && world.isBlockFacePowered(this.x, this.y, this.z - 1, 2)) power = wire.getPower(world, this.x, this.y, this.z - 1, power);
+        if ((face == BlockFace.WEST || face == BlockFace.SELF) && world.isBlockFacePowered(this.x, this.y, this.z + 1, 3)) power = wire.getPower(world, this.x, this.y, this.z + 1, power);
+        if ((face == BlockFace.NORTH || face == BlockFace.SELF) && world.isBlockFacePowered(this.x - 1, this.y, this.z, 4)) power = wire.getPower(world, this.x - 1, this.y, this.z, power);
+        if ((face == BlockFace.SOUTH || face == BlockFace.SELF) && world.isBlockFacePowered(this.x + 1, this.y, this.z, 5)) power = wire.getPower(world, this.x + 1, this.y, this.z, power);
         return power > 0 ? power : (face == BlockFace.SELF ? isBlockIndirectlyPowered() : isBlockFaceIndirectlyPowered(face)) ? 15 : 0;
     }
 

@@ -32,7 +32,7 @@ public class PermissionAttachment {
      * @return Plugin responsible for this permission attachment
      */
     public Plugin getPlugin() {
-        return plugin;
+        return this.plugin;
     }
 
     /**
@@ -41,7 +41,7 @@ public class PermissionAttachment {
      * @param ex Object to be called when this is removed
      */
     public void setRemovalCallback(@Nullable PermissionRemovedExecutor ex) {
-        removed = ex;
+        this.removed = ex;
     }
 
     /**
@@ -50,7 +50,7 @@ public class PermissionAttachment {
      * @return Object to be called when this is removed
      */
     public @Nullable PermissionRemovedExecutor getRemovalCallback() {
-        return removed;
+        return this.removed;
     }
 
     /**
@@ -59,7 +59,7 @@ public class PermissionAttachment {
      * @return Permissible containing this attachment
      */
     public Permissible getPermissible() {
-        return permissible;
+        return this.permissible;
     }
 
     /**
@@ -70,7 +70,7 @@ public class PermissionAttachment {
      * @return Copy of all permissions and values expressed by this attachment
      */
     public Map<String, Boolean> getPermissions() {
-        return (Map<String, Boolean>)permissions.clone();
+        return (Map<String, Boolean>) this.permissions.clone();
     }
 
     /**
@@ -80,8 +80,8 @@ public class PermissionAttachment {
      * @param value New value of the permission
      */
     public void setPermission(String name, boolean value) {
-        permissions.put(name.toLowerCase(), value);
-        permissible.recalculatePermissions();
+        this.permissions.put(name.toLowerCase(), value);
+        this.permissible.recalculatePermissions();
     }
 
     /**
@@ -92,7 +92,7 @@ public class PermissionAttachment {
      */
     public void setPermission(Permission perm, boolean value) {
         setPermission(perm.getName(), value);
-        permissible.recalculatePermissions();
+        this.permissible.recalculatePermissions();
     }
 
     /**
@@ -103,8 +103,8 @@ public class PermissionAttachment {
      * @param name Name of the permission to remove
      */
     public void unsetPermission(String name) {
-        permissions.remove(name.toLowerCase());
-        permissible.recalculatePermissions();
+        this.permissions.remove(name.toLowerCase());
+        this.permissible.recalculatePermissions();
     }
 
     /**
@@ -116,7 +116,7 @@ public class PermissionAttachment {
      */
     public void unsetPermission(Permission perm) {
         unsetPermission(perm.getName());
-        permissible.recalculatePermissions();
+        this.permissible.recalculatePermissions();
     }
 
     /**
@@ -126,7 +126,7 @@ public class PermissionAttachment {
      */
     public boolean remove() {
         try {
-            permissible.removeAttachment(this);
+            this.permissible.removeAttachment(this);
             return true;
         } catch (IllegalArgumentException ex) {
             return false;

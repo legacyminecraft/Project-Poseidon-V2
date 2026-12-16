@@ -90,7 +90,7 @@ public class BlockVector extends Vector {
      */
     @Override
     public int hashCode() {
-        return (Integer.valueOf((int) x).hashCode() >> 13) ^ (Integer.valueOf((int) y).hashCode() >> 7) ^ Integer.valueOf((int) z).hashCode();
+        return (Integer.valueOf((int) this.x).hashCode() >> 13) ^ (Integer.valueOf((int) this.y).hashCode() >> 7) ^ Integer.valueOf((int) this.z).hashCode();
     }
 
     /**
@@ -102,9 +102,9 @@ public class BlockVector extends Vector {
     public BlockVector clone() {
         BlockVector v = (BlockVector) super.clone();
 
-        v.x = x;
-        v.y = y;
-        v.z = z;
+        v.x = this.x;
+        v.y = this.y;
+        v.z = this.z;
         return v;
     }
 }

@@ -752,7 +752,7 @@ public interface World extends PersistentDataHolder { // Poseidon - extends Pers
          * @return dimension ID
          */
         public int getId() {
-            return id;
+            return this.id;
         }
 
         public static @Nullable Environment getEnvironment(int id) {

@@ -12,6 +12,6 @@ public class ServerShutdownThread extends Thread {
 
     @Override
     public void run() {
-        server.stop();
+        this.server.stop();
     }
 }

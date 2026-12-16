@@ -35,11 +35,11 @@ public class BlockFadeEvent extends BlockEvent implements Cancellable {
      * @return The block state of the block that will be fading, melting or disappearing
      */
     public BlockState getNewState() {
-        return newState;
+        return this.newState;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

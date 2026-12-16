@@ -530,7 +530,7 @@ public class Chunk {
         while (iterator.hasNext()) {
             TileEntity tileentity = iterator.next();
 
-            world.markForRemoval(tileentity); // Craftbukkit
+            this.world.markForRemoval(tileentity); // Craftbukkit
         }
 
         for (int i = 0; i < this.entitySlices.length; ++i) {

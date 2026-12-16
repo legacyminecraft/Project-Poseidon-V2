@@ -33,7 +33,7 @@ public class CreatureSpawnEvent extends EntityEvent implements Cancellable {
      * @return The location at which the creature is spawning
      */
     public Location getLocation() {
-        return location;
+        return this.location;
     }
 
     /**
@@ -42,7 +42,7 @@ public class CreatureSpawnEvent extends EntityEvent implements Cancellable {
      * @return A CreatureType value detailing the type of creature being spawned
      */
     public CreatureType getCreatureType() {
-        return creatureType;
+        return this.creatureType;
     }
 
     /**
@@ -51,15 +51,15 @@ public class CreatureSpawnEvent extends EntityEvent implements Cancellable {
      * @return A SpawnReason value detailing the reason for the creature being spawned
      */
     public SpawnReason getSpawnReason() {
-        return spawnReason;
+        return this.spawnReason;
     }
 
     public boolean isCancelled() {
-        return canceled;
+        return this.canceled;
     }
 
     public void setCancelled(boolean cancel) {
-        canceled = cancel;
+        this.canceled = cancel;
     }
 
     @Override

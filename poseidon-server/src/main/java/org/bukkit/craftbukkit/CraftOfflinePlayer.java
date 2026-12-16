@@ -67,44 +67,44 @@ public class CraftOfflinePlayer implements OfflinePlayer {
     // Poseidon end
 
     public Server getServer() {
-        return server;
+        return this.server;
     }
 
     public boolean isOp() {
-        return server.getHandle().isOp(getName().toLowerCase());
+        return this.server.getHandle().isOp(getName().toLowerCase());
     }
 
     public void setOp(boolean value) {
         if (value == isOp()) return;
 
         if (value) {
-            server.getHandle().e(getName().toLowerCase());
+            this.server.getHandle().e(getName().toLowerCase());
         } else {
-            server.getHandle().f(getName().toLowerCase());
+            this.server.getHandle().f(getName().toLowerCase());
         }
     }
 
     public boolean isBanned() {
-        return server.getHandle().banByName.contains(getName().toLowerCase());
+        return this.server.getHandle().banByName.contains(getName().toLowerCase());
     }
 
     public void setBanned(boolean value) {
         if (value) {
-            server.getHandle().a(getName().toLowerCase());
+            this.server.getHandle().a(getName().toLowerCase());
         } else {
-            server.getHandle().b(getName().toLowerCase());
+            this.server.getHandle().b(getName().toLowerCase());
         }
     }
 
     public boolean isWhitelisted() {
-        return server.getHandle().e().contains(getName().toLowerCase());
+        return this.server.getHandle().e().contains(getName().toLowerCase());
     }
 
     public void setWhitelisted(boolean value) {
         if (value) {
-            server.getHandle().k(getName().toLowerCase());
+            this.server.getHandle().k(getName().toLowerCase());
         } else {
-            server.getHandle().l(getName().toLowerCase());
+            this.server.getHandle().l(getName().toLowerCase());
         }
     }
 

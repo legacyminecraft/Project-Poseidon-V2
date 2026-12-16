@@ -36,15 +36,15 @@ public class ItemSpawnEvent extends EntityEvent implements Cancellable {
      * @return The location at which the item is spawning
      */
     public Location getLocation() {
-        return location;
+        return this.location;
     }
 
     public boolean isCancelled() {
-        return canceled;
+        return this.canceled;
     }
 
     public void setCancelled(boolean cancel) {
-        canceled = cancel;
+        this.canceled = cancel;
     }
 
     @Override

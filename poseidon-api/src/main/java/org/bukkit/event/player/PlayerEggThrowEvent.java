@@ -32,7 +32,7 @@ public class PlayerEggThrowEvent extends PlayerEvent {
      * @return the egg involved in this event
      */
     public Egg getEgg() {
-        return egg;
+        return this.egg;
     }
 
     /**
@@ -42,7 +42,7 @@ public class PlayerEggThrowEvent extends PlayerEvent {
      * @return boolean Whether the egg is going to hatch or not
      */
     public boolean isHatching() {
-        return hatching;
+        return this.hatching;
     }
 
     /**
@@ -61,7 +61,7 @@ public class PlayerEggThrowEvent extends PlayerEvent {
      * @return The type of the mob being hatched by the egg
      */
     public @Nullable CreatureType getHatchType() {
-        return CreatureType.fromName(hatchType.getName());
+        return CreatureType.fromName(this.hatchType.getName());
     }
 
     /**
@@ -84,7 +84,7 @@ public class PlayerEggThrowEvent extends PlayerEvent {
      * @return The number of mobs going to be hatched by the egg
      */
     public byte getNumHatches() {
-        return numHatches;
+        return this.numHatches;
     }
 
     /**

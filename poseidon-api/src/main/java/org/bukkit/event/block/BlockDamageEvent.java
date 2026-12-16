@@ -34,7 +34,7 @@ public class BlockDamageEvent extends BlockEvent implements Cancellable {
      * @return The player damaging the block involved in this event
      */
     public Player getPlayer() {
-        return player;
+        return this.player;
     }
 
     /**
@@ -43,7 +43,7 @@ public class BlockDamageEvent extends BlockEvent implements Cancellable {
      * @return true if the block should instantly break when damaged by the player
      */
     public boolean getInstaBreak() {
-        return instaBreak;
+        return this.instaBreak;
     }
 
     /**
@@ -61,11 +61,11 @@ public class BlockDamageEvent extends BlockEvent implements Cancellable {
      * @return The ItemStack for the item currently in the player's hand
      */
     public ItemStack getItemInHand() {
-        return itemstack;
+        return this.itemstack;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

@@ -30,7 +30,7 @@ public class PluginLogger extends Logger {
 
     @Override
     public void log(LogRecord logRecord) {
-        logRecord.setMessage(logPrefix + logRecord.getMessage());
+        logRecord.setMessage(this.logPrefix + logRecord.getMessage());
         super.log(logRecord);
     }
 }

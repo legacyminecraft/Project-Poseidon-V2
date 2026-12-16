@@ -11,15 +11,15 @@ public class CraftStorageMinecart extends CraftMinecart implements StorageMineca
 
     public CraftStorageMinecart(CraftServer server, EntityMinecart entity) {
         super(server, entity);
-        inventory = new CraftInventory(entity);
+        this.inventory = new CraftInventory(entity);
     }
 
     public Inventory getInventory() {
-        return inventory;
+        return this.inventory;
     }
 
     @Override
     public String toString() {
-        return "CraftStorageMinecart{" + "inventory=" + inventory + '}';
+        return "CraftStorageMinecart{" + "inventory=" + this.inventory + '}';
     }
 }

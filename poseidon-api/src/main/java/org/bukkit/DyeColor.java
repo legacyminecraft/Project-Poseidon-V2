@@ -88,7 +88,7 @@ public enum DyeColor {
      * @return A byte containing the data value of this color
      */
     public byte getData() {
-        return data;
+        return this.data;
     }
 
     /**

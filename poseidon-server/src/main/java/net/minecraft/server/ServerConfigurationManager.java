@@ -499,7 +499,7 @@ public class ServerConfigurationManager {
         this.l();
 
         // Craftbukkit start
-        Player player = server.server.getPlayer(s);
+        Player player = this.server.server.getPlayer(s);
         if (player != null) {
             player.recalculatePermissions();
         }
@@ -511,7 +511,7 @@ public class ServerConfigurationManager {
         this.l();
 
         // Craftbukkit start
-        Player player = server.server.getPlayer(s);
+        Player player = this.server.server.getPlayer(s);
         if (player != null) {
             player.recalculatePermissions();
         }

@@ -300,22 +300,22 @@ public class PlayerNBTManager implements PlayerFileData, IDataManager {
 
     // CraftBukkit start
     public UUID getUUID() {
-        if (uuid != null) return uuid;
+        if (this.uuid != null) return this.uuid;
         try {
             File file1 = new File(this.b, "uid.dat");
             if (!file1.exists()) {
                 DataOutputStream dos = new DataOutputStream(new FileOutputStream(file1));
-                uuid = UUID.randomUUID();
-                dos.writeLong(uuid.getMostSignificantBits());
-                dos.writeLong(uuid.getLeastSignificantBits());
+                this.uuid = UUID.randomUUID();
+                dos.writeLong(this.uuid.getMostSignificantBits());
+                dos.writeLong(this.uuid.getLeastSignificantBits());
                 dos.close();
             }
             else {
                 DataInputStream dis = new DataInputStream(new FileInputStream(file1));
-                uuid = new UUID(dis.readLong(), dis.readLong());
+                this.uuid = new UUID(dis.readLong(), dis.readLong());
                 dis.close();
             }
-            return uuid;
+            return this.uuid;
         }
         catch (IOException ex) {
             return null;

@@ -24,7 +24,7 @@ public class PlayerBedLeaveEvent extends PlayerEvent {
      * @return the bed block involved in this event
      */
     public Block getBed() {
-        return bed;
+        return this.bed;
     }
 
     @Override

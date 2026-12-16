@@ -25,7 +25,7 @@ public class PlayerItemHeldEvent extends PlayerEvent {
      * @return Previous slot index
      */
     public int getPreviousSlot() {
-        return previous;
+        return this.previous;
     }
 
     /**
@@ -34,7 +34,7 @@ public class PlayerItemHeldEvent extends PlayerEvent {
      * @return New slot index
      */
     public int getNewSlot() {
-        return current;
+        return this.current;
     }
 
     @Override

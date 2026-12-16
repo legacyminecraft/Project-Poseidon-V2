@@ -15,14 +15,14 @@ public class InvalidPluginException extends Exception {
      * @param throwable Exception that triggered this Exception
      */
     public InvalidPluginException(@Nullable Throwable throwable) {
-        cause = throwable;
+        this.cause = throwable;
     }
 
     /**
      * Constructs a new InvalidPluginException
      */
     public InvalidPluginException() {
-        cause = null;
+        this.cause = null;
     }
 
     /**
@@ -32,6 +32,6 @@ public class InvalidPluginException extends Exception {
      */
     @Override
     public @Nullable Throwable getCause() {
-        return cause;
+        return this.cause;
     }
 }

@@ -31,7 +31,7 @@ public class PlayerPreLoginEvent extends Event {
      * @return Current Result of the login
      */
     public Result getResult() {
-        return result;
+        return this.result;
     }
 
     /**
@@ -49,7 +49,7 @@ public class PlayerPreLoginEvent extends Event {
      * @return Current kick message
      */
     public String getKickMessage() {
-        return message;
+        return this.message;
     }
 
     /**
@@ -65,8 +65,8 @@ public class PlayerPreLoginEvent extends Event {
      * Allows the player to log in
      */
     public void allow() {
-        result = Result.ALLOWED;
-        message = "";
+        this.result = Result.ALLOWED;
+        this.message = "";
     }
 
     /**
@@ -86,7 +86,7 @@ public class PlayerPreLoginEvent extends Event {
      * @return the player's name
      */
     public String getName() {
-        return name;
+        return this.name;
     }
 
     /**
@@ -95,7 +95,7 @@ public class PlayerPreLoginEvent extends Event {
      * @return
      */
     public InetAddress getAddress() {
-        return ipAddress;
+        return this.ipAddress;
     }
 
     @Override

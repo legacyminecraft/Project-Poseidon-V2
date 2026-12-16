@@ -32,7 +32,7 @@ public final class MapCursor {
      * @return The X coordinate.
      */
     public byte getX() {
-        return x;
+        return this.x;
     }
     
     /**
@@ -40,7 +40,7 @@ public final class MapCursor {
      * @return The Y coordinate.
      */
     public byte getY() {
-        return y;
+        return this.y;
     }
     
     /**
@@ -48,7 +48,7 @@ public final class MapCursor {
      * @return The facing of the cursor, from 0 to 15.
      */
     public byte getDirection() {
-        return direction;
+        return this.direction;
     }
     
     /**
@@ -56,7 +56,7 @@ public final class MapCursor {
      * @return The type (color/style) of the map cursor.
      */
     public @Nullable Type getType() {
-        return Type.byValue(type);
+        return Type.byValue(this.type);
     }
     
     /**
@@ -64,7 +64,7 @@ public final class MapCursor {
      * @return The type (color/style) of the map cursor.
      */
     public byte getRawType() {
-        return type;
+        return this.type;
     }
     
     /**
@@ -72,7 +72,7 @@ public final class MapCursor {
      * @return True if visible, false otherwise.
      */
     public boolean isVisible() {
-        return visible;
+        return this.visible;
     }
     
     /**
@@ -148,7 +148,7 @@ public final class MapCursor {
         }
         
         public byte getValue() {
-            return value;
+            return this.value;
         }
         
         public static @Nullable Type byValue(byte value) {

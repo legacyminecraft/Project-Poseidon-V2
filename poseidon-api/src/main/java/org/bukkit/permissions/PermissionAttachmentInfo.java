@@ -31,7 +31,7 @@ public class PermissionAttachmentInfo {
      * @return Permissible this permission is for
      */
     public Permissible getPermissible() {
-        return permissible;
+        return this.permissible;
     }
 
     /**
@@ -40,7 +40,7 @@ public class PermissionAttachmentInfo {
      * @return Name of the permission
      */
     public String getPermission() {
-        return permission;
+        return this.permission;
     }
 
     /**
@@ -50,7 +50,7 @@ public class PermissionAttachmentInfo {
      * @return Attachment
      */
     public @Nullable PermissionAttachment getAttachment() {
-        return attachment;
+        return this.attachment;
     }
 
     /**
@@ -59,6 +59,6 @@ public class PermissionAttachmentInfo {
      * @return Value of the permission
      */
     public boolean getValue() {
-        return value;
+        return this.value;
     }
 }

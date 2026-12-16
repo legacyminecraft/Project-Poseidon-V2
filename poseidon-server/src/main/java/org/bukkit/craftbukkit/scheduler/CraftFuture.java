@@ -27,19 +27,19 @@ public class CraftFuture<T> implements Runnable, Future<T> {
 
     public void run() {
         synchronized (this) {
-            if (cancelled) {
+            if (this.cancelled) {
                 return;
             }
-            running = true;
+            this.running = true;
         }
         try {
-            returnStore.setObject(callable.call());
+            this.returnStore.setObject(this.callable.call());
         } catch (Exception e) {
             this.e = e;
         }
         synchronized (this) {
-            running = false;
-            done = true;
+            this.running = false;
+            this.done = true;
             this.notify();
         }
     }
@@ -62,37 +62,37 @@ public class CraftFuture<T> implements Runnable, Future<T> {
     }
 
     public T getResult() throws ExecutionException {
-        if (cancelled) {
+        if (this.cancelled) {
             throw new CancellationException();
         }
-        if (e != null) {
-            throw new ExecutionException(e);
+        if (this.e != null) {
+            throw new ExecutionException(this.e);
         }
-        return returnStore.getObject();
+        return this.returnStore.getObject();
     }
 
     public boolean isDone() {
         synchronized (this) {
-            return done;
+            return this.done;
         }
     }
 
     public boolean isCancelled() {
         synchronized (this) {
-            return cancelled;
+            return this.cancelled;
         }
     }
 
     public boolean cancel(boolean mayInterruptIfRunning) {
         synchronized (this) {
-            if (cancelled) {
+            if (this.cancelled) {
                 return false;
             }
-            cancelled = true;
-            if (taskId != -1) {
-                craftScheduler.cancelTask(taskId);
+            this.cancelled = true;
+            if (this.taskId != -1) {
+                this.craftScheduler.cancelTask(this.taskId);
             }
-            return !running && !done;
+            return !this.running && !this.done;
         }
     }
 

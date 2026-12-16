@@ -34,7 +34,7 @@ public class PaintingPlaceEvent extends PaintingEvent implements Cancellable {
      * @return Entity returns the player placing the painting
      */
     public Player getPlayer() {
-        return player;
+        return this.player;
     }
 
     /**
@@ -43,7 +43,7 @@ public class PaintingPlaceEvent extends PaintingEvent implements Cancellable {
      * @return Block returns the block painting placed on
      */
     public Block getBlock() {
-        return block;
+        return this.block;
     }
 
     /**
@@ -52,11 +52,11 @@ public class PaintingPlaceEvent extends PaintingEvent implements Cancellable {
      * @return BlockFace returns the face of the block the painting was placed on
      */
     public BlockFace getBlockFace() {
-        return blockFace;
+        return this.blockFace;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

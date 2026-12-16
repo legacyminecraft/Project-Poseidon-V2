@@ -63,11 +63,11 @@ public class LongHashtable<V> extends LongHash {
     }
 
     public synchronized @Nullable V get(long key) {
-        return containsKey(key) ? (V) cache.value : null;
+        return containsKey(key) ? (V) this.cache.value : null;
     }
 
     public synchronized boolean containsKey(long key) {
-        if (this.cache != null && cache.key == key) return true;
+        if (this.cache != null && this.cache.key == key) return true;
 
         int outerIdx = (int) ((key >> 32) & 255);
         Object[][] outer = this.values[(int) (key & 255)];

@@ -45,6 +45,6 @@ public enum EventPriority {
     }
 
     public int getSlot() {
-        return slot;
+        return this.slot;
     }
 }

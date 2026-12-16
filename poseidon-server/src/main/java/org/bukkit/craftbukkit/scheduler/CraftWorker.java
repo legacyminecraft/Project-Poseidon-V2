@@ -28,42 +28,42 @@ public class CraftWorker implements Runnable, BukkitWorker {
         this.task = task;
         this.owner = owner;
         this.hashId = CraftWorker.getNextHashId();
-        t = factory.newThread(this); // Poseidon
-        t.start();
+        this.t = factory.newThread(this); // Poseidon
+        this.t.start();
     }
 
     public void run() {
 
         try {
-            task.run();
+            this.task.run();
         } catch (Exception e) {
             e.printStackTrace();
         }
 
-        synchronized (parent.workers) {
-            parent.workers.remove(this);
+        synchronized (this.parent.workers) {
+            this.parent.workers.remove(this);
         }
 
     }
 
     public int getTaskId() {
-        return taskId;
+        return this.taskId;
     }
 
     public Plugin getOwner() {
-        return owner;
+        return this.owner;
     }
 
     public Thread getThread() {
-        return t;
+        return this.t;
     }
 
     public void interrupt() {
-        t.interrupt();
+        this.t.interrupt();
     }
 
     public boolean isAlive() {
-        return t.isAlive();
+        return this.t.isAlive();
     }
 
     private static int getNextHashId() {
@@ -74,7 +74,7 @@ public class CraftWorker implements Runnable, BukkitWorker {
 
     @Override
     public int hashCode() {
-        return hashId;
+        return this.hashId;
     }
 
     @Override
@@ -87,7 +87,7 @@ public class CraftWorker implements Runnable, BukkitWorker {
             return false;
         }
 
-        return otherCraftWorker.hashCode() == hashId;
+        return otherCraftWorker.hashCode() == this.hashId;
     }
 
 }

@@ -45,7 +45,7 @@ public enum BlockFace {
      * @return Amount of X-coordinates to modify
      */
     public int getModX() {
-        return modX;
+        return this.modX;
     }
 
     /**
@@ -53,7 +53,7 @@ public enum BlockFace {
      * @return Amount of Y-coordinates to modify
      */
     public int getModY() {
-        return modY;
+        return this.modY;
     }
 
     /**
@@ -61,7 +61,7 @@ public enum BlockFace {
      * @return Amount of Z-coordinates to modify
      */
     public int getModZ() {
-        return modZ;
+        return this.modZ;
     }
 
     public BlockFace getOppositeFace() {

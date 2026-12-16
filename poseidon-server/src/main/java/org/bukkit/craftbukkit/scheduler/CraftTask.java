@@ -40,27 +40,27 @@ public class CraftTask implements Comparable<Object>, BukkitTask {
     }
 
     Runnable getTask() {
-        return task;
+        return this.task;
     }
 
     public boolean isSync() {
-        return syncTask;
+        return this.syncTask;
     }
 
     long getExecutionTick() {
-        return executionTick;
+        return this.executionTick;
     }
 
     long getPeriod() {
-        return period;
+        return this.period;
     }
 
     public Plugin getOwner() {
-        return owner;
+        return this.owner;
     }
 
     void updateExecution() {
-        executionTick += period;
+        this.executionTick += this.period;
     }
 
     public int getTaskId() {
@@ -68,14 +68,14 @@ public class CraftTask implements Comparable<Object>, BukkitTask {
     }
 
     int getIdNumber() {
-        return idNumber;
+        return this.idNumber;
     }
 
     public int compareTo(Object other) {
         if (!(other instanceof CraftTask o)) {
             return 0;
         } else {
-            long timeDiff = executionTick - o.getExecutionTick();
+            long timeDiff = this.executionTick - o.getExecutionTick();
             if (timeDiff > 0) {
                 return 1;
             } else if (timeDiff < 0) {

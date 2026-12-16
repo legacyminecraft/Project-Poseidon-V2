@@ -23,6 +23,6 @@ public class EntityDamageByBlockEvent extends EntityDamageEvent implements Cance
      * @return Block that damaged the player
      */
     public @Nullable Block getDamager() {
-        return damager;
+        return this.damager;
     }
 }

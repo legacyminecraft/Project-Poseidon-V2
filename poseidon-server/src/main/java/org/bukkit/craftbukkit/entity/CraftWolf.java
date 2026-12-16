@@ -44,22 +44,22 @@ public class CraftWolf extends CraftAnimals implements Wolf {
 
     public @Nullable AnimalTamer getOwner() {
         // If the wolf has a previously set owner use that, otherwise try and find the player who owns it
-        if (owner == null) {
+        if (this.owner == null) {
             // TODO try and recover owner from persistence store before defaulting to playername
-            owner = getServer().getPlayer(getOwnerName());
+            this.owner = getServer().getPlayer(getOwnerName());
         }
-        return owner;
+        return this.owner;
     }
 
     public void setOwner(@Nullable AnimalTamer tamer) {
-        owner = tamer;
-        if (owner != null) {
+        this.owner = tamer;
+        if (this.owner != null) {
             setTamed(true); /* Make him tame */
             setPath(null); /* Clear path */
             /* Set owner */
             // TODO persist owner to the persistence store
-            if (owner instanceof Player) {
-                setOwnerName(((Player) owner).getName());
+            if (this.owner instanceof Player) {
+                setOwnerName(((Player) this.owner).getName());
             } else {
                 setOwnerName("");
             }
@@ -103,7 +103,7 @@ public class CraftWolf extends CraftAnimals implements Wolf {
     public EntityWolf getHandle() {
         // It's somewhat easier to override this here, as many internal methods rely on EntityWolf specific methods.
         // Doing this has no impact on anything outside this class.
-        return (EntityWolf) entity;
+        return (EntityWolf) this.entity;
     }
 
     @Override

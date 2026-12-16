@@ -34,7 +34,7 @@ public class WorldMapHumanTracker {
         int i;
         int j;
         
-        RenderData render = this.d.mapView.render((CraftPlayer) trackee.getBukkitEntity()); // CraftBukkit
+        RenderData render = this.d.mapView.render((CraftPlayer) this.trackee.getBukkitEntity()); // CraftBukkit
 
         if (--this.f < 0) {
             this.f = 4;

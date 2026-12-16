@@ -24,7 +24,7 @@ public class ChunkLoadEvent extends ChunkEvent {
      * @return true if the chunk is new, otherwise false
      */
     public boolean isNewChunk() {
-        return newChunk;
+        return this.newChunk;
     }
 
     @Override

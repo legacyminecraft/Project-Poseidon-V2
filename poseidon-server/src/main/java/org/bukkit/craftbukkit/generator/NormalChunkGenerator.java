@@ -16,7 +16,7 @@ public class NormalChunkGenerator extends InternalChunkGenerator {
     private final IChunkProvider provider;
 
     public NormalChunkGenerator(World world, long seed) {
-        provider = world.worldProvider.getChunkProvider();
+        this.provider = world.worldProvider.getChunkProvider();
     }
 
     public byte[] generate(org.bukkit.World world, Random random, int x, int z) {
@@ -32,30 +32,30 @@ public class NormalChunkGenerator extends InternalChunkGenerator {
     }
 
     public boolean isChunkLoaded(int i, int i1) {
-        return provider.isChunkLoaded(i, i1);
+        return this.provider.isChunkLoaded(i, i1);
     }
 
     public Chunk getOrCreateChunk(int i, int i1) {
-        return provider.getOrCreateChunk(i, i1);
+        return this.provider.getOrCreateChunk(i, i1);
     }
 
     public Chunk getChunkAt(int i, int i1) {
-        return provider.getChunkAt(i, i1);
+        return this.provider.getChunkAt(i, i1);
     }
 
     public void getChunkAt(IChunkProvider icp, int i, int i1) {
-        provider.getChunkAt(icp, i, i1);
+        this.provider.getChunkAt(icp, i, i1);
     }
 
     public boolean saveChunks(boolean bln, @Nullable IProgressUpdate ipu) {
-        return provider.saveChunks(bln, ipu);
+        return this.provider.saveChunks(bln, ipu);
     }
 
     public boolean unloadChunks() {
-        return provider.unloadChunks();
+        return this.provider.unloadChunks();
     }
 
     public boolean canSave() {
-        return provider.canSave();
+        return this.provider.canSave();
     }
 }

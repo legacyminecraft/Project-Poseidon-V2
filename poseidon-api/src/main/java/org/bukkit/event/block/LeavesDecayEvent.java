@@ -20,7 +20,7 @@ public class LeavesDecayEvent extends BlockEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

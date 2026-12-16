@@ -62,7 +62,7 @@ public class Location implements Cloneable {
      * @return World that contains this location
      */
     public World getWorld() {
-        return world;
+        return this.world;
     }
 
     /**
@@ -71,7 +71,7 @@ public class Location implements Cloneable {
      * @return Block at the represented location
      */
     public Block getBlock() {
-        return world.getBlockAt(this);
+        return this.world.getBlockAt(this);
     }
 
     /**
@@ -89,7 +89,7 @@ public class Location implements Cloneable {
      * @return x-coordinate
      */
     public double getX() {
-        return x;
+        return this.x;
     }
 
     /**
@@ -99,7 +99,7 @@ public class Location implements Cloneable {
      * @return block X
      */
     public int getBlockX() {
-        return locToBlock(x);
+        return locToBlock(this.x);
     }
 
     /**
@@ -117,7 +117,7 @@ public class Location implements Cloneable {
      * @return y-coordinate
      */
     public double getY() {
-        return y;
+        return this.y;
     }
 
     /**
@@ -127,7 +127,7 @@ public class Location implements Cloneable {
      * @return block y
      */
     public int getBlockY() {
-        return locToBlock(y);
+        return locToBlock(this.y);
     }
 
     /**
@@ -145,7 +145,7 @@ public class Location implements Cloneable {
      * @return z-coordinate
      */
     public double getZ() {
-        return z;
+        return this.z;
     }
 
     /**
@@ -155,7 +155,7 @@ public class Location implements Cloneable {
      * @return block z
      */
     public int getBlockZ() {
-        return locToBlock(z);
+        return locToBlock(this.z);
     }
 
     /**
@@ -173,7 +173,7 @@ public class Location implements Cloneable {
      * @return Yaw
      */
     public float getYaw() {
-        return yaw;
+        return this.yaw;
     }
 
     /**
@@ -191,7 +191,7 @@ public class Location implements Cloneable {
      * @return Pitch
      */
     public float getPitch() {
-        return pitch;
+        return this.pitch;
     }
 
     /**
@@ -228,9 +228,9 @@ public class Location implements Cloneable {
             throw new IllegalArgumentException("Cannot add Locations of differing worlds");
         }
 
-        x += vec.x;
-        y += vec.y;
-        z += vec.z;
+        this.x += vec.x;
+        this.y += vec.y;
+        this.z += vec.z;
         return this;
     }
 
@@ -263,9 +263,9 @@ public class Location implements Cloneable {
             throw new IllegalArgumentException("Cannot add Locations of differing worlds");
         }
 
-        x -= vec.x;
-        y -= vec.y;
-        z -= vec.z;
+        this.x -= vec.x;
+        this.y -= vec.y;
+        this.z -= vec.z;
         return this;
     }
 
@@ -298,7 +298,7 @@ public class Location implements Cloneable {
      * @return the magnitude
      */
     public double length() {
-        return Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2));
+        return Math.sqrt(Math.pow(this.x, 2) + Math.pow(this.y, 2) + Math.pow(this.z, 2));
     }
 
     /**
@@ -309,7 +309,7 @@ public class Location implements Cloneable {
      * @return the magnitude
      */
     public double lengthSquared() {
-        return Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2);
+        return Math.pow(this.x, 2) + Math.pow(this.y, 2) + Math.pow(this.z, 2);
     }
 
     /**
@@ -329,7 +329,7 @@ public class Location implements Cloneable {
             throw new IllegalArgumentException("Cannot measure distance between worlds or to null");
         }
 
-        return Math.sqrt(Math.pow(x - o.x, 2) + Math.pow(y - o.y, 2) + Math.pow(z - o.z, 2));
+        return Math.sqrt(Math.pow(this.x - o.x, 2) + Math.pow(this.y - o.y, 2) + Math.pow(this.z - o.z, 2));
     }
 
     /**
@@ -345,7 +345,7 @@ public class Location implements Cloneable {
             throw new IllegalArgumentException("Cannot measure distance between worlds or to null");
         }
 
-        return Math.pow(x - o.x, 2) + Math.pow(y - o.y, 2) + Math.pow(z - o.z, 2);
+        return Math.pow(this.x - o.x, 2) + Math.pow(this.y - o.y, 2) + Math.pow(this.z - o.z, 2);
     }
 
     /**
@@ -357,9 +357,9 @@ public class Location implements Cloneable {
      * @return the same location
      */
     public Location multiply(double m) {
-        x *= m;
-        y *= m;
-        z *= m;
+        this.x *= m;
+        this.y *= m;
+        this.z *= m;
         return this;
     }
 
@@ -370,9 +370,9 @@ public class Location implements Cloneable {
      * @return the same location
      */
     public Location zero() {
-        x = 0;
-        y = 0;
-        z = 0;
+        this.x = 0;
+        this.y = 0;
+        this.z = 0;
         return this;
     }
 
@@ -419,7 +419,7 @@ public class Location implements Cloneable {
 
     @Override
     public String toString() {
-        return "Location{" + "world=" + world + "x=" + x + "y=" + y + "z=" + z + "pitch=" + pitch + "yaw=" + yaw + '}';
+        return "Location{" + "world=" + this.world + "x=" + this.x + "y=" + this.y + "z=" + this.z + "pitch=" + this.pitch + "yaw=" + this.yaw + '}';
     }
 
     /**
@@ -428,7 +428,7 @@ public class Location implements Cloneable {
      * @return New Vector containing the coordinates represented by this Location
      */
     public Vector toVector() {
-        return new Vector(x, y, z);
+        return new Vector(this.x, this.y, this.z);
     }
 
     @Override
@@ -436,12 +436,12 @@ public class Location implements Cloneable {
         try {
             Location l = (Location) super.clone();
 
-            l.world = world;
-            l.x = x;
-            l.y = y;
-            l.z = z;
-            l.yaw = yaw;
-            l.pitch = pitch;
+            l.world = this.world;
+            l.x = this.x;
+            l.y = this.y;
+            l.z = this.z;
+            l.yaw = this.yaw;
+            l.pitch = this.pitch;
             return l;
         } catch (CloneNotSupportedException e) {
             e.printStackTrace();

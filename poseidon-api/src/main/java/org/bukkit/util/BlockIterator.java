@@ -58,7 +58,7 @@ public class BlockIterator implements Iterator<Block> {
 
         startClone.setY(startClone.getY() + yOffset);
 
-        currentDistance = 0;
+        this.currentDistance = 0;
 
         double mainDirection = 0;
         double secondDirection = 0;
@@ -71,41 +71,41 @@ public class BlockIterator implements Iterator<Block> {
         Block startBlock = world.getBlockAt((int) Math.floor(startClone.getX()), (int) Math.floor(startClone.getY()), (int) Math.floor(startClone.getZ()));
 
         if (getXLength(direction) > mainDirection) {
-            mainFace = getXFace(direction);
+            this.mainFace = getXFace(direction);
             mainDirection = getXLength(direction);
             mainPosition = getXPosition(direction, startClone, startBlock);
 
-            secondFace = getYFace(direction);
+            this.secondFace = getYFace(direction);
             secondDirection = getYLength(direction);
             secondPosition = getYPosition(direction, startClone, startBlock);
 
-            thirdFace = getZFace(direction);
+            this.thirdFace = getZFace(direction);
             thirdDirection = getZLength(direction);
             thirdPosition = getZPosition(direction, startClone, startBlock);
         }
         if (getYLength(direction) > mainDirection) {
-            mainFace = getYFace(direction);
+            this.mainFace = getYFace(direction);
             mainDirection = getYLength(direction);
             mainPosition = getYPosition(direction, startClone, startBlock);
 
-            secondFace = getZFace(direction);
+            this.secondFace = getZFace(direction);
             secondDirection = getZLength(direction);
             secondPosition = getZPosition(direction, startClone, startBlock);
 
-            thirdFace = getXFace(direction);
+            this.thirdFace = getXFace(direction);
             thirdDirection = getXLength(direction);
             thirdPosition = getXPosition(direction, startClone, startBlock);
         }
         if (getZLength(direction) > mainDirection) {
-            mainFace = getZFace(direction);
+            this.mainFace = getZFace(direction);
             mainDirection = getZLength(direction);
             mainPosition = getZPosition(direction, startClone, startBlock);
 
-            secondFace = getXFace(direction);
+            this.secondFace = getXFace(direction);
             secondDirection = getXLength(direction);
             secondPosition = getXPosition(direction, startClone, startBlock);
 
-            thirdFace = getYFace(direction);
+            this.thirdFace = getYFace(direction);
             thirdDirection = getYLength(direction);
             thirdPosition = getYPosition(direction, startClone, startBlock);
         }
@@ -119,47 +119,47 @@ public class BlockIterator implements Iterator<Block> {
         // Guarantee that the ray will pass though the start block.
         // It is possible that it would miss due to rounding
         // This should only move the ray by 1 grid position
-        secondError = (int) (Math.floor(secondd * gridSize));
-        secondStep = (int) (Math.round(secondDirection / mainDirection * gridSize));
-        thirdError = (int) (Math.floor(thirdd * gridSize));
-        thirdStep = (int) (Math.round(thirdDirection / mainDirection * gridSize));
+        this.secondError = (int) (Math.floor(secondd * gridSize));
+        this.secondStep = (int) (Math.round(secondDirection / mainDirection * gridSize));
+        this.thirdError = (int) (Math.floor(thirdd * gridSize));
+        this.thirdStep = (int) (Math.round(thirdDirection / mainDirection * gridSize));
 
-        if (secondError + secondStep <= 0) {
-            secondError = -secondStep + 1;
+        if (this.secondError + this.secondStep <= 0) {
+            this.secondError = -this.secondStep + 1;
         }
 
-        if (thirdError + thirdStep <= 0) {
-            thirdError = -thirdStep + 1;
+        if (this.thirdError + this.thirdStep <= 0) {
+            this.thirdError = -this.thirdStep + 1;
         }
 
         Block lastBlock;
 
-        lastBlock = startBlock.getRelative(reverseFace(mainFace));
+        lastBlock = startBlock.getRelative(reverseFace(this.mainFace));
 
-        if (secondError < 0) {
-            secondError += gridSize;
-            lastBlock = lastBlock.getRelative(reverseFace(secondFace));
+        if (this.secondError < 0) {
+            this.secondError += gridSize;
+            lastBlock = lastBlock.getRelative(reverseFace(this.secondFace));
         }
 
-        if (thirdError < 0) {
-            thirdError += gridSize;
-            lastBlock = lastBlock.getRelative(reverseFace(thirdFace));
+        if (this.thirdError < 0) {
+            this.thirdError += gridSize;
+            lastBlock = lastBlock.getRelative(reverseFace(this.thirdFace));
         }
 
         // This means that when the variables are positive, it means that the coord=1 boundary has been crossed
-        secondError -= gridSize;
-        thirdError -= gridSize;
+        this.secondError -= gridSize;
+        this.thirdError -= gridSize;
 
-        blockQueue[0] = lastBlock;
-        currentBlock = -1;
+        this.blockQueue[0] = lastBlock;
+        this.currentBlock = -1;
 
         scan();
 
         boolean startBlockFound = false;
 
-        for (int cnt = currentBlock; cnt >= 0; cnt--) {
-            if (blockEquals(blockQueue[cnt], startBlock)) {
-                currentBlock = cnt;
+        for (int cnt = this.currentBlock; cnt >= 0; cnt--) {
+            if (blockEquals(this.blockQueue[cnt], startBlock)) {
+                this.currentBlock = cnt;
                 startBlockFound = true;
                 break;
             }
@@ -170,7 +170,7 @@ public class BlockIterator implements Iterator<Block> {
         }
 
         // Calculate the number of planes passed to give max distance
-        maxDistanceInt = (int) Math.round(maxDistance / (Math.sqrt(mainDirection * mainDirection + secondDirection * secondDirection + thirdDirection * thirdDirection) / mainDirection));
+        this.maxDistanceInt = (int) Math.round(maxDistance / (Math.sqrt(mainDirection * mainDirection + secondDirection * secondDirection + thirdDirection * thirdDirection) / mainDirection));
 
     }
 
@@ -296,7 +296,7 @@ public class BlockIterator implements Iterator<Block> {
 
     public boolean hasNext() {
         scan();
-        return currentBlock != -1;
+        return this.currentBlock != -1;
     }
 
     /**
@@ -307,10 +307,10 @@ public class BlockIterator implements Iterator<Block> {
 
     public Block next() {
         scan();
-        if (currentBlock <= -1) {
+        if (this.currentBlock <= -1) {
             throw new NoSuchElementException();
         } else {
-            return blockQueue[currentBlock--];
+            return this.blockQueue[this.currentBlock--];
         }
     }
 
@@ -319,47 +319,47 @@ public class BlockIterator implements Iterator<Block> {
     }
 
     private void scan() {
-        if (currentBlock >= 0) {
+        if (this.currentBlock >= 0) {
             return;
         }
-        if (maxDistance != 0 && currentDistance > maxDistanceInt) {
-            end = true;
+        if (this.maxDistance != 0 && this.currentDistance > this.maxDistanceInt) {
+            this.end = true;
             return;
         }
-        if (end) {
+        if (this.end) {
             return;
         }
 
-        currentDistance++;
+        this.currentDistance++;
 
-        secondError += secondStep;
-        thirdError += thirdStep;
+        this.secondError += this.secondStep;
+        this.thirdError += this.thirdStep;
 
-        if (secondError > 0 && thirdError > 0) {
-            blockQueue[2] = blockQueue[0].getRelative(mainFace);
-            if (((long) secondStep) * ((long) thirdError) < ((long) thirdStep) * ((long) secondError)) {
-                blockQueue[1] = blockQueue[2].getRelative(secondFace);
-                blockQueue[0] = blockQueue[1].getRelative(thirdFace);
+        if (this.secondError > 0 && this.thirdError > 0) {
+            this.blockQueue[2] = this.blockQueue[0].getRelative(this.mainFace);
+            if (((long) this.secondStep) * ((long) this.thirdError) < ((long) this.thirdStep) * ((long) this.secondError)) {
+                this.blockQueue[1] = this.blockQueue[2].getRelative(this.secondFace);
+                this.blockQueue[0] = this.blockQueue[1].getRelative(this.thirdFace);
             } else {
-                blockQueue[1] = blockQueue[2].getRelative(thirdFace);
-                blockQueue[0] = blockQueue[1].getRelative(secondFace);
+                this.blockQueue[1] = this.blockQueue[2].getRelative(this.thirdFace);
+                this.blockQueue[0] = this.blockQueue[1].getRelative(this.secondFace);
             }
-            thirdError -= gridSize;
-            secondError -= gridSize;
-            currentBlock = 2;
-        } else if (secondError > 0) {
-            blockQueue[1] = blockQueue[0].getRelative(mainFace);
-            blockQueue[0] = blockQueue[1].getRelative(secondFace);
-            secondError -= gridSize;
-            currentBlock = 1;
-        } else if (thirdError > 0) {
-            blockQueue[1] = blockQueue[0].getRelative(mainFace);
-            blockQueue[0] = blockQueue[1].getRelative(thirdFace);
-            thirdError -= gridSize;
-            currentBlock = 1;
+            this.thirdError -= gridSize;
+            this.secondError -= gridSize;
+            this.currentBlock = 2;
+        } else if (this.secondError > 0) {
+            this.blockQueue[1] = this.blockQueue[0].getRelative(this.mainFace);
+            this.blockQueue[0] = this.blockQueue[1].getRelative(this.secondFace);
+            this.secondError -= gridSize;
+            this.currentBlock = 1;
+        } else if (this.thirdError > 0) {
+            this.blockQueue[1] = this.blockQueue[0].getRelative(this.mainFace);
+            this.blockQueue[0] = this.blockQueue[1].getRelative(this.thirdFace);
+            this.thirdError -= gridSize;
+            this.currentBlock = 1;
         } else {
-            blockQueue[0] = blockQueue[0].getRelative(mainFace);
-            currentBlock = 0;
+            this.blockQueue[0] = this.blockQueue[0].getRelative(this.mainFace);
+            this.currentBlock = 0;
         }
     }
 }

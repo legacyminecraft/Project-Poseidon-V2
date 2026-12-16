@@ -24,7 +24,7 @@ public class CraftMapRenderer extends MapRenderer {
         // Map
         for (int x = 0; x < 128; ++x) {
             for (int y = 0; y < 128; ++y) {
-                canvas.setPixel(x, y, worldMap.f[y * 128 + x]);
+                canvas.setPixel(x, y, this.worldMap.f[y * 128 + x]);
             }
         }
         
@@ -33,8 +33,8 @@ public class CraftMapRenderer extends MapRenderer {
         while (cursors.size() > 0) {
             cursors.removeCursor(cursors.getCursor(0));
         }
-        for (int i = 0; i < worldMap.i.size(); ++i) {
-            WorldMapOrienter orienter = worldMap.i.get(i);
+        for (int i = 0; i < this.worldMap.i.size(); ++i) {
+            WorldMapOrienter orienter = this.worldMap.i.get(i);
             cursors.addCursor(orienter.b, orienter.c, (byte)(orienter.d & 15), orienter.a);
         }
     }

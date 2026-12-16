@@ -11,7 +11,7 @@ public abstract class EntityEvent extends Event {
 
     public EntityEvent(final Event.Type type, final Entity what) {
         super(type);
-        entity = what;
+        this.entity = what;
     }
 
     /**
@@ -20,6 +20,6 @@ public abstract class EntityEvent extends Event {
      * @return Entity who is involved in this event
      */
     public Entity getEntity() {
-        return entity;
+        return this.entity;
     }
 }

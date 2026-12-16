@@ -33,7 +33,7 @@ public class FurnaceSmeltEvent extends Event implements Cancellable {
      * @return the block of the furnace
      */
     public Block getFurnace() {
-        return furnace;
+        return this.furnace;
     }
 
     /**
@@ -42,7 +42,7 @@ public class FurnaceSmeltEvent extends Event implements Cancellable {
      * @return smelting source ItemStack
      */
     public ItemStack getSource() {
-        return source;
+        return this.source;
     }
 
     /**
@@ -51,7 +51,7 @@ public class FurnaceSmeltEvent extends Event implements Cancellable {
      * @return smelting result ItemStack
      */
     public ItemStack getResult() {
-        return result;
+        return this.result;
     }
 
     /**
@@ -64,7 +64,7 @@ public class FurnaceSmeltEvent extends Event implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

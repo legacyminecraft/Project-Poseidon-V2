@@ -20,14 +20,14 @@ public class ServerCommandListener implements ICommandListener {
     }
 
     public CommandSender getSender() {
-        return commandSender;
+        return this.commandSender;
     }
 
     public String getName() {
         try {
-            Method getName = commandSender.getClass().getMethod("getName");
+            Method getName = this.commandSender.getClass().getMethod("getName");
 
-            return (String) getName.invoke(commandSender);
+            return (String) getName.invoke(this.commandSender);
         } catch (Exception e) {}
 
         return this.prefix;

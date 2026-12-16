@@ -12,15 +12,15 @@ public class CraftThreadManager {
     void executeTask(Runnable task, Plugin owner, int taskId) {
 
         CraftWorker craftWorker = new CraftWorker(this, task, owner, taskId);
-        synchronized (workers) {
-            workers.add(craftWorker);
+        synchronized (this.workers) {
+            this.workers.add(craftWorker);
         }
 
     }
 
     void interruptTask(int taskId) {
-        synchronized (workers) {
-            Iterator<CraftWorker> itr = workers.iterator();
+        synchronized (this.workers) {
+            Iterator<CraftWorker> itr = this.workers.iterator();
             while (itr.hasNext()) {
                 CraftWorker craftWorker = itr.next();
                 if (craftWorker.getTaskId() == taskId) {
@@ -31,8 +31,8 @@ public class CraftThreadManager {
     }
 
     void interruptTasks(Plugin owner) {
-        synchronized (workers) {
-            Iterator<CraftWorker> itr = workers.iterator();
+        synchronized (this.workers) {
+            Iterator<CraftWorker> itr = this.workers.iterator();
             while (itr.hasNext()) {
                 CraftWorker craftWorker = itr.next();
                 if (craftWorker.getOwner().equals(owner)) {
@@ -43,8 +43,8 @@ public class CraftThreadManager {
     }
 
     void interruptAllTasks() {
-        synchronized (workers) {
-            Iterator<CraftWorker> itr = workers.iterator();
+        synchronized (this.workers) {
+            Iterator<CraftWorker> itr = this.workers.iterator();
             while (itr.hasNext()) {
                 CraftWorker craftWorker = itr.next();
                 craftWorker.interrupt();
@@ -53,8 +53,8 @@ public class CraftThreadManager {
     }
 
     boolean isAlive(int taskId) {
-        synchronized (workers) {
-            Iterator<CraftWorker> itr = workers.iterator();
+        synchronized (this.workers) {
+            Iterator<CraftWorker> itr = this.workers.iterator();
             while (itr.hasNext()) {
                 CraftWorker craftWorker = itr.next();
                 if (craftWorker.getTaskId() == taskId) {

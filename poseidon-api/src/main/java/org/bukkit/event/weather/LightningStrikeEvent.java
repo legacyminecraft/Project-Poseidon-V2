@@ -28,15 +28,15 @@ public class LightningStrikeEvent extends WeatherEvent implements Cancellable {
      * @return lightning entity
      */
     public LightningStrike getLightning() {
-        return bolt;
+        return this.bolt;
     }
 
     public boolean isCancelled() {
-        return canceled;
+        return this.canceled;
     }
 
     public void setCancelled(boolean cancel) {
-        canceled = cancel;
+        this.canceled = cancel;
     }
 
     @Override

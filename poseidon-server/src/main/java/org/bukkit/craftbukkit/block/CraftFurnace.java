@@ -15,12 +15,12 @@ public class CraftFurnace extends CraftBlockState implements Furnace {
     public CraftFurnace(final Block block) {
         super(block);
 
-        world = (CraftWorld) block.getWorld();
-        furnace = (TileEntityFurnace) world.getTileEntityAt(getX(), getY(), getZ());
+        this.world = (CraftWorld) block.getWorld();
+        this.furnace = (TileEntityFurnace) this.world.getTileEntityAt(getX(), getY(), getZ());
     }
 
     public Inventory getInventory() {
-        return new CraftInventory(furnace);
+        return new CraftInventory(this.furnace);
     }
 
     @Override
@@ -28,26 +28,26 @@ public class CraftFurnace extends CraftBlockState implements Furnace {
         boolean result = super.update(force);
 
         if (result) {
-            furnace.update();
+            this.furnace.update();
         }
 
         return result;
     }
 
     public short getBurnTime() {
-        return (short) furnace.burnTime;
+        return (short) this.furnace.burnTime;
     }
 
     public void setBurnTime(short burnTime) {
-        furnace.burnTime = burnTime;
+        this.furnace.burnTime = burnTime;
     }
 
     public short getCookTime() {
-        return (short) furnace.cookTime;
+        return (short) this.furnace.cookTime;
     }
 
     public void setCookTime(short cookTime) {
-        furnace.cookTime = cookTime;
+        this.furnace.cookTime = cookTime;
     }
 
     // Poseidon start - PersistentDataContainer API

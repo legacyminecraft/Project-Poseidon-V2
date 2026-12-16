@@ -30,7 +30,7 @@ public class SignChangeEvent extends BlockEvent implements Cancellable {
      * @return The Player involved in this event.
      */
     public Player getPlayer() {
-        return player;
+        return this.player;
     }
 
     /**
@@ -39,7 +39,7 @@ public class SignChangeEvent extends BlockEvent implements Cancellable {
      * @return A String[] of the sign's lines of text
      */
     public String[] getLines() {
-        return lines;
+        return this.lines;
     }
 
     /**
@@ -50,7 +50,7 @@ public class SignChangeEvent extends BlockEvent implements Cancellable {
      * @throws IndexOutOfBoundsException thrown when the provided index is > 4 and < 0
      */
     public String getLine(int index) throws IndexOutOfBoundsException {
-        return lines[index];
+        return this.lines[index];
     }
 
     /**
@@ -61,11 +61,11 @@ public class SignChangeEvent extends BlockEvent implements Cancellable {
      * @throws IndexOutOfBoundsException thrown when the provided index is > 4 and < 0
      */
     public void setLine(int index, String line) throws IndexOutOfBoundsException {
-        lines[index] = line;
+        this.lines[index] = line;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

@@ -34,7 +34,7 @@ public class EntityDamageEvent extends EntityEvent implements Cancellable {
      * @return The amount of damage caused by the Block
      */
     public int getDamage() {
-        return damage;
+        return this.damage;
     }
 
     /**
@@ -52,15 +52,15 @@ public class EntityDamageEvent extends EntityEvent implements Cancellable {
      * @return A DamageCause value detailing the cause of the damage.
      */
     public DamageCause getCause() {
-        return cause;
+        return this.cause;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {
-        cancelled = cancel;
+        this.cancelled = cancel;
     }
 
     @Override

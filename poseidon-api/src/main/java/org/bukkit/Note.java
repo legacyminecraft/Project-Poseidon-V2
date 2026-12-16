@@ -52,7 +52,7 @@ public class Note {
          * @return the id of this tone.
          */
         public byte getId(boolean sharped) {
-            byte tempId = (byte) (sharped && sharpable ? id + 1 : id);
+            byte tempId = (byte) (sharped && this.sharpable ? this.id + 1 : this.id);
 
             while (tempId < 0) {
                 tempId += TONES_COUNT;
@@ -66,7 +66,7 @@ public class Note {
          * @return if this tone could be sharped.
          */
         public boolean isSharpable() {
-            return sharpable;
+            return this.sharpable;
         }
 
         /**
@@ -166,7 +166,7 @@ public class Note {
      * @return the internal id of this note.
      */
     public byte getId() {
-        return note;
+        return this.note;
     }
 
     /**
@@ -175,11 +175,11 @@ public class Note {
      * @return the octave of this note.
      */
     public int getOctave() {
-        return note / Tone.TONES_COUNT;
+        return this.note / Tone.TONES_COUNT;
     }
 
     private byte getToneByte() {
-        return (byte) (note % Tone.TONES_COUNT);
+        return (byte) (this.note % Tone.TONES_COUNT);
     }
 
     /**

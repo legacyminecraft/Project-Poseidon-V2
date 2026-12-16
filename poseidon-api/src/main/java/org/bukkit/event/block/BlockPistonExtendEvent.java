@@ -35,14 +35,14 @@ public class BlockPistonExtendEvent extends BlockPistonEvent {
      * @return Immutable list of the moved blocks.
      */
     public List<Block> getBlocks() {
-        if (blocks == null) {
+        if (this.blocks == null) {
             ArrayList<Block> tmp = new ArrayList<>();
             for (int i = 0; i < this.getLength(); i++) {
-                tmp.add(block.getRelative(getDirection(), i + 1));
+                tmp.add(this.block.getRelative(getDirection(), i + 1));
             }
-            blocks = Collections.unmodifiableList(tmp);
+            this.blocks = Collections.unmodifiableList(tmp);
         }
-        return blocks;
+        return this.blocks;
     }
 
     @Override

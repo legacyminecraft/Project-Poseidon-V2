@@ -10,15 +10,15 @@ public class LongHashset extends LongHash {
     long[][][] values = new long[256][][];
     int count = 0;
     ReentrantReadWriteLock rwl = new ReentrantReadWriteLock();
-    ReadLock rl = rwl.readLock();
-    WriteLock wl = rwl.writeLock();
+    ReadLock rl = this.rwl.readLock();
+    WriteLock wl = this.rwl.writeLock();
 
     public boolean isEmpty() {
-        rl.lock();
+        this.rl.lock();
         try {
             return this.count == 0;
         } finally {
-            rl.unlock();
+            this.rl.unlock();
         }
     }
 
@@ -27,7 +27,7 @@ public class LongHashset extends LongHash {
     }
 
     public void add(long key) {
-        wl.lock();
+        this.wl.lock();
         try {
             int mainIdx = (int) (key & 255);
             long[][] outer = this.values[mainIdx];
@@ -55,12 +55,12 @@ public class LongHashset extends LongHash {
                 this.count++;
             }
         } finally {
-            wl.unlock();
+            this.wl.unlock();
         }
     }
 
     public boolean containsKey(long key) {
-        rl.lock();
+        this.rl.lock();
         try {
             long[][] outer = this.values[(int) (key & 255)];
             if (outer == null) return false;
@@ -73,12 +73,12 @@ public class LongHashset extends LongHash {
             }
             return false;
         } finally {
-            rl.unlock();
+            this.rl.unlock();
         }
     }
 
     public void remove(long key) {
-        wl.lock();
+        this.wl.lock();
         try {
             long[][] outer = this.values[(int) (key & 255)];
             if (outer == null) return;
@@ -99,12 +99,12 @@ public class LongHashset extends LongHash {
                 }
             }
         } finally {
-            wl.unlock();
+            this.wl.unlock();
         }
     }
 
     public long popFirst() {
-        wl.lock();
+        this.wl.lock();
         try {
             for (long[][] outer: this.values) {
                 if (outer == null) continue;
@@ -121,14 +121,14 @@ public class LongHashset extends LongHash {
                 }
             }
         } finally {
-            wl.unlock();
+            this.wl.unlock();
         }
         return 0;
     }
 
     public long[] keys() {
         int index = 0;
-        rl.lock();
+        this.rl.lock();
         try {
             long[] ret = new long[this.count];
             for (long[][] outer: this.values) {
@@ -144,7 +144,7 @@ public class LongHashset extends LongHash {
             }
             return ret;
         } finally {
-            rl.unlock();
+            this.rl.unlock();
         }
     }
 }

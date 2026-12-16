@@ -118,14 +118,14 @@ public class World implements IBlockAccess {
     }
 
     public void markForRemoval(TileEntity tileentity) {
-        tileEntitiesToUnload.add(tileentity);
+        this.tileEntitiesToUnload.add(tileentity);
     }
 
     // CraftBukkit - changed signature
     public World(IDataManager idatamanager, String s, long i, WorldProvider worldprovider, @Nullable ChunkGenerator gen, org.bukkit.World.Environment env) {
         this.generator = gen;
         this.world = new CraftWorld((WorldServer) this, gen, env);
-        tileEntitiesToUnload = new ArrayList<>();
+        this.tileEntitiesToUnload = new ArrayList<>();
         // CraftBukkit end
 
         this.Q = this.random.nextInt(12000);
@@ -1187,8 +1187,8 @@ public class World implements IBlockAccess {
         this.L = false;
 
         // Craftbukkit start
-        if (!tileEntitiesToUnload.isEmpty()) {
-            this.c.removeAll(tileEntitiesToUnload);
+        if (!this.tileEntitiesToUnload.isEmpty()) {
+            this.c.removeAll(this.tileEntitiesToUnload);
             this.tileEntitiesToUnload.clear();
         }
         // Craftbukkit end

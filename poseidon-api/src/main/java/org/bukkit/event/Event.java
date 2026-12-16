@@ -162,7 +162,7 @@ public abstract class Event implements Serializable {
      */
     @Deprecated // Poseidon - deprecate
     public final Type getType() {
-        return type;
+        return this.type;
     }
 
     /**
@@ -171,7 +171,7 @@ public abstract class Event implements Serializable {
      * @return Name of this event
      */
     public final String getEventName() {
-        return name; // Poseidon
+        return this.name; // Poseidon
     }
 
     // Poseidon start
@@ -191,11 +191,11 @@ public abstract class Event implements Serializable {
      */
     @PoseidonBackport
     public final boolean isAsynchronous() {
-        return isAsync;
+        return this.isAsync;
     }
 
     public HandlerList getHandlers() {
-        if (type == Type.CUSTOM_EVENT) {
+        if (this.type == Type.CUSTOM_EVENT) {
             TransitionalCustomEvent.getHandlerList().bake();
             return TransitionalCustomEvent.getHandlerList();
         } else {
@@ -985,12 +985,12 @@ public abstract class Event implements Serializable {
          * @return Category of this Event.Type
          */
         public Category getCategory() {
-            return category;
+            return this.category;
         }
 
         // Poseidon start
         public Class<? extends Event> getEventClass() {
-            return eventClass;
+            return this.eventClass;
         }
         // Poseidon end
     }

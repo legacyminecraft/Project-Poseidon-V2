@@ -15,20 +15,20 @@ public class CraftCreatureSpawner extends CraftBlockState implements CreatureSpa
     public CraftCreatureSpawner(final Block block) {
         super(block);
 
-        world = (CraftWorld) block.getWorld();
-        spawner = (TileEntityMobSpawner) world.getTileEntityAt(getX(), getY(), getZ());
+        this.world = (CraftWorld) block.getWorld();
+        this.spawner = (TileEntityMobSpawner) this.world.getTileEntityAt(getX(), getY(), getZ());
     }
 
     public @Nullable CreatureType getCreatureType() {
-        return CreatureType.fromName(spawner.mobName);
+        return CreatureType.fromName(this.spawner.mobName);
     }
 
     public void setCreatureType(CreatureType creatureType) {
-        spawner.mobName = creatureType.getName();
+        this.spawner.mobName = creatureType.getName();
     }
 
     public String getCreatureTypeId() {
-        return spawner.mobName;
+        return this.spawner.mobName;
     }
 
     public void setCreatureTypeId(String creatureType) {
@@ -37,15 +37,15 @@ public class CraftCreatureSpawner extends CraftBlockState implements CreatureSpa
         if (type == null) {
             return;
         }
-        spawner.mobName = type.getName();
+        this.spawner.mobName = type.getName();
     }
 
     public int getDelay() {
-        return spawner.spawnDelay;
+        return this.spawner.spawnDelay;
     }
 
     public void setDelay(int delay) {
-        spawner.spawnDelay = delay;
+        this.spawner.spawnDelay = delay;
     }
 
     // Poseidon start - PersistentDataContainer API

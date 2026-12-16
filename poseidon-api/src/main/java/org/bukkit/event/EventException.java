@@ -12,14 +12,14 @@ public class EventException extends Exception {
      * @param throwable Exception that triggered this Exception
      */
     public EventException(Throwable throwable) {
-        cause = throwable;
+        this.cause = throwable;
     }
 
     /**
      * Constructs a new EventException
      */
     public EventException() {
-        cause = null;
+        this.cause = null;
     }
 
     /**
@@ -35,7 +35,7 @@ public class EventException extends Exception {
      */
     public EventException(String message) {
         super(message);
-        cause = null;
+        this.cause = null;
     }
 
     /**
@@ -45,6 +45,6 @@ public class EventException extends Exception {
      */
     @Override
     public @Nullable Throwable getCause() {
-        return cause;
+        return this.cause;
     }
 }

@@ -139,27 +139,27 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public Location getLocation() {
-        return new Location(getWorld(), entity.locX, entity.locY, entity.locZ, entity.yaw, entity.pitch);
+        return new Location(getWorld(), this.entity.locX, this.entity.locY, this.entity.locZ, this.entity.yaw, this.entity.pitch);
     }
 
     public Vector getVelocity() {
-        return new Vector(entity.motX, entity.motY, entity.motZ);
+        return new Vector(this.entity.motX, this.entity.motY, this.entity.motZ);
     }
 
     public void setVelocity(Vector vel) {
-        entity.motX = vel.getX();
-        entity.motY = vel.getY();
-        entity.motZ = vel.getZ();
-        entity.velocityChanged = true;
+        this.entity.motX = vel.getX();
+        this.entity.motY = vel.getY();
+        this.entity.motZ = vel.getZ();
+        this.entity.velocityChanged = true;
     }
 
     public World getWorld() {
-        return entity.world.getWorld();
+        return this.entity.world.getWorld();
     }
 
     public boolean teleport(Location location) {
-        entity.world = ((CraftWorld) location.getWorld()).getHandle();
-        entity.setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
+        this.entity.world = ((CraftWorld) location.getWorld()).getHandle();
+        this.entity.setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
         // entity.setLocation() throws no event, and so cannot be cancelled
         return true;
     }
@@ -169,7 +169,7 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public List<org.bukkit.entity.Entity> getNearbyEntities(double x, double y, double z) {
-        List<Entity> notchEntityList = entity.world.b(entity, entity.boundingBox.b(x, y, z));
+        List<Entity> notchEntityList = this.entity.world.b(this.entity, this.entity.boundingBox.b(x, y, z));
         List<org.bukkit.entity.Entity> bukkitEntityList = new java.util.ArrayList<>(notchEntityList.size());
 
         for (Entity e: notchEntityList) {
@@ -179,31 +179,31 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public int getEntityId() {
-        return entity.id;
+        return this.entity.id;
     }
 
     public int getFireTicks() {
-        return entity.fireTicks;
+        return this.entity.fireTicks;
     }
 
     public int getMaxFireTicks() {
-        return entity.maxFireTicks;
+        return this.entity.maxFireTicks;
     }
 
     public void setFireTicks(int ticks) {
-        entity.fireTicks = ticks;
+        this.entity.fireTicks = ticks;
     }
 
     public void remove() {
-        entity.dead = true;
+        this.entity.dead = true;
     }
 
     public boolean isDead() {
-        return entity.dead;
+        return this.entity.dead;
     }
 
     public Entity getHandle() {
-        return entity;
+        return this.entity;
     }
 
     public void setHandle(final Entity entity) {
@@ -239,7 +239,7 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public Server getServer() {
-        return server;
+        return this.server;
     }
 
     public Vector getMomentum() {
@@ -285,11 +285,11 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public void setLastDamageCause(EntityDamageEvent event) {
-        lastDamageEvent = event;
+        this.lastDamageEvent = event;
     }
 
     public @Nullable EntityDamageEvent getLastDamageCause() {
-        return lastDamageEvent;
+        return this.lastDamageEvent;
     }
 
     public UUID getUniqueId() {

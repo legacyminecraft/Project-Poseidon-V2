@@ -45,7 +45,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return X-coordinate
      */
     public int getX() {
-        return x;
+        return this.x;
     }
 
     /**
@@ -54,7 +54,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return Z-coordinate
      */
     public int getZ() {
-        return z;
+        return this.z;
     }
 
     /**
@@ -63,7 +63,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return Parent World Name
      */
     public String getWorldName() {
-        return worldname;
+        return this.worldname;
     }
 
     /**
@@ -75,7 +75,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return 0-255
      */
     public int getBlockTypeId(int x, int y, int z) {
-        return buf[x << 11 | z << 7 | y] & 255;
+        return this.buf[x << 11 | z << 7 | y] & 255;
     }
 
     /**
@@ -89,7 +89,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
     public int getBlockData(int x, int y, int z) {
         int off = ((x << 10) | (z << 6) | (y >> 1)) + BLOCKDATA_OFF;
 
-        return ((y & 1) == 0) ? (buf[off] & 0xF) : ((buf[off] >> 4) & 0xF);
+        return ((y & 1) == 0) ? (this.buf[off] & 0xF) : ((this.buf[off] >> 4) & 0xF);
     }
 
     /**
@@ -103,7 +103,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
     public int getBlockSkyLight(int x, int y, int z) {
         int off = ((x << 10) | (z << 6) | (y >> 1)) + SKYLIGHT_OFF;
 
-        return ((y & 1) == 0) ? (buf[off] & 0xF) : ((buf[off] >> 4) & 0xF);
+        return ((y & 1) == 0) ? (this.buf[off] & 0xF) : ((this.buf[off] >> 4) & 0xF);
     }
 
     /**
@@ -117,7 +117,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
     public int getBlockEmittedLight(int x, int y, int z) {
         int off = ((x << 10) | (z << 6) | (y >> 1)) + BLOCKLIGHT_OFF;
 
-        return ((y & 1) == 0) ? (buf[off] & 0xF) : ((buf[off] >> 4) & 0xF);
+        return ((y & 1) == 0) ? (this.buf[off] & 0xF) : ((this.buf[off] >> 4) & 0xF);
     }
 
     /**
@@ -128,7 +128,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return Y-coordinate of the highest non-air block
      */
     public int getHighestBlockYAt(int x, int z) {
-        return hmap[z << 4 | x] & 255;
+        return this.hmap[z << 4 | x] & 255;
     }
 
     /**
@@ -139,7 +139,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return Biome at given coordinate
      */
     public Biome getBiome(int x, int z) {
-        return CraftBlock.biomeBaseToBiome(biome[x << 4 | z]);
+        return CraftBlock.biomeBaseToBiome(this.biome[x << 4 | z]);
     }
 
     /**
@@ -150,7 +150,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return temperature at given coordinate
      */
     public double getRawBiomeTemperature(int x, int z) {
-        return biomeTemp[x << 4 | z];
+        return this.biomeTemp[x << 4 | z];
     }
 
     /**
@@ -161,7 +161,7 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return rainfall at given coordinate
      */
     public double getRawBiomeRainfall(int x, int z) {
-        return biomeRain[x << 4 | z];
+        return this.biomeRain[x << 4 | z];
     }
 
     /**
@@ -169,6 +169,6 @@ public class CraftChunkSnapshot implements ChunkSnapshot {
      * @return time in ticks
      */
     public long getCaptureFullTime() {
-        return captureFulltime;
+        return this.captureFulltime;
     }
 }

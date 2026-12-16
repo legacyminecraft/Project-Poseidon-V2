@@ -19,12 +19,12 @@ public class CraftDispenser extends CraftBlockState implements Dispenser {
     public CraftDispenser(final Block block) {
         super(block);
 
-        world = (CraftWorld) block.getWorld();
-        dispenser = (TileEntityDispenser) world.getTileEntityAt(getX(), getY(), getZ());
+        this.world = (CraftWorld) block.getWorld();
+        this.dispenser = (TileEntityDispenser) this.world.getTileEntityAt(getX(), getY(), getZ());
     }
 
     public Inventory getInventory() {
-        return new CraftInventory(dispenser);
+        return new CraftInventory(this.dispenser);
     }
 
     public boolean dispense() {
@@ -34,7 +34,7 @@ public class CraftDispenser extends CraftBlockState implements Dispenser {
             if (block.getType() == Material.DISPENSER) {
                 BlockDispenser dispense = (BlockDispenser) net.minecraft.server.Block.DISPENSER;
 
-                dispense.dispense(world.getHandle(), getX(), getY(), getZ(), new Random());
+                dispense.dispense(this.world.getHandle(), getX(), getY(), getZ(), new Random());
                 return true;
             } else {
                 return false;
@@ -47,7 +47,7 @@ public class CraftDispenser extends CraftBlockState implements Dispenser {
         boolean result = super.update(force);
 
         if (result) {
-            dispenser.update();
+            this.dispenser.update();
         }
 
         return result;

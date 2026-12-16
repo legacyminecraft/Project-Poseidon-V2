@@ -38,7 +38,7 @@ public enum CreatureType {
     }
 
     public String getName() {
-        return name;
+        return this.name;
     }
 
     public static @Nullable CreatureType fromName(String name) {

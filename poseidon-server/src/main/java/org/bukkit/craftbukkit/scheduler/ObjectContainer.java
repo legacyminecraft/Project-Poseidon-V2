@@ -9,7 +9,7 @@ public class ObjectContainer<T> {
     }
 
     public T getObject() {
-        return object;
+        return this.object;
     }
 
 }

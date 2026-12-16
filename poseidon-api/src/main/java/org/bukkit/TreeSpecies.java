@@ -37,7 +37,7 @@ public enum TreeSpecies {
      * @return A byte containing the data value of this tree species
      */
     public byte getData() {
-        return data;
+        return this.data;
     }
 
     /**

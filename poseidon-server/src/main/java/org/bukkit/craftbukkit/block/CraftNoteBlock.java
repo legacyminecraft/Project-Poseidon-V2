@@ -16,24 +16,24 @@ public class CraftNoteBlock extends CraftBlockState implements NoteBlock {
     public CraftNoteBlock(final Block block) {
         super(block);
 
-        world = (CraftWorld) block.getWorld();
-        note = (TileEntityNote) world.getTileEntityAt(getX(), getY(), getZ());
+        this.world = (CraftWorld) block.getWorld();
+        this.note = (TileEntityNote) this.world.getTileEntityAt(getX(), getY(), getZ());
     }
 
     public Note getNote() {
-        return new Note(note.note);
+        return new Note(this.note.note);
     }
 
     public byte getRawNote() {
-        return note.note;
+        return this.note.note;
     }
 
     public void setNote(Note n) {
-        note.note = n.getId();
+        this.note.note = n.getId();
     }
 
     public void setRawNote(byte n) {
-        note.note = n;
+        this.note.note = n;
     }
 
     public boolean play() {
@@ -41,7 +41,7 @@ public class CraftNoteBlock extends CraftBlockState implements NoteBlock {
 
         synchronized (block) {
             if (block.getType() == Material.NOTE_BLOCK) {
-                note.play(world.getHandle(), getX(), getY(), getZ());
+                this.note.play(this.world.getHandle(), getX(), getY(), getZ());
                 return true;
             } else {
                 return false;
@@ -54,7 +54,7 @@ public class CraftNoteBlock extends CraftBlockState implements NoteBlock {
 
         synchronized (block) {
             if (block.getType() == Material.NOTE_BLOCK) {
-                world.getHandle().playNote(getX(), getY(), getZ(), instrument, note);
+                this.world.getHandle().playNote(getX(), getY(), getZ(), instrument, note);
                 return true;
             } else {
                 return false;
@@ -67,7 +67,7 @@ public class CraftNoteBlock extends CraftBlockState implements NoteBlock {
 
         synchronized (block) {
             if (block.getType() == Material.NOTE_BLOCK) {
-                world.getHandle().playNote(getX(), getY(), getZ(), instrument.getType(), note.getId());
+                this.world.getHandle().playNote(getX(), getY(), getZ(), instrument.getType(), note.getId());
                 return true;
             } else {
                 return false;

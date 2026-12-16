@@ -42,7 +42,7 @@ public class ConcurrentSoftMap<K, V> {
     }
 
     public ConcurrentSoftMap(int size) {
-        strongReferenceSize = size;
+        this.strongReferenceSize = size;
     }
 
     // When a soft reference is deleted by the garbage collector, it is set to reference null
@@ -55,16 +55,16 @@ public class ConcurrentSoftMap<K, V> {
     private void emptyQueue() {
         SoftMapReference ref;
 
-        while ((ref = (SoftMapReference) queue.poll()) != null) {
-            map.remove(ref.key);
+        while ((ref = (SoftMapReference) this.queue.poll()) != null) {
+            this.map.remove(ref.key);
         }
     }
 
     public void clear() {
-        synchronized (strongReferenceQueue) {
-            strongReferenceQueue.clear();
+        synchronized (this.strongReferenceQueue) {
+            this.strongReferenceQueue.clear();
         }
-        map.clear();
+        this.map.clear();
         emptyQueue();
     }
 
@@ -72,14 +72,14 @@ public class ConcurrentSoftMap<K, V> {
 
     public boolean containsKey(K key) {
         emptyQueue();
-        return map.containsKey(key);
+        return this.map.containsKey(key);
     }
 
     // Shouldn't support this, since the garbage collection is async
 
     public boolean containsValue(V value) {
         emptyQueue();
-        return map.containsValue(value);
+        return this.map.containsValue(value);
     }
 
     // Shouldn't support this since it would create strong references to all the entries
@@ -104,7 +104,7 @@ public class ConcurrentSoftMap<K, V> {
     }
 
     private V fastGet(K key) {
-        SoftMapReference<K, V> ref = map.get(key);
+        SoftMapReference<K, V> ref = this.map.get(key);
 
         if (ref == null) {
             return null;
@@ -112,10 +112,10 @@ public class ConcurrentSoftMap<K, V> {
         V value = ref.get();
 
         if (value != null) {
-            synchronized (strongReferenceQueue) {
-                strongReferenceQueue.addFirst(value);
-                if (strongReferenceQueue.size() > strongReferenceSize) {
-                    strongReferenceQueue.removeLast();
+            synchronized (this.strongReferenceQueue) {
+                this.strongReferenceQueue.addFirst(value);
+                if (this.strongReferenceQueue.size() > this.strongReferenceSize) {
+                    this.strongReferenceQueue.removeLast();
                 }
             }
         }
@@ -133,14 +133,14 @@ public class ConcurrentSoftMap<K, V> {
 
     public boolean isEmpty() {
         emptyQueue();
-        return map.isEmpty();
+        return this.map.isEmpty();
     }
 
     // Return all the keys, again could go out of date
 
     public Set keySet() {
         emptyQueue();
-        return map.keySet();
+        return this.map.keySet();
     }
 
     // Adds the mapping to the map
@@ -153,11 +153,11 @@ public class ConcurrentSoftMap<K, V> {
     }
 
     private void fastPut(K key, V value) {
-        map.put(key, new SoftMapReference<K, V>(key, value, queue));
-        synchronized (strongReferenceQueue) {
-            strongReferenceQueue.addFirst(value);
-            if (strongReferenceQueue.size() > strongReferenceSize) {
-                strongReferenceQueue.removeLast();
+        this.map.put(key, new SoftMapReference<K, V>(key, value, this.queue));
+        synchronized (this.strongReferenceQueue) {
+            this.strongReferenceQueue.addFirst(value);
+            if (this.strongReferenceQueue.size() > this.strongReferenceSize) {
+                this.strongReferenceQueue.removeLast();
             }
         }
     }
@@ -170,8 +170,8 @@ public class ConcurrentSoftMap<K, V> {
     private V fastPutIfAbsent(K key, V value) {
         V ret = null;
 
-        if (map.containsKey(key)) {
-            SoftMapReference<K, V> current = map.get(key);
+        if (this.map.containsKey(key)) {
+            SoftMapReference<K, V> current = this.map.get(key);
 
             if (current != null) {
                 ret = current.get();
@@ -179,11 +179,11 @@ public class ConcurrentSoftMap<K, V> {
         }
 
         if (ret == null) {
-            SoftMapReference<K, V> newValue = new SoftMapReference<K, V>(key, value, queue);
+            SoftMapReference<K, V> newValue = new SoftMapReference<K, V>(key, value, this.queue);
             boolean success = false;
 
             while (!success) {
-                SoftMapReference<K, V> oldValue = map.putIfAbsent(key, newValue);
+                SoftMapReference<K, V> oldValue = this.map.putIfAbsent(key, newValue);
 
                 if (oldValue == null) { // put was successful (key didn't exist)
                     ret = null;
@@ -191,7 +191,7 @@ public class ConcurrentSoftMap<K, V> {
                 } else {
                     ret = oldValue.get();
                     if (ret == null) { // key existed, but referenced null
-                        success = map.replace(key, oldValue, newValue); // try to swap old for new
+                        success = this.map.replace(key, oldValue, newValue); // try to swap old for new
                     } else { // key existed, and referenced a valid object
                         success = true;
                     }
@@ -200,10 +200,10 @@ public class ConcurrentSoftMap<K, V> {
         }
 
         if (ret == null) {
-            synchronized (strongReferenceQueue) {
-                strongReferenceQueue.addFirst(value);
-                if (strongReferenceQueue.size() > strongReferenceSize) {
-                    strongReferenceQueue.removeLast();
+            synchronized (this.strongReferenceQueue) {
+                this.strongReferenceQueue.addFirst(value);
+                if (this.strongReferenceQueue.size() > this.strongReferenceSize) {
+                    this.strongReferenceQueue.removeLast();
                 }
             }
         }
@@ -226,7 +226,7 @@ public class ConcurrentSoftMap<K, V> {
 
     public V remove(K key) {
         emptyQueue();
-        SoftMapReference<K, V> ref = map.remove(key);
+        SoftMapReference<K, V> ref = this.map.remove(key);
 
         if (ref != null) {
             return ref.get();
@@ -238,7 +238,7 @@ public class ConcurrentSoftMap<K, V> {
 
     public int size() {
         emptyQueue();
-        return map.size();
+        return this.map.size();
     }
 
     // Shouldn't support this since it would create strong references to all the entries

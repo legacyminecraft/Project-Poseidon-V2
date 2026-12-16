@@ -32,7 +32,7 @@ public class PlayerVelocityEvent extends PlayerEvent implements Cancellable {
      * @return Vector the player will get
      */
     public Vector getVelocity() {
-        return velocity;
+        return this.velocity;
     }
 
     /**
@@ -45,7 +45,7 @@ public class PlayerVelocityEvent extends PlayerEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

@@ -27,7 +27,7 @@ public class BlockPhysicsEvent extends BlockEvent implements Cancellable {
      * @return Changed block's type id
      */
     public int getChangedTypeId() {
-        return changed;
+        return this.changed;
     }
 
     /**
@@ -36,11 +36,11 @@ public class BlockPhysicsEvent extends BlockEvent implements Cancellable {
      * @return Changed block's type
      */
     public @Nullable Material getChangedType() {
-        return Material.getMaterial(changed);
+        return Material.getMaterial(this.changed);
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

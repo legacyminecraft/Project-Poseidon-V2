@@ -30,7 +30,7 @@ public class BlockFromToEvent extends BlockEvent implements Cancellable {
      * @return The BlockFace that the block is moving to
      */
     public BlockFace getFace() {
-        return face;
+        return this.face;
     }
 
     /**
@@ -39,14 +39,14 @@ public class BlockFromToEvent extends BlockEvent implements Cancellable {
      * @return The faced Block
      */
     public Block getToBlock() {
-        if (to == null) {
-            to = block.getRelative(face.getModX(), face.getModY(), face.getModZ());
+        if (this.to == null) {
+            this.to = this.block.getRelative(this.face.getModX(), this.face.getModY(), this.face.getModZ());
         }
-        return to;
+        return this.to;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

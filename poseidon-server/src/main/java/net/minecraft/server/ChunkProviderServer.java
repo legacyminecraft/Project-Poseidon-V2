@@ -186,10 +186,10 @@ public class ChunkProviderServer implements IChunkProvider {
                 // CraftBukkit start
                 BlockSand.instaFall = true;
                 Random random = new Random();
-                random.setSeed(world.getSeed());
+                random.setSeed(this.world.getSeed());
                 long xRand = random.nextLong() / 2L * 2L + 1L;
                 long zRand = random.nextLong() / 2L * 2L + 1L;
-                random.setSeed((long) i * xRand + (long) j * zRand ^ world.getSeed());
+                random.setSeed((long) i * xRand + (long) j * zRand ^ this.world.getSeed());
 
                 org.bukkit.World world = this.world.getWorld();
                 if (world != null) {

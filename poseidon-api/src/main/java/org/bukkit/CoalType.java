@@ -26,7 +26,7 @@ public enum CoalType {
      * @return A byte containing the data value of this coal type
      */
     public byte getData() {
-        return data;
+        return this.data;
     }
 
     /**

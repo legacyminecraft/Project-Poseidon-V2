@@ -34,7 +34,7 @@ public class MaterialData {
      * @return Raw data
      */
     public byte getData() {
-        return data;
+        return this.data;
     }
 
     /**
@@ -52,7 +52,7 @@ public class MaterialData {
      * @return Material represented by this MaterialData
      */
     public @Nullable Material getItemType() {
-        return Material.getMaterial(type);
+        return Material.getMaterial(this.type);
     }
 
     /**
@@ -61,7 +61,7 @@ public class MaterialData {
      * @return Material Id represented by this MaterialData
      */
     public int getItemTypeId() {
-        return type;
+        return this.type;
     }
 
     /**
@@ -70,7 +70,7 @@ public class MaterialData {
      * @return New ItemStack containing a copy of this MaterialData
      */
     public ItemStack toItemStack() {
-        return new ItemStack(type, 0, data);
+        return new ItemStack(this.type, 0, this.data);
     }
 
     /**
@@ -79,7 +79,7 @@ public class MaterialData {
      * @return New ItemStack containing a copy of this MaterialData
      */
     public ItemStack toItemStack(int amount) {
-        return new ItemStack(type, amount, data);
+        return new ItemStack(this.type, amount, this.data);
     }
 
     @Override

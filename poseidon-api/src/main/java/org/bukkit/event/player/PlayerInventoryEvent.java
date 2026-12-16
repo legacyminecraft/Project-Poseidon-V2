@@ -24,7 +24,7 @@ public class PlayerInventoryEvent extends PlayerEvent {
      * @return Inventory
      */
     public Inventory getInventory() {
-        return inventory;
+        return this.inventory;
     }
 
     @Override

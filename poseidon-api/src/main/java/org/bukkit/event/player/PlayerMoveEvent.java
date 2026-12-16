@@ -35,7 +35,7 @@ public class PlayerMoveEvent extends PlayerEvent implements Cancellable {
      * @return Location the player moved from
      */
     public Location getFrom() {
-        return from;
+        return this.from;
     }
 
     /**
@@ -53,7 +53,7 @@ public class PlayerMoveEvent extends PlayerEvent implements Cancellable {
      * @return Location the player moved to
      */
     public Location getTo() {
-        return to;
+        return this.to;
     }
 
     /**
@@ -76,7 +76,7 @@ public class PlayerMoveEvent extends PlayerEvent implements Cancellable {
      * @return true if this event is cancelled
      */
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     /**

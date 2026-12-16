@@ -19,15 +19,15 @@ public class CraftMapCanvas implements MapCanvas {
     
     protected CraftMapCanvas(CraftMapView mapView) {
         this.mapView = mapView;
-        Arrays.fill(buffer, (byte) -1);
+        Arrays.fill(this.buffer, (byte) -1);
     }
 
     public CraftMapView getMapView() {
-        return mapView;
+        return this.mapView;
     }
 
     public MapCursorCollection getCursors() {
-        return cursors;
+        return this.cursors;
     }
 
     public void setCursors(MapCursorCollection cursors) {
@@ -36,20 +36,20 @@ public class CraftMapCanvas implements MapCanvas {
 
     public void setPixel(int x, int y, byte color) {
         if (x < 0 || y < 0 || x >= 128 || y >= 128) return;
-        if (buffer[y * 128 + x] != color) {
-            buffer[y * 128 + x] = color;
-            mapView.worldMap.a(x, y, y);
+        if (this.buffer[y * 128 + x] != color) {
+            this.buffer[y * 128 + x] = color;
+            this.mapView.worldMap.a(x, y, y);
         }
     }
 
     public byte getPixel(int x, int y) {
         if (x < 0 || y < 0 || x >= 128 || y >= 128) return 0;
-        return buffer[y * 128 + x];
+        return this.buffer[y * 128 + x];
     }
 
     public byte getBasePixel(int x, int y) {
         if (x < 0 || y < 0 || x >= 128 || y >= 128) return 0;
-        return base[y * 128 + x];
+        return this.base[y * 128 + x];
     }
     
     protected void setBase(byte[] base) {
@@ -57,7 +57,7 @@ public class CraftMapCanvas implements MapCanvas {
     }
     
     protected byte[] getBuffer() {
-        return buffer;
+        return this.buffer;
     }
 
     public void drawImage(int x, int y, Image image) {

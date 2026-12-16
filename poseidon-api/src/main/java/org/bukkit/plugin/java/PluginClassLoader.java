@@ -37,28 +37,28 @@ public class PluginClassLoader extends URLClassLoader {
     }
 
     protected Class<?> findClass(String name, boolean checkGlobal) throws ClassNotFoundException {
-        Class<?> result = classes.get(name);
+        Class<?> result = this.classes.get(name);
 
         if (result == null) {
             if (checkGlobal) {
-                result = loader.getClassByName(name);
+                result = this.loader.getClassByName(name);
             }
 
             if (result == null) {
                 result = super.findClass(name);
 
                 if (result != null) {
-                    loader.setClass(name, result);
+                    this.loader.setClass(name, result);
                 }
             }
 
-            classes.put(name, result);
+            this.classes.put(name, result);
         }
 
         return result;
     }
 
     public Set<String> getClasses() {
-        return classes.keySet();
+        return this.classes.keySet();
     }
 }

@@ -56,14 +56,14 @@ public class CraftItemStack extends ItemStack {
 
     @Override
     public @Nullable Material getType() {
-        super.setTypeId(item != null ? item.id : 0); // sync, needed?
+        super.setTypeId(this.item != null ? this.item.id : 0); // sync, needed?
         return super.getType();
     }
 
     @Override
     public int getTypeId() {
-        super.setTypeId(item != null ? item.id : 0); // sync, needed?
-        return item != null ? item.id : 0;
+        super.setTypeId(this.item != null ? this.item.id : 0); // sync, needed?
+        return this.item != null ? this.item.id : 0;
     }
 
     @Override
@@ -71,22 +71,22 @@ public class CraftItemStack extends ItemStack {
         if (type == 0) {
             super.setTypeId(0);
             super.setAmount(0);
-            item = null;
+            this.item = null;
         } else {
-            if (item == null) {
-                item = new net.minecraft.server.ItemStack(type, 1, 0);
+            if (this.item == null) {
+                this.item = new net.minecraft.server.ItemStack(type, 1, 0);
                 super.setAmount(1);
             } else {
-                item.id = type;
-                super.setTypeId(item.id);
+                this.item.id = type;
+                super.setTypeId(this.item.id);
             }
         }
     }
 
     @Override
     public int getAmount() {
-        super.setAmount(item != null ? item.count : 0); // sync, needed?
-        return (item != null ? item.count : 0);
+        super.setAmount(this.item != null ? this.item.count : 0); // sync, needed?
+        return (this.item != null ? this.item.count : 0);
     }
 
     @Override
@@ -94,27 +94,27 @@ public class CraftItemStack extends ItemStack {
         if (amount == 0) {
             super.setTypeId(0);
             super.setAmount(0);
-            item = null;
+            this.item = null;
         } else {
             super.setAmount(amount);
-            item.count = amount;
+            this.item.count = amount;
         }
     }
 
     @Override
     public void setDurability(final short durability) {
         // Ignore damage if item is null
-        if (item != null) {
+        if (this.item != null) {
             super.setDurability(durability);
-            item.damage = durability;
+            this.item.damage = durability;
         }
     }
 
     @Override
     public short getDurability() {
-        if (item != null) {
-            super.setDurability((short) item.damage); // sync, needed?
-            return (short) item.damage;
+        if (this.item != null) {
+            super.setDurability((short) this.item.damage); // sync, needed?
+            return (short) this.item.damage;
         } else {
             return -1;
         }
@@ -122,6 +122,6 @@ public class CraftItemStack extends ItemStack {
 
     @Override
     public int getMaxStackSize() {
-        return item.getItem().getMaxStackSize();
+        return this.item.getItem().getMaxStackSize();
     }
 }

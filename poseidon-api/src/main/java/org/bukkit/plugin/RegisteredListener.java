@@ -33,7 +33,7 @@ public class RegisteredListener {
      * @return Registered Listener
      */
     public Listener getListener() {
-        return listener;
+        return this.listener;
     }
 
     /**
@@ -41,7 +41,7 @@ public class RegisteredListener {
      * @return Registered Plugin
      */
     public Plugin getPlugin() {
-        return plugin;
+        return this.plugin;
     }
 
     /**
@@ -49,7 +49,7 @@ public class RegisteredListener {
      * @return Registered Priority
      */
     public EventPriority getPriority() { // Poseidon - Event.Priority -> EventPriority
-        return priority;
+        return this.priority;
     }
 
     // Poseidon start
@@ -59,7 +59,7 @@ public class RegisteredListener {
      */
     @PoseidonBackport
     public boolean isIgnoringCancelled() {
-        return ignoreCancelled;
+        return this.ignoreCancelled;
     }
     // Poseidon end
 
@@ -75,6 +75,6 @@ public class RegisteredListener {
             }
         }
         // Poseidon end
-        executor.execute(listener, event);
+        this.executor.execute(this.listener, event);
     }
 }

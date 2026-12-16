@@ -25,20 +25,20 @@ public class CraftChunk implements Chunk {
 
     public CraftChunk(net.minecraft.server.Chunk chunk) {
         this.weakChunk = new WeakReference<>(chunk);
-        worldServer = (WorldServer) getHandle().world;
-        x = getHandle().x;
-        z = getHandle().z;
+        this.worldServer = (WorldServer) getHandle().world;
+        this.x = getHandle().x;
+        this.z = getHandle().z;
     }
 
     public World getWorld() {
-        return worldServer.getWorld();
+        return this.worldServer.getWorld();
     }
 
     public net.minecraft.server.Chunk getHandle() {
-        net.minecraft.server.Chunk c = weakChunk.get();
+        net.minecraft.server.Chunk c = this.weakChunk.get();
         if (c == null) {
-            c = worldServer.getChunkAt(x, z);
-            weakChunk = new WeakReference<>(c);
+            c = this.worldServer.getChunkAt(this.x, this.z);
+            this.weakChunk = new WeakReference<>(c);
         }
         return c;
     }
@@ -50,11 +50,11 @@ public class CraftChunk implements Chunk {
     // Poseidon end
 
     public int getX() {
-        return x;
+        return this.x;
     }
 
     public int getZ() {
-        return z;
+        return this.z;
     }
 
     @Override
@@ -94,7 +94,7 @@ public class CraftChunk implements Chunk {
             if (!(obj instanceof ChunkPosition position)) {
                 continue;
             }
-            entities[index++] = worldServer.getWorld().getBlockAt(position.x + (chunk.x << 4), position.y, position.z + (chunk.z << 4)).getState();
+            entities[index++] = this.worldServer.getWorld().getBlockAt(position.x + (chunk.x << 4), position.y, position.z + (chunk.z << 4)).getState();
         }
         return entities;
     }

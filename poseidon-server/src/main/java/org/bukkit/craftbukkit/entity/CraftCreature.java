@@ -29,7 +29,7 @@ public class CraftCreature extends CraftLivingEntity implements Creature {
 
     @Override
     public EntityCreature getHandle() {
-        return (EntityCreature) entity;
+        return (EntityCreature) this.entity;
     }
 
     @Override

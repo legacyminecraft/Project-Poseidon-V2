@@ -75,7 +75,7 @@ public final class ServiceClient {
         int status = response.statusCode();
         if (status < 400) {
             try {
-                return response.body().isEmpty() ? null : gson.fromJson(response.body(), responseClass);
+                return response.body().isEmpty() ? null : this.gson.fromJson(response.body(), responseClass);
             } catch (JsonParseException e) {
                 throw new ServiceClientException(ServiceClientException.ErrorType.BAD_RESPONSE, e);
             }

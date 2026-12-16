@@ -11,7 +11,7 @@ public abstract class PlayerEvent extends Event {
 
     public PlayerEvent(final Event.Type type, final Player who) {
         super(type);
-        player = who;
+        this.player = who;
     }
 
     /**
@@ -20,6 +20,6 @@ public abstract class PlayerEvent extends Event {
      * @return Player who is involved in this event
      */
     public final Player getPlayer() {
-        return player;
+        return this.player;
     }
 }

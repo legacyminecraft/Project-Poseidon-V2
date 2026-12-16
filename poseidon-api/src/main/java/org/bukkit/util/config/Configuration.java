@@ -72,7 +72,7 @@ public class Configuration extends ConfigurationNode {
         // Poseidon start - upgrade snakeyaml
         LoaderOptions loaderOptions = new LoaderOptions();
         loaderOptions.setCodePointLimit(10 * 1024 * 1024);
-        yaml = new Yaml(new SafeConstructor(loaderOptions), new EmptyNullRepresenter(), options);
+        this.yaml = new Yaml(new SafeConstructor(loaderOptions), new EmptyNullRepresenter(), options);
         // Poseidon end
 
         this.file = file;
@@ -85,12 +85,12 @@ public class Configuration extends ConfigurationNode {
         FileInputStream stream = null;
 
         try {
-            stream = new FileInputStream(file);
-            read(yaml.load(new UnicodeReader(stream)));
+            stream = new FileInputStream(this.file);
+            read(this.yaml.load(new UnicodeReader(stream)));
         } catch (IOException e) {
-            root = new HashMap<>();
+            this.root = new HashMap<>();
         } catch (ConfigurationException e) {
-            root = new HashMap<>();
+            this.root = new HashMap<>();
         } finally {
             try {
                 if (stream != null) {
@@ -137,7 +137,7 @@ public class Configuration extends ConfigurationNode {
      * @return
      */
     public @Nullable String getHeader() {
-        return header;
+        return this.header;
     }
 
     /**
@@ -149,20 +149,20 @@ public class Configuration extends ConfigurationNode {
     public boolean save() {
         FileOutputStream stream = null;
 
-        File parent = file.getParentFile();
+        File parent = this.file.getParentFile();
 
         if (parent != null) {
             parent.mkdirs();
         }
 
         try {
-            stream = new FileOutputStream(file);
+            stream = new FileOutputStream(this.file);
             OutputStreamWriter writer = new OutputStreamWriter(stream, "UTF-8");
-            if (header != null) {
-                writer.append(header);
+            if (this.header != null) {
+                writer.append(this.header);
                 writer.append("\r\n");
             }
-            yaml.dump(root, writer);
+            this.yaml.dump(this.root, writer);
             return true;
         } catch (IOException e) {} finally {
             try {
@@ -179,9 +179,9 @@ public class Configuration extends ConfigurationNode {
     private void read(Object input) throws ConfigurationException {
         try {
             if (null == input) {
-                root = new HashMap<>();
+                this.root = new HashMap<>();
             } else {
-                root = (Map<String, Object>) input;
+                this.root = (Map<String, Object>) input;
             }
         } catch (ClassCastException e) {
             throw new ConfigurationException("Root document must be an key-value structure");

@@ -82,9 +82,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector add(Vector vec) {
-        x += vec.x;
-        y += vec.y;
-        z += vec.z;
+        this.x += vec.x;
+        this.y += vec.y;
+        this.z += vec.z;
         return this;
     }
 
@@ -95,9 +95,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector subtract(Vector vec) {
-        x -= vec.x;
-        y -= vec.y;
-        z -= vec.z;
+        this.x -= vec.x;
+        this.y -= vec.y;
+        this.z -= vec.z;
         return this;
     }
 
@@ -108,9 +108,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector multiply(Vector vec) {
-        x *= vec.x;
-        y *= vec.y;
-        z *= vec.z;
+        this.x *= vec.x;
+        this.y *= vec.y;
+        this.z *= vec.z;
         return this;
     }
 
@@ -121,9 +121,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector divide(Vector vec) {
-        x /= vec.x;
-        y /= vec.y;
-        z /= vec.z;
+        this.x /= vec.x;
+        this.y /= vec.y;
+        this.z /= vec.z;
         return this;
     }
 
@@ -134,9 +134,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector copy(Vector vec) {
-        x = vec.x;
-        y = vec.y;
-        z = vec.z;
+        this.x = vec.x;
+        this.y = vec.y;
+        this.z = vec.z;
         return this;
     }
 
@@ -150,7 +150,7 @@ public class Vector implements Cloneable {
      * @return the magnitude
      */
     public double length() {
-        return Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2));
+        return Math.sqrt(Math.pow(this.x, 2) + Math.pow(this.y, 2) + Math.pow(this.z, 2));
     }
 
     /**
@@ -159,7 +159,7 @@ public class Vector implements Cloneable {
      * @return the magnitude
      */
     public double lengthSquared() {
-        return Math.pow(x, 2) + Math.pow(y, 2) + Math.pow(z, 2);
+        return Math.pow(this.x, 2) + Math.pow(this.y, 2) + Math.pow(this.z, 2);
     }
 
     /**
@@ -172,7 +172,7 @@ public class Vector implements Cloneable {
      * @return the distance
      */
     public double distance(Vector o) {
-        return Math.sqrt(Math.pow(x - o.x, 2) + Math.pow(y - o.y, 2) + Math.pow(z - o.z, 2));
+        return Math.sqrt(Math.pow(this.x - o.x, 2) + Math.pow(this.y - o.y, 2) + Math.pow(this.z - o.z, 2));
     }
 
     /**
@@ -181,7 +181,7 @@ public class Vector implements Cloneable {
      * @return the distance
      */
     public double distanceSquared(Vector o) {
-        return Math.pow(x - o.x, 2) + Math.pow(y - o.y, 2) + Math.pow(z - o.z, 2);
+        return Math.pow(this.x - o.x, 2) + Math.pow(this.y - o.y, 2) + Math.pow(this.z - o.z, 2);
     }
 
     /**
@@ -203,9 +203,9 @@ public class Vector implements Cloneable {
      * @return this same vector (now a midpoint)
      */
     public Vector midpoint(Vector other) {
-        x = (x + other.x) / 2;
-        y = (y + other.y) / 2;
-        z = (z + other.z) / 2;
+        this.x = (this.x + other.x) / 2;
+        this.y = (this.y + other.y) / 2;
+        this.z = (this.z + other.z) / 2;
         return this;
     }
 
@@ -216,10 +216,10 @@ public class Vector implements Cloneable {
      * @return a new midpoint vector
      */
     public Vector getMidpoint(Vector other) {
-        x = (x + other.x) / 2;
-        y = (y + other.y) / 2;
-        z = (z + other.z) / 2;
-        return new Vector(x, y, z);
+        this.x = (this.x + other.x) / 2;
+        this.y = (this.y + other.y) / 2;
+        this.z = (this.z + other.z) / 2;
+        return new Vector(this.x, this.y, this.z);
     }
 
     /**
@@ -229,9 +229,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector multiply(int m) {
-        x *= m;
-        y *= m;
-        z *= m;
+        this.x *= m;
+        this.y *= m;
+        this.z *= m;
         return this;
     }
 
@@ -242,9 +242,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector multiply(double m) {
-        x *= m;
-        y *= m;
-        z *= m;
+        this.x *= m;
+        this.y *= m;
+        this.z *= m;
         return this;
     }
 
@@ -255,9 +255,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector multiply(float m) {
-        x *= m;
-        y *= m;
-        z *= m;
+        this.x *= m;
+        this.y *= m;
+        this.z *= m;
         return this;
     }
 
@@ -269,7 +269,7 @@ public class Vector implements Cloneable {
      * @return dot product
      */
     public double dot(Vector other) {
-        return x * other.x + y * other.y + z * other.z;
+        return this.x * other.x + this.y * other.y + this.z * other.z;
     }
 
     /**
@@ -284,13 +284,13 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector crossProduct(Vector o) {
-        double newX = y * o.z - o.y * z;
-        double newY = z * o.x - o.z * x;
-        double newZ = x * o.y - o.x * y;
+        double newX = this.y * o.z - o.y * this.z;
+        double newY = this.z * o.x - o.z * this.x;
+        double newZ = this.x * o.y - o.x * this.y;
 
-        x = newX;
-        y = newY;
-        z = newZ;
+        this.x = newX;
+        this.y = newY;
+        this.z = newZ;
         return this;
     }
 
@@ -302,9 +302,9 @@ public class Vector implements Cloneable {
     public Vector normalize() {
         double length = length();
 
-        x /= length;
-        y /= length;
-        z /= length;
+        this.x /= length;
+        this.y /= length;
+        this.z /= length;
 
         return this;
     }
@@ -315,9 +315,9 @@ public class Vector implements Cloneable {
      * @return the same vector
      */
     public Vector zero() {
-        x = 0;
-        y = 0;
-        z = 0;
+        this.x = 0;
+        this.y = 0;
+        this.z = 0;
         return this;
     }
 
@@ -331,7 +331,7 @@ public class Vector implements Cloneable {
      * @return whether this vector is in the AABB
      */
     public boolean isInAABB(Vector min, Vector max) {
-        return x >= min.x && x <= max.x && y >= min.y && y <= max.y && z >= min.z && z <= max.z;
+        return this.x >= min.x && this.x <= max.x && this.y >= min.y && this.y <= max.y && this.z >= min.z && this.z <= max.z;
     }
 
     /**
@@ -342,7 +342,7 @@ public class Vector implements Cloneable {
      * @return whether this vector is in the sphere
      */
     public boolean isInSphere(Vector origin, double radius) {
-        return (Math.pow(origin.x - x, 2) + Math.pow(origin.y - y, 2) + Math.pow(origin.z - z, 2)) <= Math.pow(radius, 2);
+        return (Math.pow(origin.x - this.x, 2) + Math.pow(origin.y - this.y, 2) + Math.pow(origin.z - this.z, 2)) <= Math.pow(radius, 2);
     }
 
     /**
@@ -351,7 +351,7 @@ public class Vector implements Cloneable {
      * @return
      */
     public double getX() {
-        return x;
+        return this.x;
     }
 
     /**
@@ -361,7 +361,7 @@ public class Vector implements Cloneable {
      * @return block X
      */
     public int getBlockX() {
-        return (int) Math.floor(x);
+        return (int) Math.floor(this.x);
     }
 
     /**
@@ -370,7 +370,7 @@ public class Vector implements Cloneable {
      * @return
      */
     public double getY() {
-        return y;
+        return this.y;
     }
 
     /**
@@ -380,7 +380,7 @@ public class Vector implements Cloneable {
      * @return block y
      */
     public int getBlockY() {
-        return (int) Math.floor(y);
+        return (int) Math.floor(this.y);
     }
 
     /**
@@ -389,7 +389,7 @@ public class Vector implements Cloneable {
      * @return
      */
     public double getZ() {
-        return z;
+        return this.z;
     }
 
     /**
@@ -399,7 +399,7 @@ public class Vector implements Cloneable {
      * @return block z
      */
     public int getBlockZ() {
-        return (int) Math.floor(z);
+        return (int) Math.floor(this.z);
     }
 
     /**
@@ -514,7 +514,7 @@ public class Vector implements Cloneable {
             return false;
         }
 
-        return Math.abs(x - other.x) < epsilon && Math.abs(y - other.y) < epsilon && Math.abs(z - other.z) < epsilon && (this.getClass().equals(obj.getClass()));
+        return Math.abs(this.x - other.x) < epsilon && Math.abs(this.y - other.y) < epsilon && Math.abs(this.z - other.z) < epsilon && (this.getClass().equals(obj.getClass()));
     }
 
     /**
@@ -542,9 +542,9 @@ public class Vector implements Cloneable {
         try {
             Vector v = (Vector) super.clone();
 
-            v.x = x;
-            v.y = y;
-            v.z = z;
+            v.x = this.x;
+            v.y = this.y;
+            v.z = this.z;
             return v;
         } catch (CloneNotSupportedException e) {
             e.printStackTrace();
@@ -558,7 +558,7 @@ public class Vector implements Cloneable {
      */
     @Override
     public String toString() {
-        return x + "," + y + "," + z;
+        return this.x + "," + this.y + "," + this.z;
     }
 
     /**
@@ -568,7 +568,7 @@ public class Vector implements Cloneable {
      * @return the location
      */
     public Location toLocation(World world) {
-        return new Location(world, x, y, z);
+        return new Location(world, this.x, this.y, this.z);
     }
 
     /**
@@ -578,7 +578,7 @@ public class Vector implements Cloneable {
      * @return the location
      */
     public Location toLocation(World world, float yaw, float pitch) {
-        return new Location(world, x, y, z, yaw, pitch);
+        return new Location(world, this.x, this.y, this.z, yaw, pitch);
     }
 
     /**
@@ -587,7 +587,7 @@ public class Vector implements Cloneable {
      * @return
      */
     public BlockVector toBlockVector() {
-        return new BlockVector(x, y, z);
+        return new BlockVector(this.x, this.y, this.z);
     }
 
     /**

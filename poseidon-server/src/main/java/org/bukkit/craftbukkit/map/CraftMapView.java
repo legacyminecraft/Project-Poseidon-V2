@@ -28,7 +28,7 @@ public final class CraftMapView implements MapView {
     }
 
     public short getId() {
-        String text = worldMap.a;
+        String text = this.worldMap.a;
         if (text.startsWith("map_")) {
             try {
                 return Short.parseShort(text.substring("map_".length()));
@@ -42,19 +42,19 @@ public final class CraftMapView implements MapView {
     }
 
     public boolean isVirtual() {
-        return !renderers.isEmpty() && !(renderers.get(0) instanceof CraftMapRenderer);
+        return !this.renderers.isEmpty() && !(this.renderers.get(0) instanceof CraftMapRenderer);
     }
 
     public @Nullable Scale getScale() {
-        return Scale.valueOf(worldMap.e);
+        return Scale.valueOf(this.worldMap.e);
     }
 
     public void setScale(Scale scale) {
-        worldMap.e = scale.getValue();
+        this.worldMap.e = scale.getValue();
     }
     
     public @Nullable World getWorld() {
-        byte dimension = worldMap.map;
+        byte dimension = this.worldMap.map;
         for (World world : Bukkit.getServer().getWorlds()) {
             if (((CraftWorld) world).getHandle().dimension == dimension) {
                 return world;
@@ -64,48 +64,48 @@ public final class CraftMapView implements MapView {
     }
 
     public void setWorld(World world) {
-        worldMap.map = (byte) ((CraftWorld) world).getHandle().dimension;
+        this.worldMap.map = (byte) ((CraftWorld) world).getHandle().dimension;
     }
 
     public int getCenterX() {
-        return worldMap.b;
+        return this.worldMap.b;
     }
 
     public int getCenterZ() {
-        return worldMap.c;
+        return this.worldMap.c;
     }
 
     public void setCenterX(int x) {
-        worldMap.b = x;
+        this.worldMap.b = x;
     }
 
     public void setCenterZ(int z) {
-        worldMap.c = z;
+        this.worldMap.c = z;
     }
 
     public List<MapRenderer> getRenderers() {
-        return new ArrayList<>(renderers);
+        return new ArrayList<>(this.renderers);
     }
 
     public void addRenderer(MapRenderer renderer) {
-        if (!renderers.contains(renderer)) {
-            renderers.add(renderer);
-            canvases.put(renderer, new HashMap<>());
+        if (!this.renderers.contains(renderer)) {
+            this.renderers.add(renderer);
+            this.canvases.put(renderer, new HashMap<>());
             renderer.initialize(this);
         }
     }
 
     public boolean removeRenderer(MapRenderer renderer) {
-        if (renderers.contains(renderer)) {
-            renderers.remove(renderer);
-            for (Map.Entry<CraftPlayer, CraftMapCanvas> entry : canvases.get(renderer).entrySet()) {
+        if (this.renderers.contains(renderer)) {
+            this.renderers.remove(renderer);
+            for (Map.Entry<CraftPlayer, CraftMapCanvas> entry : this.canvases.get(renderer).entrySet()) {
                 for (int x = 0; x < 128; ++x) {
                     for (int y = 0; y < 128; ++y) {
                         entry.getValue().setPixel(x, y, (byte) -1);
                     }
                 }
             }
-            canvases.remove(renderer);
+            this.canvases.remove(renderer);
             return true;
         } else {
             return false;
@@ -113,7 +113,7 @@ public final class CraftMapView implements MapView {
     }
     
     private boolean isContextual() {
-        for (MapRenderer renderer : renderers) {
+        for (MapRenderer renderer : this.renderers) {
             if (renderer.isContextual()) return true;
         }
         return false;
@@ -121,25 +121,25 @@ public final class CraftMapView implements MapView {
     
     public RenderData render(CraftPlayer player) {
         boolean context = isContextual();
-        RenderData render = renderCache.get(context ? player : null);
+        RenderData render = this.renderCache.get(context ? player : null);
         
         if (render == null) {
             render = new RenderData();
-            renderCache.put(context ? player : null, render);
+            this.renderCache.put(context ? player : null, render);
         }
         
-        if (context && renderCache.containsKey(null)) {
-            renderCache.remove(null);
+        if (context && this.renderCache.containsKey(null)) {
+            this.renderCache.remove(null);
         }
         
         Arrays.fill(render.buffer, (byte) 0);
         render.cursors.clear();
         
-        for (MapRenderer renderer : renderers) {
-            CraftMapCanvas canvas = canvases.get(renderer).get(renderer.isContextual() ? player : null);
+        for (MapRenderer renderer : this.renderers) {
+            CraftMapCanvas canvas = this.canvases.get(renderer).get(renderer.isContextual() ? player : null);
             if (canvas == null) {
                 canvas = new CraftMapCanvas(this);
-                canvases.get(renderer).put(renderer.isContextual() ? player : null, canvas);
+                this.canvases.get(renderer).put(renderer.isContextual() ? player : null, canvas);
             }
             
             canvas.setBase(render.buffer);

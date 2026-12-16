@@ -20,6 +20,6 @@ public abstract class PluginEvent extends ServerEvent {
      * @return Plugin for this event
      */
     public Plugin getPlugin() {
-        return plugin;
+        return this.plugin;
     }
 }

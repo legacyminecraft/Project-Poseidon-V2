@@ -59,9 +59,9 @@ public final class PluginDescriptionFile {
      * @param mainClass Full location of the main class of this plugin
      */
     public PluginDescriptionFile(final String pluginName, final String pluginVersion, final String mainClass) {
-        name = pluginName;
-        version = pluginVersion;
-        main = mainClass;
+        this.name = pluginName;
+        this.version = pluginVersion;
+        this.main = mainClass;
     }
 
     /**
@@ -79,7 +79,7 @@ public final class PluginDescriptionFile {
      * @return String name
      */
     public String getName() {
-        return name;
+        return this.name;
     }
 
     /**
@@ -88,7 +88,7 @@ public final class PluginDescriptionFile {
      * @return String name
      */
     public String getVersion() {
-        return version;
+        return this.version;
     }
 
     /**
@@ -97,7 +97,7 @@ public final class PluginDescriptionFile {
      * @return String name
      */
     public String getFullName() {
-        return name + " v" + version;
+        return this.name + " v" + this.version;
     }
 
     /**
@@ -106,30 +106,30 @@ public final class PluginDescriptionFile {
      * @return Java classpath
      */
     public String getMain() {
-        return main;
+        return this.main;
     }
 
     public @Nullable Object getCommands() {
-        return commands;
+        return this.commands;
     }
 
     public List<String> getDepend() { // Poseidon - Object -> List<String>
-        return depend;
+        return this.depend;
     }
 
     public List<String> getSoftDepend() { // Poseidon - Object -> List<String>
-        return softDepend;
+        return this.softDepend;
     }
 
     // Poseidon start - backport loadbefore field
     @PoseidonBackport
     public List<String> getLoadBefore() {
-        return loadBefore;
+        return this.loadBefore;
     }
     // Poseidon end
 
     public PluginLoadOrder getLoad() {
-        return order;
+        return this.order;
     }
 
     /**
@@ -138,7 +138,7 @@ public final class PluginDescriptionFile {
      * return Description of this plugin
      */
     public @Nullable String getDescription() {
-        return description;
+        return this.description;
     }
 
     // Poseidon start
@@ -149,16 +149,16 @@ public final class PluginDescriptionFile {
      */
     @PoseidonBackport
     public @Nullable String getPrefix() {
-        return prefix;
+        return this.prefix;
     }
     // Poseidon end
 
     public ArrayList<String> getAuthors() {
-        return authors;
+        return this.authors;
     }
 
     public @Nullable String getWebsite() {
-        return website;
+        return this.website;
     }
 
     // Poseidon start - remove built-in database
@@ -172,15 +172,15 @@ public final class PluginDescriptionFile {
     // Poseidon end
 
     public ArrayList<Permission> getPermissions() {
-        return permissions;
+        return this.permissions;
     }
 
     private void loadMap(Map<String, Object> map) throws InvalidDescriptionException {
         try {
-            name = map.get("name").toString();
+            this.name = map.get("name").toString();
 
-            if (!name.matches("^[A-Za-z0-9 _.-]+$")) {
-                throw new InvalidDescriptionException("name '" + name + "' contains invalid characters.");
+            if (!this.name.matches("^[A-Za-z0-9 _.-]+$")) {
+                throw new InvalidDescriptionException("name '" + this.name + "' contains invalid characters.");
             }
         } catch (NullPointerException ex) {
             throw new InvalidDescriptionException(ex, "name is not defined");
@@ -189,7 +189,7 @@ public final class PluginDescriptionFile {
         }
 
         try {
-            version = map.get("version").toString();
+            this.version = map.get("version").toString();
         } catch (NullPointerException ex) {
             throw new InvalidDescriptionException(ex, "version is not defined");
         } catch (ClassCastException ex) {
@@ -197,8 +197,8 @@ public final class PluginDescriptionFile {
         }
 
         try {
-            main = map.get("main").toString();
-            if (main.startsWith("org.bukkit.")) {
+            this.main = map.get("main").toString();
+            if (this.main.startsWith("org.bukkit.")) {
                 throw new InvalidDescriptionException("main may not be within the org.bukkit namespace");
             }
         } catch (NullPointerException ex) {
@@ -209,7 +209,7 @@ public final class PluginDescriptionFile {
 
         if (map.containsKey("commands")) {
             try {
-                commands = map.get("commands");
+                this.commands = map.get("commands");
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "commands are of wrong type");
             }
@@ -217,7 +217,7 @@ public final class PluginDescriptionFile {
 
         if (map.containsKey("depend")) {
             try {
-                depend = List.copyOf((List<String>) map.get("depend")); // Poseidon - immutable list
+                this.depend = List.copyOf((List<String>) map.get("depend")); // Poseidon - immutable list
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "depend is of wrong type");
             }
@@ -225,7 +225,7 @@ public final class PluginDescriptionFile {
 
         if (map.containsKey("softdepend")) {
             try {
-                softDepend = List.copyOf((List<String>) map.get("softdepend")); // Poseidon - immutable list
+                this.softDepend = List.copyOf((List<String>) map.get("softdepend")); // Poseidon - immutable list
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "softdepend is of wrong type");
             }
@@ -234,7 +234,7 @@ public final class PluginDescriptionFile {
         // Poseidon start
         if (map.containsKey("loadbefore")) {
             try {
-                loadBefore = List.copyOf((List<String>) map.get("loadbefore"));
+                this.loadBefore = List.copyOf((List<String>) map.get("loadbefore"));
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "loadbefore is of wrong type");
             }
@@ -253,7 +253,7 @@ public final class PluginDescriptionFile {
 
         if (map.containsKey("website")) {
             try {
-                website = (String) map.get("website");
+                this.website = (String) map.get("website");
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "website is of wrong type");
             }
@@ -261,7 +261,7 @@ public final class PluginDescriptionFile {
 
         if (map.containsKey("description")) {
             try {
-                description = (String) map.get("description");
+                this.description = (String) map.get("description");
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "description is of wrong type");
             }
@@ -270,7 +270,7 @@ public final class PluginDescriptionFile {
         // Poseidon start
         if (map.containsKey("prefix")) {
             try {
-                prefix = (String) map.get("prefix");
+                this.prefix = (String) map.get("prefix");
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "prefix is of wrong type");
             }
@@ -279,7 +279,7 @@ public final class PluginDescriptionFile {
 
         if (map.containsKey("load")) {
             try {
-                order = PluginLoadOrder.valueOf(((String)map.get("load")).toUpperCase().replaceAll("\\W", ""));
+                this.order = PluginLoadOrder.valueOf(((String)map.get("load")).toUpperCase().replaceAll("\\W", ""));
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "load is of wrong type");
             } catch (IllegalArgumentException ex) {
@@ -291,7 +291,7 @@ public final class PluginDescriptionFile {
             try {
                 String extra = (String) map.get("author");
 
-                authors.add(extra);
+                this.authors.add(extra);
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "author is of wrong type");
             }
@@ -301,7 +301,7 @@ public final class PluginDescriptionFile {
             try {
                 ArrayList<String> extra = (ArrayList<String>) map.get("authors");
 
-                authors.addAll(extra);
+                this.authors.addAll(extra);
             } catch (ClassCastException ex) {
                 throw new InvalidDescriptionException(ex, "authors are of wrong type");
             }
@@ -321,42 +321,42 @@ public final class PluginDescriptionFile {
     private Map<String, Object> saveMap() {
         Map<String, Object> map = new HashMap<>();
 
-        map.put("name", name);
-        map.put("main", main);
-        map.put("version", version);
+        map.put("name", this.name);
+        map.put("main", this.main);
+        map.put("version", this.version);
         //map.put("database", database); // Poseidon - remove built-in database
-        map.put("order", order.toString());
+        map.put("order", this.order.toString());
 
-        if (commands != null) {
-            map.put("command", commands);
+        if (this.commands != null) {
+            map.put("command", this.commands);
         }
-        if (depend != null) {
-            map.put("depend", depend);
+        if (this.depend != null) {
+            map.put("depend", this.depend);
         }
-        if (softDepend != null) {
-            map.put("softdepend", softDepend);
+        if (this.softDepend != null) {
+            map.put("softdepend", this.softDepend);
         }
         // Poseidon start
-        if (loadBefore != null) {
-            map.put("loadbefore", loadBefore);
+        if (this.loadBefore != null) {
+            map.put("loadbefore", this.loadBefore);
         }
         // Poseidon end
-        if (website != null) {
-            map.put("website", website);
+        if (this.website != null) {
+            map.put("website", this.website);
         }
-        if (description != null) {
-            map.put("description", description);
+        if (this.description != null) {
+            map.put("description", this.description);
         }
         // Poseidon start
-        if (prefix != null) {
-            map.put("prefix", prefix);
+        if (this.prefix != null) {
+            map.put("prefix", this.prefix);
         }
         // Poseidon end
 
-        if (authors.size() == 1) {
-            map.put("author", authors.get(0));
-        } else if (authors.size() > 1) {
-            map.put("authors", authors);
+        if (this.authors.size() == 1) {
+            map.put("author", this.authors.get(0));
+        } else if (this.authors.size() > 1) {
+            map.put("authors", this.authors);
         }
 
         return map;
@@ -367,7 +367,7 @@ public final class PluginDescriptionFile {
 
         for (String name : keys) {
             try {
-                permissions.add(Permission.loadPermission(name, perms.get(name)));
+                this.permissions.add(Permission.loadPermission(name, perms.get(name)));
             } catch (Throwable ex) {
                 Bukkit.getServer().getLogger().log(Level.SEVERE, "Permission node '" + name + "' in plugin description file for " + getFullName() + " is invalid", ex);
             }

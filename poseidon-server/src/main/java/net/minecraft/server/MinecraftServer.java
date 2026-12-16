@@ -487,9 +487,9 @@ public class MinecraftServer implements Runnable, ICommandListener {
 
         ((CraftScheduler) this.server.getScheduler()).mainThreadHeartbeat(this.ticks); // CraftBukkit
 
-        for (j = 0; j < this.worlds.size(); ++j) { // CraftBukkit
+        for (this.j = 0; this.j < this.worlds.size(); ++this.j) { // CraftBukkit
             // if (j == 0 || this.propertyManager.getBoolean("allow-nether", true)) { // CraftBukkit
-                WorldServer worldserver = this.worlds.get(j); // CraftBukkit
+                WorldServer worldserver = this.worlds.get(this.j); // CraftBukkit
 
                 if (this.ticks % 20 == 0) {
                     // CraftBukkit start - only send timeupdates to the people in that world
@@ -516,8 +516,8 @@ public class MinecraftServer implements Runnable, ICommandListener {
         this.connectionManager.tickConnections(); // Poseidon
         this.serverConfigurationManager.b();
 
-        for (j = 0; j < this.r.size(); ++j) {
-            this.r.get(j).a();
+        for (this.j = 0; this.j < this.r.size(); ++this.j) {
+            this.r.get(this.j).a();
         }
 
         try {

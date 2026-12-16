@@ -30,7 +30,7 @@ public abstract class MapRenderer {
      * @return True if contextual, false otherwise.
      */
     public final boolean isContextual() {
-        return contextual;
+        return this.contextual;
     }
     
     /**

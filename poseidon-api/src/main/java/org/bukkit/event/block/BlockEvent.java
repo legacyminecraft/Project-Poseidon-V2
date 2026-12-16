@@ -11,7 +11,7 @@ public abstract class BlockEvent extends Event {
 
     public BlockEvent(final Event.Type type, final Block theBlock) {
         super(type);
-        block = theBlock;
+        this.block = theBlock;
     }
 
     /**
@@ -20,6 +20,6 @@ public abstract class BlockEvent extends Event {
      * @return The Block which block is involved in this event
      */
     public final Block getBlock() {
-        return block;
+        return this.block;
     }
 }

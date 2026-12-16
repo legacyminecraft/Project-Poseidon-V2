@@ -50,7 +50,7 @@ public class PlayerLoginEvent extends PlayerEvent {
      * @return Current Result of the login
      */
     public Result getResult() {
-        return result;
+        return this.result;
     }
 
     /**
@@ -68,7 +68,7 @@ public class PlayerLoginEvent extends PlayerEvent {
      * @return Current kick message
      */
     public String getKickMessage() {
-        return message;
+        return this.message;
     }
 
     /**
@@ -84,8 +84,8 @@ public class PlayerLoginEvent extends PlayerEvent {
      * Allows the player to log in
      */
     public void allow() {
-        result = Result.ALLOWED;
-        message = "";
+        this.result = Result.ALLOWED;
+        this.message = "";
     }
 
     /**

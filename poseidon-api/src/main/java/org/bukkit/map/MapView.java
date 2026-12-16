@@ -44,7 +44,7 @@ public interface MapView {
          * Get the raw value of this scale level.
          */
         public byte getValue() {
-            return value;
+            return this.value;
         }
     }
     

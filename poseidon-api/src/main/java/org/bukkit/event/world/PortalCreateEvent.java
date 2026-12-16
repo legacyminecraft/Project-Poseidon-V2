@@ -33,7 +33,7 @@ public class PortalCreateEvent extends WorldEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

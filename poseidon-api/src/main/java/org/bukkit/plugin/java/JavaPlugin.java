@@ -42,7 +42,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return
      */
     public File getDataFolder() {
-        return dataFolder;
+        return this.dataFolder;
     }
 
     /**
@@ -51,7 +51,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return PluginLoader that controls this plugin
      */
     public final PluginLoader getPluginLoader() {
-        return loader;
+        return this.loader;
     }
 
     /**
@@ -60,7 +60,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return Server running this plugin
      */
     public final Server getServer() {
-        return server;
+        return this.server;
     }
 
     // Poseidon start
@@ -73,7 +73,7 @@ public abstract class JavaPlugin implements Plugin {
      */
     @PoseidonBackport
     public Logger getLogger() {
-        return logger;
+        return this.logger;
     }
     // Poseidon end
 
@@ -83,7 +83,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return true if this plugin is enabled, otherwise false
      */
     public final boolean isEnabled() {
-        return isEnabled;
+        return this.isEnabled;
     }
 
     /**
@@ -92,7 +92,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return File containing this plugin
      */
     protected File getFile() {
-        return file;
+        return this.file;
     }
 
     /**
@@ -101,7 +101,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return Contents of the plugin.yaml file
      */
     public PluginDescriptionFile getDescription() {
-        return description;
+        return this.description;
     }
 
     /**
@@ -113,7 +113,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return
      */
     public Configuration getConfiguration() {
-        return config;
+        return this.config;
     }
 
     /**
@@ -122,7 +122,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return ClassLoader holding this plugin
      */
     protected ClassLoader getClassLoader() {
-        return classLoader;
+        return this.classLoader;
     }
 
     /**
@@ -131,10 +131,10 @@ public abstract class JavaPlugin implements Plugin {
      * @param enabled true if enabled, otherwise false
      */
     protected void setEnabled(final boolean enabled) {
-        if (isEnabled != enabled) {
-            isEnabled = enabled;
+        if (this.isEnabled != enabled) {
+            this.isEnabled = enabled;
 
-            if (isEnabled) {
+            if (this.isEnabled) {
                 onEnable();
             } else {
                 onDisable();
@@ -157,7 +157,7 @@ public abstract class JavaPlugin implements Plugin {
     protected final void initialize(PluginLoader loader, Server server,
             PluginDescriptionFile description, File dataFolder, File file,
             ClassLoader classLoader) {
-        if (!initialized) {
+        if (!this.initialized) {
             this.initialized = true;
             this.loader = loader;
             this.server = server;
@@ -215,7 +215,7 @@ public abstract class JavaPlugin implements Plugin {
      * @return true if this plugin is initialized, otherwise false
      */
     public boolean isInitialized() {
-        return initialized;
+        return this.initialized;
     }
 
     /**
@@ -254,7 +254,7 @@ public abstract class JavaPlugin implements Plugin {
     }
 
     public final boolean isNaggable() {
-        return naggable;
+        return this.naggable;
     }
 
     public final void setNaggable(boolean canNag) {

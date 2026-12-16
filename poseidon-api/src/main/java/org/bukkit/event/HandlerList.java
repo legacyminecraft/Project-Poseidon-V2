@@ -97,9 +97,9 @@ public class HandlerList {
      * The HandlerList is then added to meta-list for use in bakeAll()
      */
     public HandlerList() {
-        handlerslots = new EnumMap<>(EventPriority.class);
+        this.handlerslots = new EnumMap<>(EventPriority.class);
         for (EventPriority o : EventPriority.values()) {
-            handlerslots.put(o, new ArrayList<>());
+            this.handlerslots.put(o, new ArrayList<>());
         }
         synchronized (allLists) {
             allLists.add(this);
@@ -112,10 +112,10 @@ public class HandlerList {
      * @param listener listener to register
      */
     public synchronized void register(RegisteredListener listener) {
-        if (handlerslots.get(listener.getPriority()).contains(listener))
+        if (this.handlerslots.get(listener.getPriority()).contains(listener))
             throw new IllegalStateException("This listener is already registered to priority " + listener.getPriority());
-        handlers = null;
-        handlerslots.get(listener.getPriority()).add(listener);
+        this.handlers = null;
+        this.handlerslots.get(listener.getPriority()).add(listener);
     }
 
     /**
@@ -135,8 +135,8 @@ public class HandlerList {
      * @param listener listener to remove
      */
     public synchronized void unregister(RegisteredListener listener) {
-        if (handlerslots.get(listener.getPriority()).remove(listener)) {
-            handlers = null;
+        if (this.handlerslots.get(listener.getPriority()).remove(listener)) {
+            this.handlers = null;
         }
     }
 
@@ -147,7 +147,7 @@ public class HandlerList {
      */
     public synchronized void unregister(Plugin plugin) {
         boolean changed = false;
-        for (List<RegisteredListener> list : handlerslots.values()) {
+        for (List<RegisteredListener> list : this.handlerslots.values()) {
             for (ListIterator<RegisteredListener> i = list.listIterator(); i.hasNext();) {
                 if (i.next().getPlugin().equals(plugin)) {
                     i.remove();
@@ -155,7 +155,7 @@ public class HandlerList {
                 }
             }
         }
-        if (changed) handlers = null;
+        if (changed) this.handlers = null;
     }
 
     /**
@@ -165,7 +165,7 @@ public class HandlerList {
      */
     public synchronized void unregister(Listener listener) {
         boolean changed = false;
-        for (List<RegisteredListener> list : handlerslots.values()) {
+        for (List<RegisteredListener> list : this.handlerslots.values()) {
             for (ListIterator<RegisteredListener> i = list.listIterator(); i.hasNext();) {
                 if (i.next().getListener().equals(listener)) {
                     i.remove();
@@ -173,19 +173,19 @@ public class HandlerList {
                 }
             }
         }
-        if (changed) handlers = null;
+        if (changed) this.handlers = null;
     }
 
     /**
      * Bake HashMap and ArrayLists to array - does nothing if not necessary
      */
     public synchronized void bake() {
-        if (handlers != null) return; // don't re-bake when still valid
+        if (this.handlers != null) return; // don't re-bake when still valid
         List<RegisteredListener> entries = new ArrayList<>();
-        for (Entry<EventPriority, ArrayList<RegisteredListener>> entry : handlerslots.entrySet()) {
+        for (Entry<EventPriority, ArrayList<RegisteredListener>> entry : this.handlerslots.entrySet()) {
             entries.addAll(entry.getValue());
         }
-        handlers = entries.toArray(new RegisteredListener[entries.size()]);
+        this.handlers = entries.toArray(new RegisteredListener[entries.size()]);
     }
 
     /**
