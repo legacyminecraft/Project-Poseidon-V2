@@ -61,6 +61,8 @@ import net.minecraft.server.Packet71Weather;
 import net.minecraft.server.Packet7UseEntity;
 import net.minecraft.server.Packet8UpdateHealth;
 import net.minecraft.server.Packet9Respawn;
+import org.bukkit.plugin.IllegalPluginAccessException;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,14 +82,30 @@ public final class ProtocolManagerImpl implements ProtocolManager {
     private final Map<Class<? extends OutboundPacket>, OutboundRegistration<?>> outboundRegistrations = new ConcurrentHashMap<>();
     private final Map<Integer, InboundRegistration<?>> inboundRegistrations = new ConcurrentHashMap<>();
 
-    private record OutboundRegistration<P extends OutboundPacket>(int packetId, PacketEncoder<P> packetEncoder) {
+    private record OutboundRegistration<P extends OutboundPacket>(
+            @Nullable Plugin plugin,
+            int packetId,
+            PacketEncoder<P> packetEncoder) {
     }
 
-    private record InboundRegistration<P extends InboundPacket>(Class<P> packetClass, PacketDecoder<P> packetDecoder) {
+    private record InboundRegistration<P extends InboundPacket>(
+            @Nullable Plugin plugin,
+            Class<P> packetClass,
+            PacketDecoder<P> packetDecoder) {
     }
 
     @Override
     public <P extends OutboundPacket> boolean registerOutboundPacket(
+            Plugin plugin,
+            int packetId,
+            Class<P> packetClass,
+            PacketEncoder<P> packetEncoder) {
+        checkPlugin(plugin);
+        return internalRegisterOutbound(plugin, packetId, packetClass, packetEncoder);
+    }
+
+    private <P extends OutboundPacket> boolean internalRegisterOutbound(
+            @Nullable Plugin plugin,
             int packetId,
             Class<P> packetClass,
             PacketEncoder<P> packetEncoder) {
@@ -97,7 +115,7 @@ public final class ProtocolManagerImpl implements ProtocolManager {
 
         synchronized (this) {
             if (checkUniqueOutbound(packetId, packetClass)) {
-                this.outboundRegistrations.put(packetClass, new OutboundRegistration<>(packetId, packetEncoder));
+                this.outboundRegistrations.put(packetClass, new OutboundRegistration<>(plugin, packetId, packetEncoder));
                 return true;
             }
             return false;
@@ -106,6 +124,16 @@ public final class ProtocolManagerImpl implements ProtocolManager {
 
     @Override
     public <P extends InboundPacket> boolean registerInboundPacket(
+            Plugin plugin,
+            int packetId,
+            Class<P> packetClass,
+            PacketDecoder<P> packetDecoder) {
+        checkPlugin(plugin);
+        return internalRegisterInbound(plugin, packetId, packetClass, packetDecoder);
+    }
+
+    private <P extends InboundPacket> boolean internalRegisterInbound(
+            @Nullable Plugin plugin,
             int packetId,
             Class<P> packetClass,
             PacketDecoder<P> packetDecoder) {
@@ -115,7 +143,7 @@ public final class ProtocolManagerImpl implements ProtocolManager {
 
         synchronized (this) {
             if (checkUniqueInbound(packetId, packetClass)) {
-                this.inboundRegistrations.put(packetId, new InboundRegistration<>(packetClass, packetDecoder));
+                this.inboundRegistrations.put(packetId, new InboundRegistration<>(plugin, packetClass, packetDecoder));
                 return true;
             }
             return false;
@@ -124,6 +152,16 @@ public final class ProtocolManagerImpl implements ProtocolManager {
 
     @Override
     public <P extends DuplexPacket> boolean registerDuplexPacket(
+            Plugin plugin,
+            int packetId,
+            Class<P> packetClass,
+            PacketCodec<P> packetCodec) {
+        checkPlugin(plugin);
+        return internalRegisterDuplex(plugin, packetId, packetClass, packetCodec);
+    }
+
+    private <P extends DuplexPacket> boolean internalRegisterDuplex(
+            @Nullable Plugin plugin,
             int packetId,
             Class<P> packetClass,
             PacketCodec<P> packetCodec) {
@@ -133,11 +171,18 @@ public final class ProtocolManagerImpl implements ProtocolManager {
 
         synchronized (this) {
             if (checkUniqueOutbound(packetId, packetClass) && checkUniqueInbound(packetId, packetClass)) {
-                this.outboundRegistrations.put(packetClass, new OutboundRegistration<>(packetId, packetCodec));
-                this.inboundRegistrations.put(packetId, new InboundRegistration<>(packetClass, packetCodec));
+                this.outboundRegistrations.put(packetClass, new OutboundRegistration<>(plugin, packetId, packetCodec));
+                this.inboundRegistrations.put(packetId, new InboundRegistration<>(plugin, packetClass, packetCodec));
                 return true;
             }
             return false;
+        }
+    }
+
+    private static void checkPlugin(Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+        if (!plugin.isEnabled()) {
+            throw new IllegalPluginAccessException("Plugin attempted to register packet while not enabled");
         }
     }
 
@@ -182,7 +227,19 @@ public final class ProtocolManagerImpl implements ProtocolManager {
         Preconditions.checkArgument(packetClass != null, "packetClass cannot be null");
 
         synchronized (this) {
-            return internalUnregisterOutbound(packetClass) || internalUnregisterInbound(packetClass);
+            boolean outbound = internalUnregisterOutbound(packetClass);
+            boolean inbound = internalUnregisterInbound(packetClass);
+            return outbound || inbound;
+        }
+    }
+
+    @Override
+    public void unregisterAll(Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+
+        synchronized (this) {
+            this.outboundRegistrations.values().removeIf(registration -> registration.plugin() == plugin);
+            this.inboundRegistrations.values().removeIf(registration -> registration.plugin() == plugin);
         }
     }
 
@@ -231,62 +288,62 @@ public final class ProtocolManagerImpl implements ProtocolManager {
     }
 
     public void registerDefaults() {
-        registerDuplexPacket(0, Packet0KeepAlive.class, Packet0KeepAlive.CODEC);
-        registerDuplexPacket(1, Packet1Login.class, Packet1Login.CODEC);
-        registerDuplexPacket(2, Packet2Handshake.class, Packet2Handshake.CODEC);
-        registerDuplexPacket(3, Packet3Chat.class, Packet3Chat.CODEC);
-        registerOutboundPacket(4, Packet4UpdateTime.class, Packet4UpdateTime.ENCODER);
-        registerOutboundPacket(5, Packet5EntityEquipment.class, Packet5EntityEquipment.ENCODER);
-        registerOutboundPacket(6, Packet6SpawnPosition.class, Packet6SpawnPosition.ENCODER);
-        registerInboundPacket(7, Packet7UseEntity.class, Packet7UseEntity.DECODER);
-        registerOutboundPacket(8, Packet8UpdateHealth.class, Packet8UpdateHealth.ENCODER);
-        registerDuplexPacket(9, Packet9Respawn.class, Packet9Respawn.CODEC);
-        registerDuplexPacket(10, Packet10Flying.class, Packet10Flying.CODEC);
-        registerDuplexPacket(11, Packet11PlayerPosition.class, Packet11PlayerPosition.CODEC);
-        registerDuplexPacket(12, Packet12PlayerLook.class, Packet12PlayerLook.CODEC);
-        registerDuplexPacket(13, Packet13PlayerLookMove.class, Packet13PlayerLookMove.CODEC);
-        registerInboundPacket(14, Packet14BlockDig.class, Packet14BlockDig.DECODER);
-        registerInboundPacket(15, Packet15Place.class, Packet15Place.DECODER);
-        registerInboundPacket(16, Packet16BlockItemSwitch.class, Packet16BlockItemSwitch.DECODER);
-        registerOutboundPacket(17, Packet17.class, Packet17.ENCODER);
-        registerDuplexPacket(18, Packet18ArmAnimation.class, Packet18ArmAnimation.CODEC);
-        registerInboundPacket(19, Packet19EntityAction.class, Packet19EntityAction.DECODER);
-        registerOutboundPacket(20, Packet20NamedEntitySpawn.class, Packet20NamedEntitySpawn.ENCODER);
-        registerOutboundPacket(21, Packet21PickupSpawn.class, Packet21PickupSpawn.ENCODER);
-        registerOutboundPacket(22, Packet22Collect.class, Packet22Collect.ENCODER);
-        registerOutboundPacket(23, Packet23VehicleSpawn.class, Packet23VehicleSpawn.ENCODER);
-        registerOutboundPacket(24, Packet24MobSpawn.class, Packet24MobSpawn.ENCODER);
-        registerOutboundPacket(25, Packet25EntityPainting.class, Packet25EntityPainting.ENCODER);
-        registerOutboundPacket(28, Packet28EntityVelocity.class, Packet28EntityVelocity.ENCODER);
-        registerOutboundPacket(29, Packet29DestroyEntity.class, Packet29DestroyEntity.ENCODER);
-        registerOutboundPacket(30, Packet30Entity.class, Packet30Entity.ENCODER);
-        registerOutboundPacket(31, Packet31RelEntityMove.class, Packet31RelEntityMove.ENCODER);
-        registerOutboundPacket(32, Packet32EntityLook.class, Packet32EntityLook.ENCODER);
-        registerOutboundPacket(33, Packet33RelEntityMoveLook.class, Packet33RelEntityMoveLook.ENCODER);
-        registerOutboundPacket(34, Packet34EntityTeleport.class, Packet34EntityTeleport.ENCODER);
-        registerOutboundPacket(38, Packet38EntityStatus.class, Packet38EntityStatus.ENCODER);
-        registerOutboundPacket(39, Packet39AttachEntity.class, Packet39AttachEntity.ENCODER);
-        registerOutboundPacket(40, Packet40EntityMetadata.class, Packet40EntityMetadata.ENCODER);
-        registerOutboundPacket(50, Packet50PreChunk.class, Packet50PreChunk.ENCODER);
-        registerOutboundPacket(51, Packet51MapChunk.class, Packet51MapChunk.ENCODER);
-        registerOutboundPacket(52, Packet52MultiBlockChange.class, Packet52MultiBlockChange.ENCODER);
-        registerOutboundPacket(53, Packet53BlockChange.class, Packet53BlockChange.ENCODER);
-        registerOutboundPacket(54, Packet54PlayNoteBlock.class, Packet54PlayNoteBlock.ENCODER);
-        registerOutboundPacket(60, Packet60Explosion.class, Packet60Explosion.ENCODER);
-        registerOutboundPacket(61, Packet61.class, Packet61.ENCODER);
-        registerOutboundPacket(70, Packet70Bed.class, Packet70Bed.ENCODER);
-        registerOutboundPacket(71, Packet71Weather.class, Packet71Weather.ENCODER);
-        registerOutboundPacket(100, Packet100OpenWindow.class, Packet100OpenWindow.ENCODER);
-        registerDuplexPacket(101, Packet101CloseWindow.class, Packet101CloseWindow.CODEC);
-        registerInboundPacket(102, Packet102WindowClick.class, Packet102WindowClick.DECODER);
-        registerOutboundPacket(103, Packet103SetSlot.class, Packet103SetSlot.ENCODER);
-        registerOutboundPacket(104, Packet104WindowItems.class, Packet104WindowItems.ENCODER);
-        registerOutboundPacket(105, Packet105CraftProgressBar.class, Packet105CraftProgressBar.ENCODER);
-        registerDuplexPacket(106, Packet106Transaction.class, Packet106Transaction.CODEC);
-        registerDuplexPacket(130, Packet130UpdateSign.class, Packet130UpdateSign.CODEC);
-        registerOutboundPacket(131, Packet131.class, Packet131.ENCODER);
-        registerOutboundPacket(200, Packet200Statistic.class, Packet200Statistic.ENCODER);
-        registerDuplexPacket(250, Packet250PluginMessage.class, Packet250PluginMessage.CODEC);
-        registerDuplexPacket(255, Packet255KickDisconnect.class, Packet255KickDisconnect.CODEC);
+        internalRegisterDuplex(null, 0, Packet0KeepAlive.class, Packet0KeepAlive.CODEC);
+        internalRegisterDuplex(null, 1, Packet1Login.class, Packet1Login.CODEC);
+        internalRegisterDuplex(null, 2, Packet2Handshake.class, Packet2Handshake.CODEC);
+        internalRegisterDuplex(null, 3, Packet3Chat.class, Packet3Chat.CODEC);
+        internalRegisterOutbound(null, 4, Packet4UpdateTime.class, Packet4UpdateTime.ENCODER);
+        internalRegisterOutbound(null, 5, Packet5EntityEquipment.class, Packet5EntityEquipment.ENCODER);
+        internalRegisterOutbound(null, 6, Packet6SpawnPosition.class, Packet6SpawnPosition.ENCODER);
+        internalRegisterInbound(null, 7, Packet7UseEntity.class, Packet7UseEntity.DECODER);
+        internalRegisterOutbound(null, 8, Packet8UpdateHealth.class, Packet8UpdateHealth.ENCODER);
+        internalRegisterDuplex(null, 9, Packet9Respawn.class, Packet9Respawn.CODEC);
+        internalRegisterDuplex(null, 10, Packet10Flying.class, Packet10Flying.CODEC);
+        internalRegisterDuplex(null, 11, Packet11PlayerPosition.class, Packet11PlayerPosition.CODEC);
+        internalRegisterDuplex(null, 12, Packet12PlayerLook.class, Packet12PlayerLook.CODEC);
+        internalRegisterDuplex(null, 13, Packet13PlayerLookMove.class, Packet13PlayerLookMove.CODEC);
+        internalRegisterInbound(null, 14, Packet14BlockDig.class, Packet14BlockDig.DECODER);
+        internalRegisterInbound(null, 15, Packet15Place.class, Packet15Place.DECODER);
+        internalRegisterInbound(null, 16, Packet16BlockItemSwitch.class, Packet16BlockItemSwitch.DECODER);
+        internalRegisterOutbound(null, 17, Packet17.class, Packet17.ENCODER);
+        internalRegisterDuplex(null, 18, Packet18ArmAnimation.class, Packet18ArmAnimation.CODEC);
+        internalRegisterInbound(null, 19, Packet19EntityAction.class, Packet19EntityAction.DECODER);
+        internalRegisterOutbound(null, 20, Packet20NamedEntitySpawn.class, Packet20NamedEntitySpawn.ENCODER);
+        internalRegisterOutbound(null, 21, Packet21PickupSpawn.class, Packet21PickupSpawn.ENCODER);
+        internalRegisterOutbound(null, 22, Packet22Collect.class, Packet22Collect.ENCODER);
+        internalRegisterOutbound(null, 23, Packet23VehicleSpawn.class, Packet23VehicleSpawn.ENCODER);
+        internalRegisterOutbound(null, 24, Packet24MobSpawn.class, Packet24MobSpawn.ENCODER);
+        internalRegisterOutbound(null, 25, Packet25EntityPainting.class, Packet25EntityPainting.ENCODER);
+        internalRegisterOutbound(null, 28, Packet28EntityVelocity.class, Packet28EntityVelocity.ENCODER);
+        internalRegisterOutbound(null, 29, Packet29DestroyEntity.class, Packet29DestroyEntity.ENCODER);
+        internalRegisterOutbound(null, 30, Packet30Entity.class, Packet30Entity.ENCODER);
+        internalRegisterOutbound(null, 31, Packet31RelEntityMove.class, Packet31RelEntityMove.ENCODER);
+        internalRegisterOutbound(null, 32, Packet32EntityLook.class, Packet32EntityLook.ENCODER);
+        internalRegisterOutbound(null, 33, Packet33RelEntityMoveLook.class, Packet33RelEntityMoveLook.ENCODER);
+        internalRegisterOutbound(null, 34, Packet34EntityTeleport.class, Packet34EntityTeleport.ENCODER);
+        internalRegisterOutbound(null, 38, Packet38EntityStatus.class, Packet38EntityStatus.ENCODER);
+        internalRegisterOutbound(null, 39, Packet39AttachEntity.class, Packet39AttachEntity.ENCODER);
+        internalRegisterOutbound(null, 40, Packet40EntityMetadata.class, Packet40EntityMetadata.ENCODER);
+        internalRegisterOutbound(null, 50, Packet50PreChunk.class, Packet50PreChunk.ENCODER);
+        internalRegisterOutbound(null, 51, Packet51MapChunk.class, Packet51MapChunk.ENCODER);
+        internalRegisterOutbound(null, 52, Packet52MultiBlockChange.class, Packet52MultiBlockChange.ENCODER);
+        internalRegisterOutbound(null, 53, Packet53BlockChange.class, Packet53BlockChange.ENCODER);
+        internalRegisterOutbound(null, 54, Packet54PlayNoteBlock.class, Packet54PlayNoteBlock.ENCODER);
+        internalRegisterOutbound(null, 60, Packet60Explosion.class, Packet60Explosion.ENCODER);
+        internalRegisterOutbound(null, 61, Packet61.class, Packet61.ENCODER);
+        internalRegisterOutbound(null, 70, Packet70Bed.class, Packet70Bed.ENCODER);
+        internalRegisterOutbound(null, 71, Packet71Weather.class, Packet71Weather.ENCODER);
+        internalRegisterOutbound(null, 100, Packet100OpenWindow.class, Packet100OpenWindow.ENCODER);
+        internalRegisterDuplex(null, 101, Packet101CloseWindow.class, Packet101CloseWindow.CODEC);
+        internalRegisterInbound(null, 102, Packet102WindowClick.class, Packet102WindowClick.DECODER);
+        internalRegisterOutbound(null, 103, Packet103SetSlot.class, Packet103SetSlot.ENCODER);
+        internalRegisterOutbound(null, 104, Packet104WindowItems.class, Packet104WindowItems.ENCODER);
+        internalRegisterOutbound(null, 105, Packet105CraftProgressBar.class, Packet105CraftProgressBar.ENCODER);
+        internalRegisterDuplex(null, 106, Packet106Transaction.class, Packet106Transaction.CODEC);
+        internalRegisterDuplex(null, 130, Packet130UpdateSign.class, Packet130UpdateSign.CODEC);
+        internalRegisterOutbound(null, 131, Packet131.class, Packet131.ENCODER);
+        internalRegisterOutbound(null, 200, Packet200Statistic.class, Packet200Statistic.ENCODER);
+        internalRegisterDuplex(null, 250, Packet250PluginMessage.class, Packet250PluginMessage.CODEC);
+        internalRegisterDuplex(null, 255, Packet255KickDisconnect.class, Packet255KickDisconnect.CODEC);
     }
 }

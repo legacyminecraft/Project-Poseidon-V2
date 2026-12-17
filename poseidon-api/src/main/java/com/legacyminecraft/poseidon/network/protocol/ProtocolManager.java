@@ -3,6 +3,7 @@ package com.legacyminecraft.poseidon.network.protocol;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketCodec;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketDecoder;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketEncoder;
+import org.bukkit.plugin.Plugin;
 
 /**
  * Represents a protocol manager which can be used to register and unregister
@@ -16,6 +17,7 @@ public interface ProtocolManager {
      * <b>Note:</b> It is required that the packet id and packet class are
      * unique among all registered outbound packets.
      *
+     * @param plugin the plugin registering the packet
      * @param packetId the packet id
      * @param packetClass the packet class
      * @param packetEncoder the packet encoder
@@ -24,8 +26,11 @@ public interface ProtocolManager {
      *         a packet with this id or class has already been registered
      * @throws IllegalArgumentException if the packet id is not between
      *         {@code 0} and {@code 255}
+     * @throws org.bukkit.plugin.IllegalPluginAccessException if the plugin is
+     *         not enabled
      */
     <P extends OutboundPacket> boolean registerOutboundPacket(
+            Plugin plugin,
             int packetId,
             Class<P> packetClass,
             PacketEncoder<P> packetEncoder);
@@ -36,6 +41,7 @@ public interface ProtocolManager {
      * <b>Note:</b> It is required that the packet id and packet class are
      * unique among all registered inbound packets.
      *
+     * @param plugin the plugin registering the packet
      * @param packetId the packet id
      * @param packetClass the packet class
      * @param packetDecoder the packet decoder
@@ -44,8 +50,11 @@ public interface ProtocolManager {
      *         a packet with this id or class has already been registered
      * @throws IllegalArgumentException if the packet id is not between
      *         {@code 0} and {@code 255}
+     * @throws org.bukkit.plugin.IllegalPluginAccessException if the plugin is
+     *         not enabled
      */
     <P extends InboundPacket> boolean registerInboundPacket(
+            Plugin plugin,
             int packetId,
             Class<P> packetClass,
             PacketDecoder<P> packetDecoder);
@@ -56,6 +65,7 @@ public interface ProtocolManager {
      * <b>Note:</b> It is required that the packet id and packet class are
      * unique among all registered outbound and inbound packets.
      *
+     * @param plugin the plugin registering the packet
      * @param packetId the packet id
      * @param packetClass the packet class
      * @param packetCodec the packet codec
@@ -64,8 +74,11 @@ public interface ProtocolManager {
      *         a packet with this id or class has already been registered
      * @throws IllegalArgumentException if the packet id is not between
      *         {@code 0} and {@code 255}
+     * @throws org.bukkit.plugin.IllegalPluginAccessException if the plugin is
+     *         not enabled
      */
     <P extends DuplexPacket> boolean registerDuplexPacket(
+            Plugin plugin,
             int packetId,
             Class<P> packetClass,
             PacketCodec<P> packetCodec);
@@ -99,4 +112,11 @@ public interface ProtocolManager {
      *         packet with this class was registered
      */
     <P extends DuplexPacket> boolean unregisterDuplexPacket(Class<P> packetClass);
+
+    /**
+     * Unregisters all packets registered by a plugin.
+     *
+     * @param plugin the plugin
+     */
+    void unregisterAll(Plugin plugin);
 }
