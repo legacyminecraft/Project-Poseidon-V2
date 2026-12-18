@@ -5,6 +5,7 @@ import com.legacyminecraft.poseidon.config.constraint.Min;
 import com.legacyminecraft.poseidon.config.constraint.Positive;
 import com.legacyminecraft.poseidon.config.transformation.global.GlobalConfigTransformations;
 import com.legacyminecraft.poseidon.config.type.Duration;
+import com.legacyminecraft.poseidon.config.type.InetAddressRange;
 import org.bukkit.ChatColor;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.event.Level;
@@ -216,6 +217,35 @@ public final class PoseidonGlobalConfig {
                             .map(String::valueOf)
                             .collect(Collectors.joining());
                 }
+            }
+        }
+
+        public ProxyProtocol proxyProtocol;
+
+        /**
+         * PROXY protocol (v1 and v2), as sent by HAProxy, TCPShield and other
+         * layer 4 proxies. Only the Netty I/O backend supports it.
+         */
+        @ConfigSerializable
+        public static final class ProxyProtocol {
+            public boolean enabled = false;
+            public List<InetAddressRange> trustedSources = List.of();
+
+            /**
+             * Returns if a PROXY protocol header from the given address may be
+             * believed. An empty list trusts every source.
+             */
+            public boolean isTrustedSource(InetAddress address) {
+                if (this.trustedSources.isEmpty()) {
+                    return true;
+                }
+
+                for (InetAddressRange range : this.trustedSources) {
+                    if (range.contains(address)) {
+                        return true;
+                    }
+                }
+                return false;
             }
         }
 

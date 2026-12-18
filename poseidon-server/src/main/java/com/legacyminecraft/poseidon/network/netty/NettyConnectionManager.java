@@ -1,6 +1,7 @@
 package com.legacyminecraft.poseidon.network.netty;
 
 import com.legacyminecraft.poseidon.Poseidon;
+import com.legacyminecraft.poseidon.config.PoseidonGlobalConfig;
 import com.legacyminecraft.poseidon.network.connection.ConnectionManager;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelInitializer;
@@ -25,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadFactory;
@@ -58,19 +60,52 @@ public final class NettyConnectionManager implements ConnectionManager<NettyPlay
                 .childHandler(new ChannelInitializer<SocketChannel>() {
                     @Override
                     protected void initChannel(SocketChannel channel) {
-                        if (Poseidon.getConnectionThrottle().throttle(channel.remoteAddress().getAddress())) {
+                        InetSocketAddress rawAddress = channel.remoteAddress();
+                        PoseidonGlobalConfig.Network.ProxyProtocol proxyProtocol = Poseidon.getConfig().network.proxyProtocol;
+                        if (!proxyProtocol.enabled) {
+                            acceptConnection(server, channel, rawAddress);
+                            return;
+                        }
+
+                        if (!proxyProtocol.isTrustedSource(rawAddress.getAddress())) {
+                            log.debug("Closing connection from {}: not a trusted PROXY protocol source", rawAddress);
                             channel.close();
                             return;
                         }
 
-                        channel.setOption(ChannelOption.TCP_NODELAY, true);
-                        NetLoginHandler netLoginHandler = new NetLoginHandler(server, channel);
-                        addConnection((NettyPlayerConnection) netLoginHandler.networkManager);
+                        // The connection is throttled by its client address, which is only known once the header is read
+                        ProxyProtocolHandler.install(
+                                channel,
+                                rawAddress,
+                                Poseidon.getConfig().network.timeout.getNanos(),
+                                clientAddress -> acceptConnection(server, channel, clientAddress));
                     }
                 })
                 .bind(host, port)
                 .syncUninterruptibly()
                 .channel().closeFuture().addListener(_ -> group.shutdownGracefully());
+
+        if (Poseidon.getConfig().network.proxyProtocol.enabled) {
+            if (Poseidon.getConfig().network.proxyProtocol.trustedSources.isEmpty()) {
+                log.warn("PROXY protocol is enabled without any trusted sources, so anyone who can reach this port can fake their IP address");
+                log.warn("List your proxy's addresses under network.proxy-protocol.trusted-sources or firewall the port");
+            } else {
+                log.info("PROXY protocol is enabled, connections that don't come from a trusted source are refused");
+            }
+        }
+    }
+
+    private void acceptConnection(MinecraftServer server, SocketChannel channel, InetSocketAddress clientAddress) {
+        if (Poseidon.getConnectionThrottle().throttle(clientAddress.getAddress())) {
+            channel.close();
+            return;
+        }
+
+        channel.setOption(ChannelOption.TCP_NODELAY, true);
+        NetLoginHandler netLoginHandler = new NetLoginHandler(server, channel);
+        NettyPlayerConnection connection = (NettyPlayerConnection) netLoginHandler.networkManager;
+        connection.setClientAddress(clientAddress);
+        addConnection(connection);
     }
 
     public void addConnection(NettyPlayerConnection connection) {

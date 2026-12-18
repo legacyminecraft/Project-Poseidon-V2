@@ -5,6 +5,7 @@ import com.legacyminecraft.poseidon.config.constraint.Min;
 import com.legacyminecraft.poseidon.config.constraint.Positive;
 import com.legacyminecraft.poseidon.config.constraint.PositiveOrZero;
 import com.legacyminecraft.poseidon.config.type.Duration;
+import com.legacyminecraft.poseidon.config.type.InetAddressRange;
 import com.legacyminecraft.poseidon.config.type.InetAddressSerializer;
 import org.spongepowered.configurate.loader.HeaderMode;
 import org.spongepowered.configurate.objectmapping.ObjectMapper;
@@ -33,6 +34,7 @@ public final class PoseidonConfigurations {
         return builder -> builder
                 .register(Duration.SERIALIZER)
                 .register(InetAddressSerializer.INSTANCE)
+                .register(InetAddressRange.SERIALIZER)
                 .registerAnnotatedObjects(ObjectMapper.factoryBuilder()
                         .addConstraint(Positive.class, Number.class, new Positive.Factory())
                         .addConstraint(PositiveOrZero.class, Number.class, new PositiveOrZero.Factory())

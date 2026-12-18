@@ -135,6 +135,14 @@ public class MinecraftServer implements Runnable, ICommandListener {
 
         log.info("Starting Minecraft server on " + (s.isEmpty() ? "*" : s) + ":" + i);
 
+        // Poseidon start - the PROXY protocol header is only read by the Netty pipeline
+        if (Poseidon.getConfig().network.proxyProtocol.enabled && !Poseidon.getConfig().network.nettyIo.enabled) {
+            log.warning("**** PROXY PROTOCOL REQUIRES NETTY I/O!");
+            log.warning("Set \"network.netty-io.enabled\" to \"true\" or \"network.proxy-protocol.enabled\" to \"false\" in the global config.");
+            return false;
+        }
+        // Poseidon end
+
         try {
             // Poseidon start - Netty I/O
             if (Poseidon.getConfig().network.nettyIo.enabled) {
