@@ -34,6 +34,7 @@ import org.bukkit.Server;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
 import org.bukkit.command.Command;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.PluginCommand;
@@ -410,6 +411,12 @@ public final class CraftServer implements Server {
     public BukkitScheduler getScheduler() {
         return this.scheduler;
     }
+
+    // Poseidon start - backport getCommandMap
+    public CommandMap getCommandMap() {
+        return this.commandMap;
+    }
+    // Poseidon end
 
     // Poseidon start - implement plugin messaging
     public Messenger getMessenger() {

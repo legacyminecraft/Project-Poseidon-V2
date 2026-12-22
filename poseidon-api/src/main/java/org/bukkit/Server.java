@@ -3,6 +3,7 @@ package org.bukkit;
 import com.legacyminecraft.poseidon.PoseidonBackport;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.PluginCommand;
@@ -146,6 +147,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      *
      * @param serverIcon the server icon, or {@code null} to remove
      */
+    @PoseidonBackport
     void setServerIcon(@Nullable ServerIcon serverIcon);
     // Poseidon end
 
@@ -254,6 +256,17 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      * @return Scheduler for this Server instance
      */
     BukkitScheduler getScheduler();
+
+    // Poseidon start - backport getCommandMap
+    /**
+     * Gets this server's {@link CommandMap}, which holds all registered
+     * commands.
+     *
+     * @return this server's command map
+     */
+    @PoseidonBackport
+    CommandMap getCommandMap();
+    // Poseidon end
 
     // Poseidon start - implement plugin messaging
     /**

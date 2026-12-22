@@ -4,6 +4,7 @@ import com.legacyminecraft.poseidon.PoseidonBackport;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
 import org.bukkit.World.Environment;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.PluginCommand;
@@ -119,6 +120,7 @@ public final class Bukkit {
         return server.getServerIcon();
     }
 
+    @PoseidonBackport
     public static void setServerIcon(@Nullable ServerIcon serverIcon) {
         server.setServerIcon(serverIcon);
     }
@@ -166,6 +168,13 @@ public final class Bukkit {
     public static BukkitScheduler getScheduler() {
         return server.getScheduler();
     }
+
+    // Poseidon start - backport getCommandMap
+    @PoseidonBackport
+    public static CommandMap getCommandMap() {
+        return server.getCommandMap();
+    }
+    // Poseidon end
 
     // Poseidon start - implement plugin messaging
     @PoseidonBackport

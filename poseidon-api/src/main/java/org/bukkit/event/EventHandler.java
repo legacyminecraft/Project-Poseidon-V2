@@ -1,6 +1,7 @@
 package org.bukkit.event;
 
 import com.legacyminecraft.poseidon.PoseidonBackport;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

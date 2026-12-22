@@ -1,0 +1,50 @@
+package com.legacyminecraft.poseidon.command.brigadier;
+
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+
+import java.util.function.Predicate;
+
+/**
+ * Utility methods for building Brigadier command trees with a
+ * {@link CommandSourceStack} source.
+ */
+public final class Commands {
+
+    private Commands() {
+    }
+
+    /**
+     * Creates a builder for a literal command node.
+     *
+     * @param literal the literal that has to be typed to match the node
+     * @return a new literal argument builder
+     */
+    public static LiteralArgumentBuilder<CommandSourceStack> literal(String literal) {
+        return LiteralArgumentBuilder.literal(literal);
+    }
+
+    /**
+     * Creates a builder for an argument command node.
+     *
+     * @param name the name of the argument
+     * @param type the type of the argument
+     * @param <T> the type the argument is parsed into
+     * @return a new required argument builder
+     */
+    public static <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String name, ArgumentType<T> type) {
+        return RequiredArgumentBuilder.argument(name, type);
+    }
+
+    /**
+     * Creates a predicate that tests whether the sender of a command source
+     * has a permission, for use as a node requirement.
+     *
+     * @param permission the permission to test for
+     * @return a predicate that tests for the permission
+     */
+    public static Predicate<CommandSourceStack> hasPermission(String permission) {
+        return source -> source.getSender().hasPermission(permission);
+    }
+}

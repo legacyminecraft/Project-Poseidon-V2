@@ -1,9 +1,16 @@
 package org.bukkit.command;
 
+import com.legacyminecraft.poseidon.command.brigadier.BrigadierCommandExecutor;
+import com.legacyminecraft.poseidon.command.brigadier.CommandSourceStack;
+import com.legacyminecraft.poseidon.command.brigadier.CommandSyntaxExceptionHandler;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import org.bukkit.Server;
+import org.bukkit.plugin.IllegalPluginAccessException;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -49,6 +56,46 @@ public class SimpleCommandMap implements CommandMap {
     public boolean register(String fallbackPrefix, Command command) {
         return register(command.getName(), fallbackPrefix, command);
     }
+
+    // Poseidon start - brigadier command API
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, String description) {
+        return register(plugin, node, description, List.of());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, String description, Collection<String> aliases) {
+        return register(plugin, node, CommandSyntaxExceptionHandler.sendMessage(), description, aliases);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, CommandSyntaxExceptionHandler exceptionHandler, String description) {
+        return register(plugin, node, exceptionHandler, description, List.of());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, CommandSyntaxExceptionHandler exceptionHandler, String description, Collection<String> aliases) {
+        if (plugin == null) {
+            throw new IllegalArgumentException("Plugin cannot be null");
+        } else if (!plugin.isEnabled()) {
+            throw new IllegalPluginAccessException("Plugin attempted to register command " + node.getName() + " while not enabled");
+        }
+
+        PluginCommand command = new PluginCommand(node.getName(), plugin);
+        command.setExecutor(new BrigadierCommandExecutor(node, exceptionHandler));
+        command.setDescription(description);
+        command.setAliases(new ArrayList<>(aliases));
+        return register(plugin.getDescription().getName(), command);
+    }
+    // Poseidon end
 
     /**
      * {@inheritDoc}
@@ -156,6 +203,12 @@ public class SimpleCommandMap implements CommandMap {
     public @Nullable Command getCommand(String name) {
         return this.knownCommands.get(name.toLowerCase());
     }
+
+    // Poseidon start - backport getKnownCommands
+    public Map<String, Command> getKnownCommands() {
+        return this.knownCommands;
+    }
+    // Poseidon end
 
     public void registerServerAliases() {
         Map<String, String[]> values = this.server.getCommandAliases();

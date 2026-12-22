@@ -1,6 +1,7 @@
 package org.bukkit.plugin;
 
 import com.legacyminecraft.poseidon.PoseidonBackport;
+
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
