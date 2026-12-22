@@ -52,6 +52,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
     private Map<Integer, Short> n = new HashMap<>();
 
     // Poseidon start
+    private final Object messageSendLock = new Object();
     private int ticks = 0;
     private short pingId = -1;
     int teleportCount = 0;
@@ -748,9 +749,13 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
             this.player.compassTarget = new Location(this.getPlayer().getWorld(), packet6.x, packet6.y, packet6.z);
         } else if (packet instanceof Packet3Chat packet3) {
             String message = packet3.message;
-            for (final String line: TextWrapper.wrapText(message)) {
-                this.networkManager.queue(new Packet3Chat(line));
+            // Poseidon start - thread-safe sending of multiple messages
+            synchronized (this.messageSendLock) {
+                for (final String line: TextWrapper.wrapText(message)) {
+                    this.networkManager.queue(new Packet3Chat(line));
+                }
             }
+            // Poseidon end
             packet = null;
         } // Poseidon start - handle chunk compression when writing packet
         /*else if (packet.k) {
@@ -764,6 +769,16 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
 
         this.g = this.f;
     }
+
+    // Poseidon start - thread-safe sending of multiple messages
+    public void sendMessages(String[] messages) {
+        synchronized (this.messageSendLock) {
+            for (String message : messages) {
+                sendPacket(new Packet3Chat(message));
+            }
+        }
+    }
+    // Poseidon end
 
     public void a(Packet16BlockItemSwitch packet16blockitemswitch) {
         if (this.player.dead) return; // CraftBukkit

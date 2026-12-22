@@ -125,6 +125,13 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         this.sendRawMessage(message);
     }
 
+    // Poseidon start
+    @Override
+    public void sendMessage(String[] messages) {
+        getHandle().netServerHandler.sendMessages(messages);
+    }
+    // Poseidon end
+
     // Poseidon start - implement plugin messaging
     public void sendPluginMessage(Plugin owningPlugin, String channel, byte[] message) {
         getConnection().sendPluginMessage(owningPlugin, channel, message);

@@ -21,7 +21,11 @@ public class ColouredConsoleSender extends ConsoleCommandSender {
 
     @Override
     public void sendMessage(String message) {
-        log.info(chatColorsToAnsi(message)); // Poseidon
+        // Poseidon start
+        synchronized (MESSAGE_SEND_LOCK) {
+            log.info(chatColorsToAnsi(message));
+        }
+        // Poseidon end
     }
 
     // Poseidon start - convert chat colors to ansi

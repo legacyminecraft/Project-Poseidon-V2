@@ -15,6 +15,9 @@ import java.util.Set;
  * Represents CLI input from a console
  */
 public class ConsoleCommandSender implements CommandSender {
+
+    protected static final Object MESSAGE_SEND_LOCK = new Object(); // Poseidon
+
     private final Server server;
     private final PermissibleBase perm = new PermissibleBase(this);
 
@@ -23,8 +26,21 @@ public class ConsoleCommandSender implements CommandSender {
     }
 
     public void sendMessage(String message) {
-        System.out.println(ChatColor.stripColor(message));
+        // Poseidon start
+        synchronized (MESSAGE_SEND_LOCK) {
+            System.out.println(ChatColor.stripColor(message));
+        }
     }
+
+    @Override
+    public void sendMessage(String[] messages) {
+        synchronized (MESSAGE_SEND_LOCK) {
+            for (String message : messages) {
+                sendMessage(message);
+            }
+        }
+    }
+    // Poseidon end
 
     public boolean isOp() {
         return true;
