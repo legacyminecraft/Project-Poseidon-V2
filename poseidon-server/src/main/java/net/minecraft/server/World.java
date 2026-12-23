@@ -195,7 +195,7 @@ public class World implements IBlockAccess {
                 if (spawn.getWorld() != this.getWorld()) {
                     throw new IllegalStateException("Cannot set spawn point for " + this.worldData.name + " to be in another world (" + spawn.getWorld().getName() + ")");
                 } else {
-                    this.worldData.setSpawn(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ());
+                    this.worldData.setSpawn(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ(), spawn.getYaw(), spawn.getPitch()); // Poseidon - add yaw and pitch
                     this.isLoading = false;
                     return;
                 }

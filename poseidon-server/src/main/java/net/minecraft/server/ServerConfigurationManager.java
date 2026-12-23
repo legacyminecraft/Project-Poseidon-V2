@@ -283,7 +283,7 @@ public class ServerConfigurationManager {
             if (location == null) {
                 cworld = (CraftWorld) this.server.server.getWorlds().get(0);
                 chunkcoordinates = cworld.getHandle().getSpawn();
-                location = new Location(cworld, chunkcoordinates.x + 0.5, chunkcoordinates.y, chunkcoordinates.z + 0.5);
+                location = new Location(cworld, chunkcoordinates.x + 0.5, chunkcoordinates.y, chunkcoordinates.z + 0.5, cworld.getHandle().worldData.getSpawnYaw(), cworld.getHandle().worldData.getSpawnPitch()); // Poseidon - use spawn yaw and pitch
             }
 
             Player respawnPlayer = this.cserver.getPlayer(entityplayer);

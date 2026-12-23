@@ -59,7 +59,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
             k = world.f(i, j);
         }
 
-        this.setPositionRotation((double) i + 0.5D, k, (double) j + 0.5D, 0.0F, 0.0F);
+        this.setPositionRotation((double) i + 0.5D, k, (double) j + 0.5D, world.worldData.getSpawnYaw(), world.worldData.getSpawnPitch()); // Poseidon - use spawn yaw and pitch
         this.b = minecraftserver;
         this.bs = 0.0F;
         // Poseidon start

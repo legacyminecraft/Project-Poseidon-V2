@@ -1,5 +1,6 @@
 package org.bukkit.craftbukkit;
 
+import com.google.common.base.Preconditions;
 import com.legacyminecraft.poseidon.util.ChunkPos;
 import net.minecraft.server.BiomeBase;
 import net.minecraft.server.ChunkCoordinates;
@@ -143,13 +144,24 @@ public class CraftWorld implements World {
 
     public Location getSpawnLocation() {
         ChunkCoordinates spawn = this.world.getSpawn();
-        return new Location(this, spawn.x, spawn.y, spawn.z);
+        return new Location(this, spawn.x, spawn.y, spawn.z, this.world.worldData.getSpawnYaw(), this.world.worldData.getSpawnPitch()); // Poseidon - add yaw and pitch
     }
 
-    public boolean setSpawnLocation(int x, int y, int z) {
+    // Poseidon start - backport setSpawnLocation overloads
+    public boolean setSpawnLocation(Location location) {
+        Preconditions.checkArgument(location != null, "location cannot be null");
+        return equals(location.getWorld()) && setSpawnLocation(location.getBlockX(), location.getBlockY(), location.getBlockZ(), location.getYaw(), location.getPitch());
+    }
+
+    public boolean setSpawnLocation(int x, int y, int z, float yaw) {
+        return setSpawnLocation(x, y, z, yaw, 0.0F);
+    }
+
+    private boolean setSpawnLocation(int x, int y, int z, float yaw, float pitch) {
+        // Poseidon end
         try {
             Location previousLocation = getSpawnLocation();
-            this.world.worldData.setSpawn(x, y, z);
+            this.world.worldData.setSpawn(x, y, z, yaw, pitch); // Poseidon - add yaw and pitch
 
             // Notify anyone who's listening.
             SpawnChangeEvent event = new SpawnChangeEvent(this, previousLocation);

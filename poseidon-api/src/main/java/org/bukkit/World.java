@@ -1,5 +1,6 @@
 package org.bukkit;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Arrow;
@@ -389,15 +390,42 @@ public interface World extends PersistentDataHolder { // Poseidon - extends Pers
      */
     Location getSpawnLocation();
 
+    // Poseidon start - backport setSpawnLocation overloads
     /**
-     * Sets the spawn location of the world
+     * Sets the spawn location of the world.
+     * <p>
+     * The world of the provided location must be equal to this world.
      *
-     * @param x
-     * @param y
-     * @param z
+     * @param location The {@link Location} to set the spawn for this world at.
      * @return True if it was successfully set.
      */
-    boolean setSpawnLocation(int x, int y, int z);
+    @PoseidonBackport
+    boolean setSpawnLocation(Location location);
+
+    /**
+     * Sets the spawn location of the world.
+     *
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param z Z coordinate
+     * @param yaw the yaw
+     * @return True if it was successfully set.
+     */
+    @PoseidonBackport
+    boolean setSpawnLocation(int x, int y, int z, float yaw);
+    // Poseidon end
+
+    /**
+     * Sets the spawn location of the world.
+     *
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @param z Z coordinate
+     * @return True if it was successfully set.
+     */
+    default boolean setSpawnLocation(int x, int y, int z) {
+        return setSpawnLocation(x, y, z, 0.0F); // Poseidon - delegate
+    }
 
     /**
      * Gets the relative in-game time of this world.
