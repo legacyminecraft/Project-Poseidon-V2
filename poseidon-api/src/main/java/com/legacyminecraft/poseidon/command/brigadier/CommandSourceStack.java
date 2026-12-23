@@ -14,4 +14,11 @@ public interface CommandSourceStack {
      * @return the command sender
      */
     CommandSender getSender();
+
+    /**
+     * Gets the executor of the command being executed.
+     *
+     * @return the command executor
+     */
+    BrigadierCommandExecutor getCommand();
 }

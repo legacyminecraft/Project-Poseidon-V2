@@ -45,7 +45,7 @@ public class BrigadierCommandExecutor implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         addLabel(label);
         String input = label + (args.length == 0 ? "" : " " + String.join(" ", args));
-        ParseResults<CommandSourceStack> parse = this.dispatcher.parse(input, new SimpleCommandSourceStack(sender));
+        ParseResults<CommandSourceStack> parse = this.dispatcher.parse(input, new SimpleCommandSourceStack(sender, this));
         try {
             this.dispatcher.execute(parse);
         } catch (CommandSyntaxException e) {
