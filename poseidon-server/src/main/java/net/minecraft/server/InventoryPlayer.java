@@ -21,7 +21,7 @@ public class InventoryPlayer implements IInventory {
     }
     // CraftBukkit end
 
-    public InventoryPlayer(EntityHuman entityhuman) {
+    public InventoryPlayer(@Nullable EntityHuman entityhuman) { // Poseidon - @Nullable, offline players have no entity
         this.d = entityhuman;
     }
 

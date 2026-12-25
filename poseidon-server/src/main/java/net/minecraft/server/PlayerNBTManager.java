@@ -237,13 +237,7 @@ public class PlayerNBTManager implements PlayerFileData, IDataManager {
     // Poseidon start
     public @Nullable NBTTagCompound a(MinecraftProfile profile) {
         try {
-            File file;
-            if (Poseidon.getConfig().uuidSupport.storePlayerDataByUuid) {
-                file = getUuidDatFile(profile);
-            } else {
-                file = getNameDatFile(profile.name());
-            }
-
+            File file = getPlayerDataFile(profile);
             if (file.exists()) {
                 return CompressedStreamTools.a(new FileInputStream(file));
             }
@@ -252,6 +246,14 @@ public class PlayerNBTManager implements PlayerFileData, IDataManager {
         }
 
         return null;
+    }
+
+    public File getPlayerDataFile(MinecraftProfile profile) throws IOException {
+        if (Poseidon.getConfig().uuidSupport.storePlayerDataByUuid) {
+            return getUuidDatFile(profile);
+        } else {
+            return getNameDatFile(profile.name());
+        }
     }
 
     private File getFileByNameIgnoreCase(String name) {

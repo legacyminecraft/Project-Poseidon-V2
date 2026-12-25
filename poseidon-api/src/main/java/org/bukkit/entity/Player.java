@@ -11,11 +11,14 @@ import org.bukkit.Note;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.command.CommandSender;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.map.MapView;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.messaging.PluginMessageRecipient;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetSocketAddress;
+import java.util.function.Function;
 
 /**
  * Represents a player, connected or not
@@ -161,6 +164,35 @@ public interface Player extends HumanEntity, CommandSender, OfflinePlayer, Plugi
      * @return
      */
     boolean isSleepingIgnored();
+
+    // Poseidon start
+    /**
+     * Gets the Location where the player will spawn at, {@code null} if they
+     * don't have a valid respawn point.
+     * <p>
+     * Unlike offline players, the location if found will be loaded to
+     * validate by default.
+     *
+     * @return respawn location if exists, otherwise {@code null}.
+     * @see #getRespawnLocation(boolean) for more fine-grained control over
+     *     chunk loading and validation behaviour.
+     */
+    @Override
+    @PoseidonBackport
+    default @Nullable Location getRespawnLocation() {
+        return getRespawnLocation(true);
+    }
+
+    @Override
+    default <T extends @Nullable Object> T useInventory(Function<PlayerInventory, T> function) {
+        return function.apply(getInventory());
+    }
+
+    @Override
+    default <T extends @Nullable Object> T usePersistentDataContainer(Function<PersistentDataContainer, T> function) {
+        return function.apply(getPersistentDataContainer());
+    }
+    // Poseidon end
 
     /**
      * Play a note for a player at a location. This requires a note block

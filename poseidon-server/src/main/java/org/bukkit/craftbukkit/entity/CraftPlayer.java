@@ -1,9 +1,12 @@
 package org.bukkit.craftbukkit.entity;
 
 import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
+import net.minecraft.server.ChunkCoordinates;
+import net.minecraft.server.EntityHuman;
 import net.minecraft.server.EntityPlayer;
 import net.minecraft.server.EntityTracker;
 import net.minecraft.server.EntityTrackerEntry;
+import net.minecraft.server.NBTTagCompound;
 import net.minecraft.server.NetServerHandler;
 import net.minecraft.server.Packet131;
 import net.minecraft.server.Packet200Statistic;
@@ -21,6 +24,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Note;
 import org.bukkit.Statistic;
+import org.bukkit.World;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.map.CraftMapView;
@@ -40,10 +44,19 @@ import java.util.UUID;
 
 public class CraftPlayer extends CraftHumanEntity implements Player {
 
-    private final Set<UUID> hiddenPlayers = new HashSet<>(); // Poseidon
+    // Poseidon start
+    public static final String EXTRA_DATA_KEY = "ExtraData";
+
+    private final Set<UUID> hiddenPlayers = new HashSet<>();
+    private long firstPlayed = 0;
+    private boolean hasPlayedBefore = false;
+    private long lastSaveTime;
+    // Poseidon end
 
     public CraftPlayer(CraftServer server, EntityPlayer entity) {
         super(server, entity);
+
+        this.firstPlayed = System.currentTimeMillis(); // Poseidon - backport OfflinePlayer API
     }
 
     @Override
@@ -485,6 +498,84 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     public int getPing() {
         PlayerConnection connection = getConnection();
         return connection == null ? 0 : connection.getPing();
+    }
+    // Poseidon end
+
+    // Poseidon start - backport OfflinePlayer API
+    public boolean isConnected() {
+        NetServerHandler netServerHandler = getHandle().netServerHandler;
+        return netServerHandler != null && !netServerHandler.disconnected.get();
+    }
+
+    public long getFirstPlayed() {
+        return this.firstPlayed;
+    }
+
+    public boolean hasPlayedBefore() {
+        return this.hasPlayedBefore;
+    }
+
+    public long getLastLogin() {
+        return getHandle().loginTime;
+    }
+
+    public long getLastSeen() {
+        return isOnline() ? System.currentTimeMillis() : this.lastSaveTime;
+    }
+
+    public @Nullable Location getRespawnLocation(boolean loadLocationAndValidate) {
+        EntityPlayer handle = getHandle();
+        return resolveRespawnLocation(this.server, handle.getBed(), handle.spawnWorld, loadLocationAndValidate);
+    }
+
+    public static @Nullable Location resolveRespawnLocation(CraftServer server, @Nullable ChunkCoordinates bed,
+            String spawnWorld, boolean loadLocationAndValidate) {
+        if (bed == null) {
+            return null;
+        }
+
+        World world = spawnWorld.isEmpty() ? server.getWorlds().get(0) : server.getWorld(spawnWorld);
+        if (world == null) {
+            return null;
+        }
+
+        if (!loadLocationAndValidate) {
+            return new Location(world, bed.x, bed.y, bed.z);
+        }
+
+        ChunkCoordinates spawn = EntityHuman.getBed(((CraftWorld) world).getHandle(), bed);
+        if (spawn == null) {
+            return null;
+        }
+
+        return new Location(world, spawn.x + 0.5, spawn.y, spawn.z + 0.5);
+    }
+
+    public static @Nullable String getLastKnownName(NBTTagCompound nbttagcompound) {
+        NBTTagCompound data = nbttagcompound.k(EXTRA_DATA_KEY);
+        String lastKnownName = data.hasKey("LastKnownName")
+                ? data.getString("LastKnownName")
+                : nbttagcompound.getString("lastKnownName"); // legacy location
+        return lastKnownName.isBlank() ? null : lastKnownName;
+    }
+
+    public void readExtraData(NBTTagCompound nbttagcompound) {
+        this.hasPlayedBefore = true;
+        if (nbttagcompound.hasKey(EXTRA_DATA_KEY)) {
+            NBTTagCompound data = nbttagcompound.k(EXTRA_DATA_KEY);
+            this.firstPlayed = data.getLong("FirstPlayed");
+        }
+    }
+
+    public void setExtraData(NBTTagCompound nbttagcompound) {
+        this.lastSaveTime = System.currentTimeMillis();
+
+        NBTTagCompound data = new NBTTagCompound();
+        data.setString("LastKnownName", getHandle().name);
+        data.setLong("FirstPlayed", getFirstPlayed());
+        data.setLong("LastLogin", getHandle().loginTime);
+        data.setLong("LastSeen", this.lastSaveTime);
+        nbttagcompound.a(EXTRA_DATA_KEY, data);
     }
     // Poseidon end
 }

@@ -4,12 +4,13 @@ import net.minecraft.server.EntityWolf;
 import net.minecraft.server.PathEntity;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.entity.AnimalTamer;
-import org.bukkit.entity.Player;
 import org.bukkit.entity.Wolf;
 import org.jspecify.annotations.Nullable;
 
+import java.util.UUID;
+
 public class CraftWolf extends CraftAnimals implements Wolf {
-    private @Nullable AnimalTamer owner;
+    //private @Nullable AnimalTamer owner; // Poseidon - remove
 
     public CraftWolf(CraftServer server, EntityWolf wolf) {
         super(server, wolf);
@@ -42,45 +43,39 @@ public class CraftWolf extends CraftAnimals implements Wolf {
         getHandle().setTamed(tame);
     }
 
+    // Poseidon start - track owner by UUID
     public @Nullable AnimalTamer getOwner() {
-        // If the wolf has a previously set owner use that, otherwise try and find the player who owns it
-        if (this.owner == null) {
-            // TODO try and recover owner from persistence store before defaulting to playername
-            this.owner = getServer().getPlayer(getOwnerName());
-        }
-        return this.owner;
+        getHandle().migrateOwner();
+        UUID uniqueId = getHandle().getOwnerUniqueId();
+        return uniqueId == null ? null : getServer().getOfflinePlayer(uniqueId);
     }
 
     public void setOwner(@Nullable AnimalTamer tamer) {
-        this.owner = tamer;
-        if (this.owner != null) {
+        if (tamer != null) {
             setTamed(true); /* Make him tame */
             setPath(null); /* Clear path */
-            /* Set owner */
-            // TODO persist owner to the persistence store
-            if (this.owner instanceof Player) {
-                setOwnerName(((Player) this.owner).getName());
-            } else {
-                setOwnerName("");
-            }
+            getHandle().setOwner(tamer.getUniqueId(), tamer.getName()); /* Set owner */
         } else {
             setTamed(false); /* Make him not tame */
-            setOwnerName(""); /* Clear owner */
+            getHandle().setOwner(null, null); /* Clear owner */
         }
     }
+    // Poseidon end
 
-    /**
-     * The owner's name is how MC knows and persists the Wolf's owner. Since we choose to instead use an AnimalTamer, this functionality
-     * is used only as a backup. If the animal tamer is a player, we will store their name, otherwise we store an empty string.
-     * @return the owner's name, if they are a player; otherwise, the empty string or null.
-     */
-    String getOwnerName() {
-        return getHandle().getOwnerName();
-    }
-
-    void setOwnerName(String ownerName) {
-        getHandle().setOwnerName(ownerName);
-    }
+    // Poseidon start - remove
+//    /**
+//     * The owner's name is how MC knows and persists the Wolf's owner. Since we choose to instead use an AnimalTamer, this functionality
+//     * is used only as a backup. If the animal tamer is a player, we will store their name, otherwise we store an empty string.
+//     * @return the owner's name, if they are a player; otherwise, the empty string or null.
+//     */
+//    String getOwnerName() {
+//        return getHandle().getOwnerName();
+//    }
+//
+//    void setOwnerName(String ownerName) {
+//        getHandle().setOwnerName(ownerName);
+//    }
+    // Poseidon end
 
     /**
      * Only used internally at the moment, and there to set the path to null (that is stop the thing from running around)

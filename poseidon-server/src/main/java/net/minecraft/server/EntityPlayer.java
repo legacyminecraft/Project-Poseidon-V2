@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.inventory.CraftInventoryPlayer;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
@@ -38,6 +39,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
     // Poseidon start
     public final MinecraftProfile profile;
     public final IntArrayList removeQueue = new IntArrayList();
+    public long loginTime;
     // Poseidon end
 
     // Poseidon - change signature
@@ -110,11 +112,18 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
     // Poseidon start
     public void a(NBTTagCompound nbttagcompound) {
         super.a(nbttagcompound);
-        String lastKnownName = nbttagcompound.getString("lastKnownName");
-        if (lastKnownName != null && !lastKnownName.isEmpty() && !this.profile.name().equals(lastKnownName)) {
+        String lastKnownName = CraftPlayer.getLastKnownName(nbttagcompound);
+        if (lastKnownName != null && !this.profile.name().equals(lastKnownName)) {
             MinecraftServer.log.info(lastKnownName + " has changed their name to " + this.profile.name() + " (UUID: " + this.profile.id() + ")");
             new PlayerProfileNameChangedEvent(new CraftPlayerProfile(this.profile), lastKnownName).callEvent();
         }
+
+        ((CraftPlayer) getBukkitEntity()).readExtraData(nbttagcompound);
+    }
+
+    public void b(NBTTagCompound nbttagcompound) {
+        super.b(nbttagcompound);
+        ((CraftPlayer) getBukkitEntity()).setExtraData(nbttagcompound);
     }
     // Poseidon end
 

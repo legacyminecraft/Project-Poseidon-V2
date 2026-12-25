@@ -1,5 +1,7 @@
 package net.minecraft.server;
 
+import com.legacyminecraft.poseidon.Poseidon;
+import com.legacyminecraft.poseidon.profile.MinecraftProfile;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -10,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 
 public class EntityWolf extends EntityAnimal {
 
@@ -20,6 +23,7 @@ public class EntityWolf extends EntityAnimal {
     private boolean g;
     private float h;
     private float i;
+    private @Nullable UUID ownerUniqueId; // Poseidon - track owner by UUID
 
     public EntityWolf(World world) {
         super(world);
@@ -49,6 +53,12 @@ public class EntityWolf extends EntityAnimal {
         } else {
             nbttagcompound.setString("Owner", this.getOwnerName());
         }
+        // Poseidon start - track owner by UUID
+        if (this.ownerUniqueId != null) {
+            nbttagcompound.setLong("OwnerUUIDMost", this.ownerUniqueId.getMostSignificantBits());
+            nbttagcompound.setLong("OwnerUUIDLeast", this.ownerUniqueId.getLeastSignificantBits());
+        }
+        // Poseidon end
     }
 
     public void a(NBTTagCompound nbttagcompound) {
@@ -57,10 +67,18 @@ public class EntityWolf extends EntityAnimal {
         this.setSitting(nbttagcompound.m("Sitting"));
         String s = nbttagcompound.getString("Owner");
 
-        if (!s.isEmpty()) {
+        // Poseidon start - track owner by UUID
+        if (nbttagcompound.hasKey("OwnerUUIDMost") && nbttagcompound.hasKey("OwnerUUIDLeast")) {
+            UUID uniqueId = new UUID(nbttagcompound.getLong("OwnerUUIDMost"), nbttagcompound.getLong("OwnerUUIDLeast"));
+            // the owner may have changed their name since the wolf was saved
+            setOwner(uniqueId, Poseidon.getProfileCache().getProfile(uniqueId).map(MinecraftProfile::name).orElse(s));
+            this.setTamed(true);
+        } else if (!s.isEmpty()) {
             this.setOwnerName(s);
             this.setTamed(true);
+            migrateOwner();
         }
+        // Poseidon end
     }
 
     protected boolean h_() {
@@ -90,7 +108,7 @@ public class EntityWolf extends EntityAnimal {
     protected void c_() {
         super.c_();
         if (!this.e && !this.C() && this.isTamed() && this.vehicle == null) {
-            EntityHuman entityhuman = this.world.a(this.getOwnerName());
+            EntityHuman entityhuman = findOwner(); // Poseidon - track owner by UUID
 
             if (entityhuman != null) {
                 float f = entityhuman.f(this);
@@ -235,6 +253,13 @@ public class EntityWolf extends EntityAnimal {
     }
 
     public boolean damageEntity(@Nullable Entity entity, int i) {
+        // Poseidon start - track owner by UUID
+        Entity attacker = entity instanceof EntityArrow arrow ? arrow.shooter : entity;
+        if (attacker instanceof EntityHuman entityhuman) {
+            migrateOwner(entityhuman);
+        }
+        // Poseidon end
+
         this.setSitting(false);
         if (entity != null && !(entity instanceof EntityHuman) && !(entity instanceof EntityArrow)) {
             i = (i + 1) / 2;
@@ -296,7 +321,7 @@ public class EntityWolf extends EntityAnimal {
                     }
                 }
             } else if (entity != this && entity != null) {
-                if (this.isTamed() && entity instanceof EntityHuman entityhuman && entityhuman.name.equalsIgnoreCase(this.getOwnerName())) {
+                if (this.isTamed() && entity instanceof EntityHuman entityhuman && isOwner(entityhuman)) { // Poseidon - track owner by UUID
                     return true;
                 }
 
@@ -346,6 +371,7 @@ public class EntityWolf extends EntityAnimal {
     }
 
     public boolean a(EntityHuman entityhuman) {
+        migrateOwner(entityhuman); // Poseidon - track owner by UUID
         ItemStack itemstack = entityhuman.inventory.getItemInHand();
 
         if (!this.isTamed()) {
@@ -363,7 +389,7 @@ public class EntityWolf extends EntityAnimal {
                         this.setPathEntity(null);
                         this.setSitting(true);
                         this.health = 20;
-                        this.setOwnerName(entityhuman.name);
+                        setOwner(entityhuman.getUniqueId(), entityhuman.name); // Poseidon - track owner by UUID
                         this.a(true);
                         this.world.a(this, (byte) 7);
                     } else {
@@ -387,7 +413,7 @@ public class EntityWolf extends EntityAnimal {
                 }
             }
 
-            if (entityhuman.name.equalsIgnoreCase(this.getOwnerName())) {
+            if (isOwner(entityhuman)) { // Poseidon - track owner by UUID
                 if (!this.world.isStatic) {
                     this.setSitting(!this.isSitting());
                     this.aC = false;
@@ -426,8 +452,51 @@ public class EntityWolf extends EntityAnimal {
     }
 
     public void setOwnerName(String s) {
+        this.ownerUniqueId = null; // Poseidon - the UUID may not belong to the new owner
         this.datawatcher.watch(17, s);
     }
+
+    // Poseidon start - track owner by UUID
+    public @Nullable UUID getOwnerUniqueId() {
+        return this.ownerUniqueId;
+    }
+
+    public void setOwner(@Nullable UUID uniqueId, @Nullable String name) {
+        setOwnerName(name == null ? "" : name); // the client needs the name
+        this.ownerUniqueId = uniqueId;
+    }
+
+    public boolean isOwner(EntityHuman entityhuman) {
+        if (this.ownerUniqueId != null) {
+            return this.ownerUniqueId.equals(entityhuman.getUniqueId());
+        }
+
+        return entityhuman.name.equalsIgnoreCase(getOwnerName());
+    }
+
+    public void migrateOwner() {
+        String name = getOwnerName();
+        if (this.ownerUniqueId == null && isTamed() && !name.isEmpty()) {
+            Poseidon.getProfileCache().getProfile(name).ifPresent(profile -> setOwner(profile.id(), profile.name()));
+        }
+    }
+
+    private void migrateOwner(EntityHuman entityhuman) {
+        if (isTamed() && isOwner(entityhuman)) {
+            setOwner(entityhuman.getUniqueId(), entityhuman.name);
+        }
+    }
+
+    private @Nullable EntityHuman findOwner() {
+        for (EntityHuman entityhuman : this.world.players) {
+            if (isOwner(entityhuman)) {
+                return entityhuman;
+            }
+        }
+
+        return null;
+    }
+    // Poseidon end
 
     public boolean isSitting() {
         return (this.datawatcher.a(16) & 1) != 0;
