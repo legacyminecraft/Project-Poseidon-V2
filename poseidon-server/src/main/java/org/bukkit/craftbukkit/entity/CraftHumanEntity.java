@@ -1,6 +1,6 @@
-
 package org.bukkit.craftbukkit.entity;
 
+import com.google.common.base.Preconditions;
 import net.minecraft.server.EntityHuman;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.inventory.CraftInventoryPlayer;
@@ -65,6 +65,15 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
     public int getSleepTicks() {
         return getHandle().sleepTicks;
     }
+
+    // Poseidon start
+    @Override
+    public void wakeup(boolean setSpawnLocation) {
+        Preconditions.checkState(isSleeping(), "Cannot wakeup if not sleeping");
+
+        getHandle().a(true, true, setSpawnLocation);
+    }
+    // Poseidon end
 
     public boolean isOp() {
         return this.op;

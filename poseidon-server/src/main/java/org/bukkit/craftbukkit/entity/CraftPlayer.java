@@ -317,8 +317,8 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
             return false;
         }
         // Poseidon start - leave bed or vehicle before teleporting
-        if (entity.isSleeping()) {
-            entity.a(true, true, false);
+        if (isSleeping()) {
+            wakeup(false);
         }
         entity.mount(null);
         // Poseidon end
