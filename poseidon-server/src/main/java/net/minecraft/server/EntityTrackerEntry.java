@@ -252,6 +252,17 @@ public class EntityTrackerEntry {
                     }
                     // Poseidon end
 
+                    // Poseidon start - fix player death animation
+                    if (this.tracker instanceof EntityPlayer tracked
+                            && tracked.health <= 0 && !tracked.dead && !tracked.callingDeathEvent
+                            && tracked.world.getConfig().entities.fixPlayerDeathAnimation) {
+                        for (int i = 0; i < 5; ++i) {
+                            entityplayer.netServerHandler.sendPacket(new Packet5EntityEquipment(tracked.id, i, null));
+                        }
+                        entityplayer.netServerHandler.sendPacket(new Packet38EntityStatus(tracked.id, (byte) 3));
+                    }
+                    // Poseidon end
+
                     @Nullable ItemStack[] aitemstack = this.tracker.getEquipment();
 
                     if (aitemstack != null) {

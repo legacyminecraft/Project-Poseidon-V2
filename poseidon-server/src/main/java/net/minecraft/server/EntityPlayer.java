@@ -41,6 +41,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
     public final IntArrayList removeQueue = new IntArrayList();
     public long loginTime;
     public long lastChunkPos = Long.MIN_VALUE;
+    public boolean callingDeathEvent = false;
     // Poseidon end
 
     // Poseidon - change signature
@@ -193,9 +194,11 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
         PlayerInventory inventoryToKeep = new CraftInventoryPlayer(new InventoryPlayer(null)); // Poseidon
 
         PlayerDeathEvent event = new PlayerDeathEvent(bukkitEntity, loot, inventoryToKeep); // Poseidon - EntityDeathEvent -> PlayerDeathEvent
+        this.callingDeathEvent = true; // Poseidon
         this.world.getServer().getPluginManager().callEvent(event);
 
         // Poseidon start
+        this.callingDeathEvent = false;
         if (event.getDeathMessage() != null && !event.getDeathMessage().isBlank()) {
             this.b.serverConfigurationManager.sendAll(new Packet3Chat(event.getDeathMessage()));
         }
@@ -212,7 +215,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
         // CraftBukkit end
 
         // Poseidon start - fix player death animation
-        if (this.world.getConfig().entities.fixPlayerDeathAnimation) {
+        if (this.health <= 0 && this.world.getConfig().entities.fixPlayerDeathAnimation) {
             for (int i = 0; i < 5; ++i) {
                 ItemStack itemstack = this.bN[i];
                 if (itemstack != null && itemstack.id > 0) {

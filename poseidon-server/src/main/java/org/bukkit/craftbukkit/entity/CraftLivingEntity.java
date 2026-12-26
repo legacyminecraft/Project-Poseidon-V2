@@ -36,11 +36,14 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
             throw new IllegalArgumentException("Health must be between 0 and 200");
         }
 
-        if (this.entity instanceof EntityPlayer && health == 0) {
-            ((EntityPlayer) this.entity).die(null);
-        }
-
+        // Poseidon start - set health before calling die, don't kill dead players again
+        int previousHealth = getHandle().health;
         getHandle().health = health;
+
+        if (this.entity instanceof EntityPlayer entityplayer && health == 0 && previousHealth > 0) {
+            entityplayer.die(null);
+        }
+        // Poseidon end
     }
 
     @Override
