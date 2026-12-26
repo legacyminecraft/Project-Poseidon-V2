@@ -1,5 +1,6 @@
 package org.bukkit.craftbukkit.generator;
 
+import com.legacyminecraft.poseidon.Poseidon;
 import net.minecraft.server.Chunk;
 import net.minecraft.server.IChunkProvider;
 import net.minecraft.server.IProgressUpdate;
@@ -10,12 +11,20 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class NormalChunkGenerator extends InternalChunkGenerator {
     private final IChunkProvider provider;
 
+    // Poseidon start - async chunk system
+    private final World world;
+    private final Queue<IChunkProvider> terrainProviders = new ConcurrentLinkedQueue<>();
+    // Poseidon end
+
     public NormalChunkGenerator(World world, long seed) {
+        this.world = world; // Poseidon - async chunk system
         this.provider = world.worldProvider.getChunkProvider();
     }
 
@@ -38,6 +47,30 @@ public class NormalChunkGenerator extends InternalChunkGenerator {
     public Chunk getOrCreateChunk(int i, int i1) {
         return this.provider.getOrCreateChunk(i, i1);
     }
+
+    // Poseidon start - async chunk system
+    @Override
+    public boolean canGenerateAsync() {
+        return true;
+    }
+
+    @Override
+    public Chunk generateTerrain(int x, int z) {
+        if (!Poseidon.getChunkSystem().isEnabled()) {
+            return this.provider.generateTerrain(x, z);
+        }
+
+        IChunkProvider terrainProvider = this.terrainProviders.poll();
+        if (terrainProvider == null) {
+            terrainProvider = this.world.worldProvider.createTerrainProvider();
+        }
+        try {
+            return terrainProvider.generateTerrain(x, z);
+        } finally {
+            this.terrainProviders.add(terrainProvider);
+        }
+    }
+    // Poseidon end
 
     public Chunk getChunkAt(int i, int i1) {
         return this.provider.getChunkAt(i, i1);

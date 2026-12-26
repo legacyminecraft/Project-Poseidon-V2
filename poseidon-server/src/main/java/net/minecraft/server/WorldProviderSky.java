@@ -13,6 +13,13 @@ public class WorldProviderSky extends WorldProvider {
         return new ChunkProviderSky(this.a, this.a.getSeed());
     }
 
+    // Poseidon start - async chunk system
+    // The returned provider shares no state with the world, so it can generate terrain on another thread
+    public IChunkProvider createTerrainProvider() {
+        return new ChunkProviderSky(this.a, this.a.getSeed(), new WorldChunkManagerHell(BiomeBase.SKY, 0.5D, 0.0D));
+    }
+    // Poseidon end
+
     public float a(long i, float f) {
         return 0.0F;
     }

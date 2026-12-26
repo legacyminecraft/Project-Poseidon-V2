@@ -39,6 +39,22 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
         return chunk;
     }
 
+    // Poseidon start - async chunk system
+    @Override
+    public boolean canGenerateAsync() {
+        return this.generator.isParallelCapable();
+    }
+
+    @Override
+    public Chunk generateTerrain(int x, int z) {
+        Random chunkRandom = new Random((long) x * 341873128712L + (long) z * 132897987541L);
+        byte[] types = this.generator.generate(this.world.getWorld(), chunkRandom, x, z);
+        Chunk chunk = new Chunk(this.world, types, x, z);
+        chunk.initColumnLighting();
+        return chunk;
+    }
+    // Poseidon end
+
     public void getChunkAt(IChunkProvider icp, int i, int i1) {
         // Nothing!
     }

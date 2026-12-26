@@ -3,6 +3,7 @@ package org.bukkit.plugin;
 import com.google.common.base.Preconditions;
 import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Server;
+import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.PluginCommandYamlParser;
 import org.bukkit.command.SimpleCommandMap;
@@ -479,6 +480,14 @@ public final class SimplePluginManager implements PluginManager {
                 this.server.getProtocolManager().unregisterAll(plugin);
             } catch (Throwable ex) {
                 this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering packets for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
+            }
+
+            try {
+                for (World world : this.server.getWorlds()) {
+                    world.removePluginChunkTickets(plugin);
+                }
+            } catch (Throwable ex) {
+                this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while removing chunk tickets for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }
             // Poseidon end
         }

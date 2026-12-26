@@ -12,9 +12,11 @@ import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.entity.Entity;
 import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.Collection;
 
 public class CraftChunk implements Chunk {
     private WeakReference<net.minecraft.server.Chunk> weakChunk;
@@ -122,6 +124,23 @@ public class CraftChunk implements Chunk {
     public boolean unload(boolean save, boolean safe) {
         return getWorld().unloadChunk(getX(), getZ(), save, safe);
     }
+
+    // Poseidon start - backport async chunk API
+    @Override
+    public boolean addPluginChunkTicket(Plugin plugin) {
+        return getWorld().addPluginChunkTicket(getX(), getZ(), plugin);
+    }
+
+    @Override
+    public boolean removePluginChunkTicket(Plugin plugin) {
+        return getWorld().removePluginChunkTicket(getX(), getZ(), plugin);
+    }
+
+    @Override
+    public Collection<Plugin> getPluginChunkTickets() {
+        return getWorld().getPluginChunkTickets(getX(), getZ());
+    }
+    // Poseidon end
 
     public ChunkSnapshot getChunkSnapshot() {
         return getChunkSnapshot(true, false, false);

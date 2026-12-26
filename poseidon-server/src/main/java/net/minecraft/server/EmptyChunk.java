@@ -30,6 +30,12 @@ public class EmptyChunk extends Chunk {
 
     public void initLighting() {}
 
+    // Poseidon start - async chunk system
+    public void initColumnLighting() {}
+
+    public void propagateLighting() {}
+    // Poseidon end
+
     public void loadNOP() {}
 
     public int getTypeId(int i, int j, int k) {

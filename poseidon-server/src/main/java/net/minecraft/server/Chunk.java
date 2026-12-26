@@ -35,6 +35,7 @@ public class Chunk {
     // Poseidon start
     private final ChunkSection[] sections;
     public final CraftPersistentDataContainer container = new CraftPersistentDataContainer();
+    private boolean lightingNeedsPropagation = false;
     // Poseidon end
 
     public Chunk(World world, int i, int j) {
@@ -94,7 +95,15 @@ public class Chunk {
     }
     // Poseidon end
 
+    // Poseidon start - async chunk system
     public void initLighting() {
+        initColumnLighting();
+        propagateLighting();
+    }
+
+    // Only accesses this chunk, so it can be called on any thread before the chunk is added to the world
+    public void initColumnLighting() {
+        // Poseidon end
         int i = 127;
 
         int j;
@@ -132,6 +141,21 @@ public class Chunk {
         }
 
         this.i = i;
+
+        // Poseidon start - async chunk system
+        this.lightingNeedsPropagation = true;
+        this.o = true;
+    }
+
+    public void propagateLighting() {
+        if (!this.lightingNeedsPropagation) {
+            return;
+        }
+
+        this.lightingNeedsPropagation = false;
+        int j;
+        int k;
+        // Poseidon end
 
         for (j = 0; j < 16; ++j) {
             for (k = 0; k < 16; ++k) {

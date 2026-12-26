@@ -2,6 +2,7 @@ package org.bukkit.craftbukkit;
 
 import com.google.common.base.Preconditions;
 import com.legacyminecraft.poseidon.util.ChunkPos;
+import com.legacyminecraft.poseidon.world.chunk.ChunkPriority;
 import net.minecraft.server.BiomeBase;
 import net.minecraft.server.ChunkCoordinates;
 import net.minecraft.server.EntityArrow;
@@ -94,13 +95,20 @@ import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public class CraftWorld implements World {
     private final WorldServer world;
@@ -177,6 +185,105 @@ public class CraftWorld implements World {
         return this.world.chunkProviderServer.getChunkAt(x, z).bukkitChunk;
     }
 
+    // Poseidon start - backport async chunk API
+    @Override
+    public @Nullable Chunk getChunkAt(int x, int z, boolean generate) {
+        net.minecraft.server.Chunk chunk = this.world.chunkProviderServer.getChunkAt(x, z, generate);
+        return chunk != null ? chunk.bukkitChunk : null;
+    }
+
+    @Override
+    public boolean isChunkGenerated(int x, int z) {
+        return CompletableFuture.supplyAsync(() -> this.world.chunkProviderServer.isChunkGenerated(x, z), this::runOnMainThread).join();
+    }
+
+    @Override
+    public void getChunkAtAsync(int x, int z, boolean gen, boolean urgent, Consumer<? super @Nullable Chunk> cb) {
+        Preconditions.checkArgument(cb != null, "cb cannot be null");
+
+        runOnMainThread(() -> this.world.chunkProviderServer.requestChunk(x, z, gen, urgent ? ChunkPriority.HIGH : ChunkPriority.NORMAL, cb));
+    }
+
+    @Override
+    public void getChunksAtAsync(int minX, int minZ, int maxX, int maxZ, boolean urgent, Runnable cb) {
+        Preconditions.checkArgument(cb != null, "cb cannot be null");
+        Preconditions.checkArgument(minX <= maxX, "minX cannot be greater than maxX");
+        Preconditions.checkArgument(minZ <= maxZ, "minZ cannot be greater than maxZ");
+
+        runOnMainThread(() -> {
+            // All callbacks are executed on the main thread
+            long[] remaining = {((long) maxX - minX + 1) * ((long) maxZ - minZ + 1)};
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    getChunkAtAsync(x, z, true, urgent, _ -> {
+                        if (--remaining[0] == 0) {
+                            cb.run();
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private void runOnMainThread(Runnable task) {
+        if (this.server.isPrimaryThread()) {
+            task.run();
+        } else {
+            this.server.getServer().queueSyncTask(task);
+            this.server.getServer().wakeUpPrimaryThread();
+        }
+    }
+
+    @Override
+    public boolean addPluginChunkTicket(int x, int z, Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+        Preconditions.checkState(plugin.isEnabled(), "plugin is not enabled");
+
+        if (this.world.chunkProviderServer.getTickets().add(ChunkPos.of(x, z), plugin)) {
+            getChunkAt(x, z); // Ensure that the chunk is loaded
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean removePluginChunkTicket(int x, int z, Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+
+        if (this.world.chunkProviderServer.getTickets().remove(ChunkPos.of(x, z), plugin)) {
+            if (!this.world.chunkProviderServer.getTickets().hasTickets(ChunkPos.of(x, z)) && !this.world.manager.isChunkWatched(x, z)) {
+                this.world.chunkProviderServer.queueUnload(x, z);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void removePluginChunkTickets(Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+
+        this.world.chunkProviderServer.getTickets().getChunks(plugin)
+                .forEach(chunkPos -> removePluginChunkTicket(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos), plugin));
+    }
+
+    @Override
+    public Collection<Plugin> getPluginChunkTickets(int x, int z) {
+        return this.world.chunkProviderServer.getTickets().getPlugins(ChunkPos.of(x, z));
+    }
+
+    @Override
+    public Map<Plugin, Collection<Chunk>> getPluginChunkTickets() {
+        Map<Plugin, Collection<Chunk>> result = new HashMap<>();
+        this.world.chunkProviderServer.getTickets().getAll().forEach((plugin, chunkPositions) -> {
+            List<Chunk> chunks = new ArrayList<>(chunkPositions.size());
+            chunkPositions.forEach(chunkPos -> chunks.add(getChunkAt(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos))));
+            result.put(plugin, Collections.unmodifiableList(chunks));
+        });
+        return Collections.unmodifiableMap(result);
+    }
+    // Poseidon end
+
     public Chunk getChunkAt(Block block) {
         return getChunkAt(block.getX() >> 4, block.getZ() >> 4);
     }
@@ -232,6 +339,15 @@ public class CraftWorld implements World {
             return false;
         }
 
+        // Poseidon start - backport async chunk API
+        if (this.world.chunkProviderServer.getTickets().hasTickets(ChunkPos.of(x, z))) {
+            return false;
+        }
+        return unloadChunk0(x, z, save);
+    }
+
+    private boolean unloadChunk0(int x, int z, boolean save) {
+        // Poseidon end
         net.minecraft.server.Chunk chunk = this.world.chunkProviderServer.getOrCreateChunk(x, z);
 
         if (save && !chunk.isEmpty()) {
@@ -243,7 +359,7 @@ public class CraftWorld implements World {
         // Poseidon start
         //preserveChunk((CraftChunk) chunk.bukkitChunk);
         this.world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z));
-        this.world.chunkProviderServer.chunks.remove(ChunkPos.of(x, z));
+        this.world.chunkProviderServer.removeChunk(x, z);
         //world.chunkProviderServer.chunkList.remove(chunk);
         // Poseidon end
 
@@ -251,7 +367,7 @@ public class CraftWorld implements World {
     }
 
     public boolean regenerateChunk(int x, int z) {
-        unloadChunk(x, z, false, false);
+        unloadChunk0(x, z, false); // Poseidon - backport async chunk API
 
         this.world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z)); // Poseidon
 
@@ -317,40 +433,15 @@ public class CraftWorld implements World {
             return this.world.chunkProviderServer.getChunkAt(x, z) != null;
         }
 
-        this.world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z)); // Poseidon
-        net.minecraft.server.Chunk chunk = this.world.chunkProviderServer.chunks.get(ChunkPos.of(x, z)); // Poseidon
-
-        if (chunk == null) {
-            chunk = this.world.chunkProviderServer.loadChunk(x, z);
-
-            chunkLoadPostProcess(chunk, x, z);
-        }
-        return chunk != null;
+        return this.world.chunkProviderServer.getChunkAt(x, z, false) != null; // Poseidon - async chunk system
     }
 
     private void chunkLoadPostProcess(net.minecraft.server.@Nullable Chunk chunk, int x, int z) {
         if (chunk != null) {
-            this.world.chunkProviderServer.chunks.put(ChunkPos.of(x, z), chunk); // Poseidon
-            //world.chunkProviderServer.chunkList.add(chunk); // Poseidon
-
-            chunk.loadNOP();
-            chunk.addEntities();
-
-            if (!chunk.done && this.world.chunkProviderServer.isChunkLoaded(x + 1, z + 1) && this.world.chunkProviderServer.isChunkLoaded(x, z + 1) && this.world.chunkProviderServer.isChunkLoaded(x + 1, z)) {
-                this.world.chunkProviderServer.getChunkAt(this.world.chunkProviderServer, x, z);
-            }
-
-            if (this.world.chunkProviderServer.isChunkLoaded(x - 1, z) && !this.world.chunkProviderServer.getOrCreateChunk(x - 1, z).done && this.world.chunkProviderServer.isChunkLoaded(x - 1, z + 1) && this.world.chunkProviderServer.isChunkLoaded(x, z + 1) && this.world.chunkProviderServer.isChunkLoaded(x - 1, z)) {
-                this.world.chunkProviderServer.getChunkAt(this.world.chunkProviderServer, x - 1, z);
-            }
-
-            if (this.world.chunkProviderServer.isChunkLoaded(x, z - 1) && !this.world.chunkProviderServer.getOrCreateChunk(x, z - 1).done && this.world.chunkProviderServer.isChunkLoaded(x + 1, z - 1) && this.world.chunkProviderServer.isChunkLoaded(x, z - 1) && this.world.chunkProviderServer.isChunkLoaded(x + 1, z)) {
-                this.world.chunkProviderServer.getChunkAt(this.world.chunkProviderServer, x, z - 1);
-            }
-
-            if (this.world.chunkProviderServer.isChunkLoaded(x - 1, z - 1) && !this.world.chunkProviderServer.getOrCreateChunk(x - 1, z - 1).done && this.world.chunkProviderServer.isChunkLoaded(x - 1, z - 1) && this.world.chunkProviderServer.isChunkLoaded(x, z - 1) && this.world.chunkProviderServer.isChunkLoaded(x - 1, z)) {
-                this.world.chunkProviderServer.getChunkAt(this.world.chunkProviderServer, x - 1, z - 1);
-            }
+            // Poseidon start - async chunk system
+            this.world.chunkProviderServer.addChunk(chunk, x, z);
+            this.world.chunkProviderServer.populateChunksAround(chunk, x, z);
+            // Poseidon end
         }
     }
 

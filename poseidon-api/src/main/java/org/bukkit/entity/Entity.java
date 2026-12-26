@@ -1,5 +1,6 @@
 package org.bukkit.entity;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Location;
 import org.bukkit.Server;
 import org.bukkit.World;
@@ -10,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Represents a base entity in the world
@@ -51,6 +53,21 @@ public interface Entity extends PersistentDataHolder { // Poseidon - extends Per
      * @return <code>true</code> if the teleport was successful
      */
     boolean teleport(Location location);
+
+    // Poseidon start - backport async chunk API
+    /**
+     * Loads or generates the chunks around the given location asynchronously,
+     * and then teleports this entity when the chunks are ready.
+     * <p>
+     * The future is always completed on the main thread. Do not wait for it on
+     * the main thread, as it will never complete in that case.
+     *
+     * @param location location to teleport this entity to
+     * @return a future that will be completed with the result of the teleport
+     */
+    @PoseidonBackport
+    CompletableFuture<Boolean> teleportAsync(Location location);
+    // Poseidon end
 
     /**
      * Teleports this entity to the target Entity

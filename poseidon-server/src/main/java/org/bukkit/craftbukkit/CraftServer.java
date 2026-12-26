@@ -638,6 +638,7 @@ public final class CraftServer implements Server {
         if (internal.getWorld().getKeepSpawnInMemory()) {
             short short1 = 196;
             long i = System.currentTimeMillis();
+            internal.chunkProviderServer.prefetchSpawnArea(short1); // Poseidon - async chunk system
             for (int j = -short1; j <= short1; j += 16) {
                 for (int k = -short1; k <= short1; k += 16) {
                     long l = System.currentTimeMillis();
@@ -702,6 +703,8 @@ public final class CraftServer implements Server {
             WorldSaveEvent event = new WorldSaveEvent(handle.getWorld());
             getPluginManager().callEvent(event);
         }
+
+        handle.chunkProviderServer.close(); // Poseidon - async chunk system
 
         this.worlds.remove(world.getName().toLowerCase());
         this.console.worlds.remove(this.console.worlds.indexOf(handle));

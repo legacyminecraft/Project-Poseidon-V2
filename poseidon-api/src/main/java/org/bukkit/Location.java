@@ -1,5 +1,7 @@
 package org.bukkit;
 
+import com.google.common.base.Preconditions;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.block.Block;
 import org.bukkit.util.Vector;
 
@@ -430,6 +432,19 @@ public class Location implements Cloneable {
     public Vector toVector() {
         return new Vector(this.x, this.y, this.z);
     }
+
+    // Poseidon start - backport async chunk API
+    /**
+     * Checks if a {@link Chunk} has been generated at this location.
+     *
+     * @return {@code true} if a chunk has been generated at this location
+     */
+    @PoseidonBackport
+    public boolean isGenerated() {
+        Preconditions.checkState(this.world != null, "location has no world");
+        return this.world.isChunkGenerated(getBlockX() >> 4, getBlockZ() >> 4);
+    }
+    // Poseidon end
 
     @Override
     public Location clone() {

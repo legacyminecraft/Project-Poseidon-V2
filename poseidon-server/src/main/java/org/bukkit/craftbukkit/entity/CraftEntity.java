@@ -1,5 +1,6 @@
 package org.bukkit.craftbukkit.entity;
 
+import com.google.common.base.Preconditions;
 import net.minecraft.server.Entity;
 import net.minecraft.server.EntityAnimal;
 import net.minecraft.server.EntityArrow;
@@ -49,6 +50,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public abstract class CraftEntity implements org.bukkit.entity.Entity {
     protected final CraftServer server;
@@ -163,6 +165,32 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
         // entity.setLocation() throws no event, and so cannot be cancelled
         return true;
     }
+
+    // Poseidon start - backport async chunk API
+    @Override
+    public CompletableFuture<Boolean> teleportAsync(Location location) {
+        Preconditions.checkArgument(location != null, "location cannot be null");
+        Preconditions.checkArgument(location.getWorld() != null, "location must have a world");
+
+        Location target = location.clone();
+        int chunkX = target.getBlockX() >> 4;
+        int chunkZ = target.getBlockZ() >> 4;
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        // Entities only tick if all chunks within 32 blocks are loaded
+        target.getWorld().getChunksAtAsync(chunkX - 2, chunkZ - 2, chunkX + 2, chunkZ + 2, true, () -> {
+            try {
+                result.complete(canTeleport() && teleport(target));
+            } catch (Throwable t) {
+                result.completeExceptionally(t);
+            }
+        });
+        return result;
+    }
+
+    protected boolean canTeleport() {
+        return !this.entity.dead;
+    }
+    // Poseidon end
 
     public boolean teleport(org.bukkit.entity.Entity destination) {
         return teleport(destination.getLocation());

@@ -117,7 +117,7 @@ public class ChunkLoader implements IChunkLoader {
     }
 
     public static void a(Chunk chunk, World world, NBTTagCompound nbttagcompound) {
-        world.k();
+        //world.k(); // Poseidon - checked by the callers
         nbttagcompound.a("xPos", chunk.x);
         nbttagcompound.a("zPos", chunk.z);
         nbttagcompound.setLong("LastUpdate", world.getTime());
@@ -165,7 +165,17 @@ public class ChunkLoader implements IChunkLoader {
         nbttagcompound.a(CraftPersistentDataContainer.TAG_KEY, chunk.container.getCompound()); // Poseidon - PersistentDataContainer API
     }
 
+    // Poseidon start - async chunk system
     public static Chunk a(World world, NBTTagCompound nbttagcompound) {
+        Chunk chunk = loadTerrain(world, nbttagcompound);
+        chunk.propagateLighting();
+        loadEntities(chunk, world, nbttagcompound);
+        return chunk;
+    }
+
+    // Can be called on any thread
+    public static Chunk loadTerrain(World world, NBTTagCompound nbttagcompound) {
+        // Poseidon end
         int i = nbttagcompound.e("xPos");
         int j = nbttagcompound.e("zPos");
         Chunk chunk = new Chunk(world, i, j);
@@ -183,7 +193,7 @@ public class ChunkLoader implements IChunkLoader {
         if (chunk.heightMap == null || !chunk.f.a()) {
             chunk.heightMap = new byte[256];
             chunk.f = new NibbleArray(chunk.b.length);
-            chunk.initLighting();
+            chunk.initColumnLighting(); // Poseidon - async chunk system
         }
 
         if (!chunk.g.a()) {
@@ -191,6 +201,14 @@ public class ChunkLoader implements IChunkLoader {
             chunk.a();
         }
 
+        // Poseidon start - async chunk system
+        CraftPersistentDataContainer container = new CraftPersistentDataContainer(nbttagcompound.k(CraftPersistentDataContainer.TAG_KEY));
+        container.copyTo(chunk.container, true);
+        return chunk;
+    }
+
+    public static void loadEntities(Chunk chunk, World world, NBTTagCompound nbttagcompound) {
+        // Poseidon end
         NBTTagList nbttaglist = nbttagcompound.l("Entities");
 
         if (nbttaglist != null) {
@@ -217,13 +235,6 @@ public class ChunkLoader implements IChunkLoader {
                 }
             }
         }
-
-        // Poseidon start - PersistentDataContainer API
-        CraftPersistentDataContainer container = new CraftPersistentDataContainer(nbttagcompound.k(CraftPersistentDataContainer.TAG_KEY));
-        container.copyTo(chunk.container, true);
-        // Poseidon end
-
-        return chunk;
     }
 
     public void a() {}

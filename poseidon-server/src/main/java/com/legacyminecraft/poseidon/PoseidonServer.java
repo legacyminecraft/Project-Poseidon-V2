@@ -1,5 +1,6 @@
 package com.legacyminecraft.poseidon;
 
+import com.legacyminecraft.poseidon.config.PoseidonGlobalConfig;
 import com.legacyminecraft.poseidon.network.connection.ConnectionThrottle;
 import com.legacyminecraft.poseidon.network.connection.PacketRateLimiter;
 import com.legacyminecraft.poseidon.network.connection.PingCalculator;
@@ -15,6 +16,7 @@ import com.legacyminecraft.poseidon.session.SessionService;
 import com.legacyminecraft.poseidon.util.InternalBukkitAccess;
 import com.legacyminecraft.poseidon.version.PoseidonBuildInformation;
 import com.legacyminecraft.poseidon.version.PoseidonUpdateNotifier;
+import com.legacyminecraft.poseidon.world.chunk.ChunkSystem;
 import org.bukkit.Bukkit;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.util.permissions.DefaultPermissions;
@@ -31,6 +33,7 @@ public final class PoseidonServer {
     private final WatchdogThread watchdogThread;
     private final ConnectionThrottle connectionThrottle;
     private final ProtocolManagerImpl protocolManager;
+    private final ChunkSystem chunkSystem;
 
     public PoseidonServer() {
         this.buildInformation = new PoseidonBuildInformation();
@@ -43,6 +46,8 @@ public final class PoseidonServer {
         this.watchdogThread = new WatchdogThread(Thread.currentThread());
         this.connectionThrottle = new ConnectionThrottle();
         this.protocolManager = new ProtocolManagerImpl();
+        PoseidonGlobalConfig.Performance.ChunkSystem chunkSystemConfig = Poseidon.getConfig().performance.chunkSystem;
+        this.chunkSystem = new ChunkSystem(chunkSystemConfig.enabled, chunkSystemConfig.workerThreads);
     }
 
     public void initialize() {
@@ -80,6 +85,7 @@ public final class PoseidonServer {
     }
 
     public void shutdown() {
+        getChunkSystem().shutdown();
         getProfileCache().save();
         getUpdateNotifier().shutdown();
     }
@@ -122,5 +128,9 @@ public final class PoseidonServer {
 
     public ProtocolManagerImpl getProtocolManager() {
         return this.protocolManager;
+    }
+
+    public ChunkSystem getChunkSystem() {
+        return this.chunkSystem;
     }
 }

@@ -1,9 +1,13 @@
 package org.bukkit;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Entity;
 import org.bukkit.persistence.PersistentDataHolder;
+import org.bukkit.plugin.Plugin;
+
+import java.util.Collection;
 
 /**
  * Represents a chunk of blocks
@@ -105,4 +109,51 @@ public interface Chunk extends PersistentDataHolder { // Poseidon - extends Pers
      * @return true if the chunk has unloaded successfully, otherwise false
      */
     boolean unload();
+
+    // Poseidon start - backport async chunk API
+    /**
+     * Adds a plugin ticket for this chunk, loading this chunk if it is not
+     * already loaded.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @param plugin plugin which owns the ticket
+     * @return {@code true} if a plugin ticket was added, {@code false} if the
+     *     ticket already exists for the plugin
+     * @throws IllegalStateException if the specified plugin is not enabled
+     */
+    @PoseidonBackport
+    boolean addPluginChunkTicket(Plugin plugin);
+
+    /**
+     * Removes the specified plugin's ticket for this chunk.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @param plugin plugin which owns the ticket
+     * @return {@code true} if the plugin ticket was removed, {@code false} if
+     *     there is no plugin ticket for the chunk
+     */
+    @PoseidonBackport
+    boolean removePluginChunkTicket(Plugin plugin);
+
+    /**
+     * Retrieves a collection specifying which plugins have tickets for this
+     * chunk. This collection is not updated when plugin tickets are added or
+     * removed to this chunk.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @return unmodifiable collection containing which plugins have tickets for
+     *     this chunk
+     */
+    @PoseidonBackport
+    Collection<Plugin> getPluginChunkTickets();
+    // Poseidon end
 }

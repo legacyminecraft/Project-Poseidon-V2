@@ -38,6 +38,9 @@ public final class LocalMobCapCalculator {
             for (int dx = -range; dx <= range; dx++) {
                 for (int dz = -range; dz <= range; dz++) {
                     Chunk chunk = world.getChunkAt(x + dx, z + dz);
+                    if (chunk.isEmpty()) {
+                        continue;
+                    }
                     addChunkToPlayer(entityplayer, chunk);
 
                     for (int j = 0; j < chunk.entitySlices.length; j++) {

@@ -40,6 +40,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
     public final MinecraftProfile profile;
     public final IntArrayList removeQueue = new IntArrayList();
     public long loginTime;
+    public long lastChunkPos = Long.MIN_VALUE;
     // Poseidon end
 
     // Poseidon - change signature
@@ -283,9 +284,13 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
 
             for (int count = 0; !this.chunkCoordIntPairQueue.isEmpty() && count < maxChunkPacketsPerTick; count++) {
                 long chunkPos = this.chunkCoordIntPairQueue.removeLong(0);
-                Chunk chunk = worldserver.chunkProviderServer.getChunkAt(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                Chunk chunk = worldserver.getChunkIfLoaded(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                if (chunk == null) {
+                    worldserver.chunkProviderServer.requestChunkForPlayer(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                    chunk = worldserver.getChunkIfLoaded(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                }
 
-                if (!chunk.done
+                if (chunk == null || !chunk.done
                         || (worldserver.antiXrayEngine.isEnabled()
                         && !worldserver.antiXrayEngine.areAdjacentChunksLoaded(chunk.x, chunk.z))) {
                     if (chunksToRequeue == null) {

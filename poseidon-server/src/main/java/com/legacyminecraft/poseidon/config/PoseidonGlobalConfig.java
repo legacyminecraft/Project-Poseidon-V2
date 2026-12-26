@@ -3,6 +3,7 @@ package com.legacyminecraft.poseidon.config;
 import com.legacyminecraft.poseidon.config.constraint.Max;
 import com.legacyminecraft.poseidon.config.constraint.Min;
 import com.legacyminecraft.poseidon.config.constraint.Positive;
+import com.legacyminecraft.poseidon.config.constraint.PositiveOrZero;
 import com.legacyminecraft.poseidon.config.transformation.global.GlobalConfigTransformations;
 import com.legacyminecraft.poseidon.config.type.Duration;
 import org.bukkit.ChatColor;
@@ -169,6 +170,16 @@ public final class PoseidonGlobalConfig {
         @ConfigSerializable
         public static final class TickLoop {
             public Duration sprintUntilTimeBehind = Duration.of("2s");
+        }
+
+        public ChunkSystem chunkSystem;
+
+        @ConfigSerializable
+        public static final class ChunkSystem {
+            public boolean enabled = false;
+            @PositiveOrZero
+            public int workerThreads = 0;
+            public Duration maxFinalizationTimePerTick = Duration.of("10ms");
         }
     }
 

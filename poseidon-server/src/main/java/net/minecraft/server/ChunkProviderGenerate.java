@@ -31,7 +31,16 @@ public class ChunkProviderGenerate implements IChunkProvider {
     int[][] i = new int[32][32];
     private double[] w;
 
+    // Poseidon start - async chunk system
+    private final @Nullable WorldChunkManager chunkManager;
+
     public ChunkProviderGenerate(World world, long i) {
+        this(world, i, null);
+    }
+
+    public ChunkProviderGenerate(World world, long i, @Nullable WorldChunkManager chunkManager) {
+        this.chunkManager = chunkManager;
+        // Poseidon end
         this.p = world;
         this.j = new Random(i);
         this.k = new NoiseGeneratorOctaves(this.j, 16);
@@ -197,18 +206,33 @@ public class ChunkProviderGenerate implements IChunkProvider {
         return this.getOrCreateChunk(i, j);
     }
 
+    // Poseidon start - async chunk system
+    private WorldChunkManager getChunkManager() {
+        return this.chunkManager != null ? this.chunkManager : this.p.getWorldChunkManager();
+    }
+
     public Chunk getOrCreateChunk(int i, int j) {
+        Chunk chunk = generateTerrain(i, j);
+        chunk.propagateLighting();
+        return chunk;
+    }
+
+    @Override
+    public Chunk generateTerrain(int i, int j) {
+        // Poseidon end
         this.j.setSeed((long) i * 341873128712L + (long) j * 132897987541L);
         byte[] abyte = new byte['\u8000'];
 
-        this.v = this.p.getWorldChunkManager().a(this.v, i * 16, j * 16, 16, 16);
-        double[] adouble = this.p.getWorldChunkManager().temperature;
+        // Poseidon start - async chunk system
+        this.v = getChunkManager().a(this.v, i * 16, j * 16, 16, 16);
+        double[] adouble = getChunkManager().temperature;
+        // Poseidon end
 
         this.a(i, j, abyte, this.v, adouble);
         this.a(i, j, abyte, this.v);
         this.u.a(this, this.p, i, j, abyte);
         Chunk chunk = new Chunk(this.p, abyte, i, j); // Poseidon - moved from above
-        chunk.initLighting();
+        chunk.initColumnLighting(); // Poseidon - async chunk system
         return chunk;
     }
 
@@ -219,8 +243,10 @@ public class ChunkProviderGenerate implements IChunkProvider {
 
         double d0 = 684.412D;
         double d1 = 684.412D;
-        double[] adouble1 = this.p.getWorldChunkManager().temperature;
-        double[] adouble2 = this.p.getWorldChunkManager().rain;
+        // Poseidon start - async chunk system
+        double[] adouble1 = getChunkManager().temperature;
+        double[] adouble2 = getChunkManager().rain;
+        // Poseidon end
 
         this.g = this.a.a(this.g, i, k, l, j1, 1.121D, 1.121D, 0.5D);
         this.h = this.b.a(this.h, i, k, l, j1, 200.0D, 200.0D, 0.5D);

@@ -339,6 +339,13 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         return true;
     }
 
+    // Poseidon start - backport async chunk API
+    @Override
+    protected boolean canTeleport() {
+        return isOnline();
+    }
+    // Poseidon end
+
     public void setSneaking(boolean sneak) {
         getHandle().setSneak(sneak);
     }

@@ -31,7 +31,7 @@ class PlayerInstance {
         this.chunkX = i;
         this.chunkZ = j;
         this.location = ChunkPos.of(i, j); // Poseidon
-        playermanager.a().chunkProviderServer.getChunkAt(i, j);
+        playermanager.a().chunkProviderServer.requestChunkForPlayer(i, j); // Poseidon - async chunk system
     }
 
     public void a(EntityPlayer entityplayer) {
@@ -57,6 +57,7 @@ class PlayerInstance {
                     PlayerManager.b(this.playerManager).remove(this);
                 }
 
+                this.playerManager.a().chunkProviderServer.cancelPlayerRequest(this.chunkX, this.chunkZ); // Poseidon - async chunk system
                 this.playerManager.a().chunkProviderServer.queueUnload(this.chunkX, this.chunkZ);
             }
 

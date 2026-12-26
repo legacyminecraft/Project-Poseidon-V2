@@ -272,6 +272,8 @@ public class MinecraftServer implements Runnable, ICommandListener {
                 // CraftBukkit end
                 ChunkCoordinates chunkcoordinates = worldserver.getSpawn();
 
+                worldserver.chunkProviderServer.prefetchSpawnArea(short1); // Poseidon - async chunk system
+
                 for (int i1 = -short1; i1 <= short1 && this.isRunning; i1 += 16) {
                     for (int j1 = -short1; j1 <= short1 && this.isRunning; j1 += 16) {
                         long k1 = System.currentTimeMillis();
@@ -361,6 +363,12 @@ public class MinecraftServer implements Runnable, ICommandListener {
         }
         // CraftBukkit end
 
+        // Poseidon start - async chunk system
+        for (WorldServer world : this.worlds) {
+            world.chunkProviderServer.close();
+        }
+        // Poseidon end
+
         // Poseidon start
         this.server.spark.disable();
         this.poseidonServer.shutdown();
@@ -397,16 +405,22 @@ public class MinecraftServer implements Runnable, ICommandListener {
                     this.server.spark.onTickEnd(duration);
 
                     long nextTickTime = tickRateManager.getNextTickTime();
-                    Runnable task;
-                    while (System.nanoTime() < nextTickTime && (task = this.queuedSyncTasks.poll()) != null) {
-                        try {
-                            task.run();
-                        } catch (Throwable t) {
-                            log.log(Level.SEVERE, "Error executing queued task", t);
+                    while (System.nanoTime() - nextTickTime < 0) {
+                        Runnable task;
+                        while (System.nanoTime() - nextTickTime < 0 && (task = this.queuedSyncTasks.poll()) != null) {
+                            try {
+                                task.run();
+                            } catch (Throwable t) {
+                                log.log(Level.SEVERE, "Error executing queued task", t);
+                            }
                         }
-                    }
 
-                    LockSupport.parkNanos(nextTickTime - System.nanoTime());
+                        for (int i = 0; i < this.worlds.size(); i++) {
+                            this.worlds.get(i).chunkProviderServer.finishCompletedTasks(nextTickTime, false);
+                        }
+
+                        LockSupport.parkNanos(nextTickTime - System.nanoTime());
+                    }
                     // Poseidon end
                 }
             } else {
@@ -502,6 +516,11 @@ public class MinecraftServer implements Runnable, ICommandListener {
                     // CraftBukkit end
                 }
 
+                // Poseidon start - async chunk system
+                long budget = Poseidon.getConfig().performance.chunkSystem.maxFinalizationTimePerTick.getNanos();
+                worldserver.chunkProviderServer.finishCompletedTasks(System.nanoTime() + budget, true);
+                // Poseidon end
+
                 worldserver.doTick();
 
                 while (worldserver.doLighting()) {
@@ -530,6 +549,10 @@ public class MinecraftServer implements Runnable, ICommandListener {
     // Poseidon start
     public void queueSyncTask(Runnable task) {
         this.queuedSyncTasks.add(task);
+    }
+
+    public void wakeUpPrimaryThread() {
+        LockSupport.unpark(this.primaryThread);
     }
     // Poseidon end
 

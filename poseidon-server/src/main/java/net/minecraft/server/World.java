@@ -314,6 +314,12 @@ public class World implements IBlockAccess {
         // Poseidon end
     }
 
+    // Poseidon start - async chunk system
+    public void clearChunkCache() {
+        this.chunkCache.clear();
+    }
+    // Poseidon end
+
     // Poseidon start
     public @Nullable Chunk getChunkIfLoaded(int i, int j) {
         return ((WorldServer) this).chunkProviderServer.chunks.get(ChunkPos.of(i, j));
@@ -2046,6 +2052,12 @@ public class World implements IBlockAccess {
         i = x * 16;
         j = z * 16;
         Chunk chunk = this.getChunkAt(x, z);
+
+        // Poseidon start - async chunk system
+        if (chunk.isEmpty()) {
+            return;
+        }
+        // Poseidon end
 
         // Poseidon start - remove
             /*if (this.Q == 0) {

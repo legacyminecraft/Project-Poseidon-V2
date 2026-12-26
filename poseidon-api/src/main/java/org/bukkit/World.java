@@ -14,13 +14,17 @@ import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataHolder;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /**
  * Represents a world, which may contain entities, chunks and blocks
@@ -127,6 +131,474 @@ public interface World extends PersistentDataHolder { // Poseidon - extends Pers
      * @return The chunk that contains the given block
      */
     Chunk getChunkAt(Block block);
+
+    // Poseidon start - backport async chunk API
+    /**
+     * Gets the {@link Chunk} at the given coordinates.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param generate whether the chunk should be generated if it doesn't exist
+     * @return the chunk, or {@code null} if it doesn't exist and should not be
+     *     generated
+     */
+    @PoseidonBackport
+    @Nullable Chunk getChunkAt(int x, int z, boolean generate);
+
+    /**
+     * Checks if the {@link Chunk} at the specified coordinates is generated,
+     * without loading it.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @return {@code true} if the chunk is generated, otherwise {@code false}
+     */
+    @PoseidonBackport
+    boolean isChunkGenerated(int x, int z);
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given {@link Location}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread.
+     *
+     * @param loc location of the chunk
+     * @param cb callback to receive the chunk when it is loaded, or
+     *     {@code null} if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default void getChunkAtAsync(Location loc, Consumer<? super @Nullable Chunk> cb) {
+        getChunkAtAsync(loc.getBlockX() >> 4, loc.getBlockZ() >> 4, true, cb);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given {@link Location}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread.
+     *
+     * @param loc location of the chunk
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @param cb callback to receive the chunk when it is loaded, or
+     *     {@code null} if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default void getChunkAtAsync(Location loc, boolean gen, Consumer<? super @Nullable Chunk> cb) {
+        getChunkAtAsync(loc.getBlockX() >> 4, loc.getBlockZ() >> 4, gen, cb);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given {@link Location}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param loc location of the chunk
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsync(Location loc) {
+        return getChunkAtAsync(loc.getBlockX() >> 4, loc.getBlockZ() >> 4, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given {@link Location}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param loc location of the chunk
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsync(Location loc, boolean gen) {
+        return getChunkAtAsync(loc.getBlockX() >> 4, loc.getBlockZ() >> 4, gen);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given {@link Location}.
+     * <p>
+     * The chunk may be prioritised to be loaded above other chunks in queue.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param loc location of the chunk
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsyncUrgently(Location loc) {
+        return getChunkAtAsync(loc.getBlockX() >> 4, loc.getBlockZ() >> 4, true, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given {@link Location}.
+     * <p>
+     * The chunk may be prioritised to be loaded above other chunks in queue.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param loc location of the chunk
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsyncUrgently(Location loc, boolean gen) {
+        return getChunkAtAsync(loc.getBlockX() >> 4, loc.getBlockZ() >> 4, gen, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded containing the given {@link Block}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread.
+     *
+     * @param block block to get the containing chunk from
+     * @param cb callback to receive the chunk when it is loaded, or
+     *     {@code null} if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default void getChunkAtAsync(Block block, Consumer<? super @Nullable Chunk> cb) {
+        getChunkAtAsync(block.getX() >> 4, block.getZ() >> 4, true, cb);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded containing the given {@link Block}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread.
+     *
+     * @param block block to get the containing chunk from
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @param cb callback to receive the chunk when it is loaded, or
+     *     {@code null} if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default void getChunkAtAsync(Block block, boolean gen, Consumer<? super @Nullable Chunk> cb) {
+        getChunkAtAsync(block.getX() >> 4, block.getZ() >> 4, gen, cb);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded containing the given {@link Block}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param block block to get the containing chunk from
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsync(Block block) {
+        return getChunkAtAsync(block.getX() >> 4, block.getZ() >> 4, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded containing the given {@link Block}.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param block block to get the containing chunk from
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsync(Block block, boolean gen) {
+        return getChunkAtAsync(block.getX() >> 4, block.getZ() >> 4, gen);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded containing the given {@link Block}.
+     * <p>
+     * The chunk may be prioritised to be loaded above other chunks in queue.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param block block to get the containing chunk from
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsyncUrgently(Block block) {
+        return getChunkAtAsync(block.getX() >> 4, block.getZ() >> 4, true, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded containing the given {@link Block}.
+     * <p>
+     * The chunk may be prioritised to be loaded above other chunks in queue.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param block block to get the containing chunk from
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsyncUrgently(Block block, boolean gen) {
+        return getChunkAtAsync(block.getX() >> 4, block.getZ() >> 4, gen, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given coordinates.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param cb callback to receive the chunk when it is loaded, or
+     *     {@code null} if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default void getChunkAtAsync(int x, int z, Consumer<? super @Nullable Chunk> cb) {
+        getChunkAtAsync(x, z, true, cb);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given coordinates.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @param cb callback to receive the chunk when it is loaded, or
+     *     {@code null} if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default void getChunkAtAsync(int x, int z, boolean gen, Consumer<? super @Nullable Chunk> cb) {
+        getChunkAtAsync(x, z, gen, false, cb);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given coordinates.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @param urgent if {@code true}, the chunk may be prioritised to be loaded
+     *     above other chunks in queue
+     * @param cb callback to receive the chunk when it is loaded, or
+     *     {@code null} if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    void getChunkAtAsync(int x, int z, boolean gen, boolean urgent, Consumer<? super @Nullable Chunk> cb);
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given coordinates.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsync(int x, int z) {
+        return getChunkAtAsync(x, z, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given coordinates.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsync(int x, int z, boolean gen) {
+        return getChunkAtAsync(x, z, gen, false);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given coordinates.
+     * <p>
+     * The chunk may be prioritised to be loaded above other chunks in queue.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsyncUrgently(int x, int z) {
+        return getChunkAtAsync(x, z, true, true);
+    }
+
+    /**
+     * Requests a {@link Chunk} to be loaded at the given coordinates.
+     * <p>
+     * This method makes no guarantee on how fast the chunk will load.
+     * <p>
+     * The future will always be completed on the main thread. Do not wait for it
+     * on the main thread, as it will never complete in that case.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param gen whether to generate the chunk if it doesn't exist
+     * @param urgent if {@code true}, the chunk may be prioritised to be loaded
+     *     above other chunks in queue
+     * @return a future that will be completed with the chunk, or {@code null}
+     *     if the chunk does not exist or could not be loaded
+     */
+    @PoseidonBackport
+    default CompletableFuture<@Nullable Chunk> getChunkAtAsync(int x, int z, boolean gen, boolean urgent) {
+        CompletableFuture<@Nullable Chunk> result = new CompletableFuture<>();
+        getChunkAtAsync(x, z, gen, urgent, result::complete);
+        return result;
+    }
+
+    /**
+     * Requests all chunks with X between {@code minX} and {@code maxX}, and Z
+     * between {@code minZ} and {@code maxZ} to be loaded.
+     * <p>
+     * This method makes no guarantee on how fast the chunks will load.
+     * <p>
+     * The callback will always be executed synchronously on the main thread
+     * when all requested chunks are loaded.
+     *
+     * @param minX minimum chunk X-coordinate
+     * @param minZ minimum chunk Z-coordinate
+     * @param maxX maximum chunk X-coordinate
+     * @param maxZ maximum chunk Z-coordinate
+     * @param urgent if {@code true}, the chunks may be prioritised to be loaded
+     *     above other chunks in queue
+     * @param cb callback to invoke when all chunks are loaded
+     */
+    @PoseidonBackport
+    void getChunksAtAsync(int minX, int minZ, int maxX, int maxZ, boolean urgent, Runnable cb);
+
+    /**
+     * Adds a plugin ticket for the specified chunk, loading the chunk if it is
+     * not already loaded.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param plugin plugin which owns the ticket
+     * @return {@code true} if a plugin ticket was added, {@code false} if the
+     *     ticket already exists for the plugin
+     * @throws IllegalStateException if the specified plugin is not enabled
+     * @see #removePluginChunkTicket(int, int, Plugin)
+     */
+    @PoseidonBackport
+    boolean addPluginChunkTicket(int x, int z, Plugin plugin);
+
+    /**
+     * Removes the specified plugin's ticket for the specified chunk.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @param plugin plugin which owns the ticket
+     * @return {@code true} if the plugin ticket was removed, {@code false} if
+     *     there is no plugin ticket for the chunk
+     * @see #addPluginChunkTicket(int, int, Plugin)
+     */
+    @PoseidonBackport
+    boolean removePluginChunkTicket(int x, int z, Plugin plugin);
+
+    /**
+     * Removes all plugin tickets for the specified plugin.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @param plugin plugin to remove the tickets of
+     * @see #addPluginChunkTicket(int, int, Plugin)
+     * @see #removePluginChunkTicket(int, int, Plugin)
+     */
+    @PoseidonBackport
+    void removePluginChunkTickets(Plugin plugin);
+
+    /**
+     * Retrieves a collection specifying which plugins have tickets for the
+     * specified chunk. This collection is not updated when plugin tickets are
+     * added or removed to the chunk.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @param x chunk X-coordinate
+     * @param z chunk Z-coordinate
+     * @return unmodifiable collection containing which plugins have tickets for
+     *     the chunk
+     * @see #addPluginChunkTicket(int, int, Plugin)
+     * @see #removePluginChunkTicket(int, int, Plugin)
+     */
+    @PoseidonBackport
+    Collection<Plugin> getPluginChunkTickets(int x, int z);
+
+    /**
+     * Returns a map of which plugins have tickets for what chunks. The returned
+     * map is not updated when plugin tickets are added or removed to chunks. If
+     * a plugin has no tickets, it will be absent from the map.
+     * <p>
+     * A plugin ticket will prevent a chunk from unloading until it is
+     * explicitly removed. A plugin instance may only have one ticket per chunk,
+     * but each chunk can have multiple plugin tickets.
+     *
+     * @return unmodifiable map containing which plugins have tickets for what
+     *     chunks
+     * @see #addPluginChunkTicket(int, int, Plugin)
+     * @see #removePluginChunkTicket(int, int, Plugin)
+     */
+    @PoseidonBackport
+    Map<Plugin, Collection<Chunk>> getPluginChunkTickets();
+    // Poseidon end
 
     /**
      * Checks if the specified {@link Chunk} is loaded
