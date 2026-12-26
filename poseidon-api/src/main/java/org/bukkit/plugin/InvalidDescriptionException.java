@@ -35,7 +35,7 @@ public class InvalidDescriptionException extends Exception {
      * @param throwable Exception that triggered this Exception
      */
     public InvalidDescriptionException(final @Nullable Throwable throwable, final String message) {
-        this.cause = null;
+        this.cause = throwable; // Poseidon - fix cause being discarded
         this.message = message;
     }
 

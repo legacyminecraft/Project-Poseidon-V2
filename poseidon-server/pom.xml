@@ -145,6 +145,26 @@
                 </executions>
             </plugin>
             <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>${build-helper-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>server.specVersion</name>
+                            <value>${project.version}</value>
+                            <regex>^(\d+\.\d+\.\d+).*$</regex>
+                            <replacement>$1</replacement>
+                            <failIfNoMatch>true</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven-compiler-plugin.version}</version>
@@ -224,7 +244,7 @@
                             <Implementation-Version>${project.version}</Implementation-Version>
                             <Implementation-Vendor>${server.vendor}</Implementation-Vendor>
                             <Specification-Title>${server.brand}</Specification-Title>
-                            <Specification-Version>${project.version}</Specification-Version>
+                            <Specification-Version>${server.specVersion}</Specification-Version>
                             <Specification-Vendor>${server.vendor}</Specification-Vendor>
                             <Sealed>true</Sealed>
                         </manifestEntries>

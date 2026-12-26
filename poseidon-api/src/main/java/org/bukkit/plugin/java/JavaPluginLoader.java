@@ -2,6 +2,7 @@ package org.bukkit.plugin.java;
 
 import com.google.common.base.Preconditions;
 import com.legacyminecraft.poseidon.PoseidonBackport;
+import com.legacyminecraft.poseidon.version.ApiVersion;
 import org.bukkit.Server;
 import org.bukkit.event.CustomEventListener;
 import org.bukkit.event.Event;
@@ -187,7 +188,7 @@ public class JavaPluginLoader implements PluginLoader {
             ));
         } else if (oldDataFolder.isDirectory() && !dataFolder.exists()) {
             if (!oldDataFolder.renameTo(dataFolder)) {
-                throw new InvalidPluginException(new Exception("Unable to rename old data folder: '" + oldDataFolder + "' to: '" + dataFolder + "'"));
+                throw new InvalidPluginException("Unable to rename old data folder: '" + oldDataFolder + "' to: '" + dataFolder + "'"); // Poseidon - use message constructor
             }
             this.server.getLogger().log(Level.INFO, String.format(
                 "While loading %s (%s) renamed data folder: '%s' to '%s'",
@@ -199,12 +200,14 @@ public class JavaPluginLoader implements PluginLoader {
         }
 
         if (dataFolder.exists() && !dataFolder.isDirectory()) {
-            throw new InvalidPluginException(new Exception(String.format(
+            // Poseidon start - use message constructor
+            throw new InvalidPluginException(String.format(
                 "Projected datafolder: '%s' for %s (%s) exists and is not a directory",
                 dataFolder,
                 description.getName(),
                 file
-            )));
+            ));
+            // Poseidon end
         }
 
         // Poseidon start - immutable list
@@ -254,6 +257,28 @@ public class JavaPluginLoader implements PluginLoader {
                 }
             }
         }
+
+        // Poseidon start - check plugin API version against server API version
+        ApiVersion apiVersion = description.getApiVersion();
+        if (apiVersion != null) {
+            if (!apiVersion.hasSameMajorVersion(ApiVersion.current())) {
+                throw new InvalidPluginException(String.format(
+                    "Plugin %s was made for API version %s, which is incompatible with the server's API version %s",
+                    description.getName(),
+                    apiVersion,
+                    ApiVersion.current()
+                ));
+            }
+            if (apiVersion.isNewerThan(ApiVersion.current())) {
+                throw new InvalidPluginException(String.format(
+                    "Plugin %s requires API version %s, but the server only supports API version %s",
+                    description.getName(),
+                    apiVersion,
+                    ApiVersion.current()
+                ));
+            }
+        }
+        // Poseidon end
 
         PluginClassLoader loader = null;
 

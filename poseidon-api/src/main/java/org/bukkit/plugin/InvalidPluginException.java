@@ -18,6 +18,18 @@ public class InvalidPluginException extends Exception {
         this.cause = throwable;
     }
 
+    // Poseidon start
+    /**
+     * Constructs a new InvalidPluginException with the given message
+     *
+     * @param message Message describing why the plugin is invalid
+     */
+    public InvalidPluginException(String message) {
+        super(message);
+        this.cause = null;
+    }
+    // Poseidon end
+
     /**
      * Constructs a new InvalidPluginException
      */

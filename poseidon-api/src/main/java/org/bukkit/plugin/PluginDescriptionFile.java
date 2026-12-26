@@ -1,6 +1,7 @@
 package org.bukkit.plugin;
 
 import com.legacyminecraft.poseidon.PoseidonBackport;
+import com.legacyminecraft.poseidon.version.ApiVersion;
 import org.bukkit.Bukkit;
 import org.bukkit.permissions.Permission;
 import org.jspecify.annotations.Nullable;
@@ -29,6 +30,7 @@ public final class PluginDescriptionFile {
     private List<String> softDepend = List.of(); // Poseidon - ArrayList -> List
     private List<String> loadBefore = List.of(); // Poseidon
     private String version = null;
+    private @Nullable ApiVersion apiVersion = null; // Poseidon
     private @Nullable Object commands = null;
     private @Nullable String description = null;
     private @Nullable String prefix = null; // Poseidon
@@ -140,6 +142,18 @@ public final class PluginDescriptionFile {
     public @Nullable String getDescription() {
         return this.description;
     }
+
+    // Poseidon start - add API version field
+    /**
+     * Returns the API version of Poseidon this plugin was implemented against,
+     * or null if not specified
+     *
+     * @return the API version
+     */
+    public @Nullable ApiVersion getApiVersion() {
+        return this.apiVersion;
+    }
+    // Poseidon end
 
     // Poseidon start
     /**
@@ -268,6 +282,14 @@ public final class PluginDescriptionFile {
         }
 
         // Poseidon start
+        if (map.containsKey("api-version")) {
+            try {
+                this.apiVersion = ApiVersion.parseString((String) map.get("api-version"));
+            } catch (Exception ex) {
+                throw new InvalidDescriptionException(ex, "invalid api-version");
+            }
+        }
+
         if (map.containsKey("prefix")) {
             try {
                 this.prefix = (String) map.get("prefix");
@@ -348,6 +370,9 @@ public final class PluginDescriptionFile {
             map.put("description", this.description);
         }
         // Poseidon start
+        if (this.apiVersion != null) {
+            map.put("api-version", this.apiVersion.toString());
+        }
         if (this.prefix != null) {
             map.put("prefix", this.prefix);
         }
