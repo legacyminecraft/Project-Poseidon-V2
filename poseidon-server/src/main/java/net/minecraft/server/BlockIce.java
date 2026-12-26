@@ -14,6 +14,12 @@ public class BlockIce extends BlockBreakable {
 
     public void a(World world, EntityHuman entityhuman, int i, int j, int k, int l) {
         super.a(world, entityhuman, i, j, k, l);
+        // Poseidon start - extract method for Block#breakNaturally
+        turnIntoWater(world, i, j, k);
+    }
+
+    public void turnIntoWater(World world, int i, int j, int k) {
+        // Poseidon end
         Material material = world.getMaterial(i, j - 1, k);
 
         if (material.isSolid() || material.isLiquid()) {

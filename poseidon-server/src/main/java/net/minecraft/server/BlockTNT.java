@@ -1,5 +1,8 @@
 package net.minecraft.server;
 
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 import java.util.Random;
 
 public class BlockTNT extends Block {
@@ -37,6 +40,13 @@ public class BlockTNT extends Block {
         entitytntprimed.fuseTicks = world.random.nextInt(entitytntprimed.fuseTicks / 4) + entitytntprimed.fuseTicks / 8;
         world.addEntity(entitytntprimed);
     }
+
+    // Poseidon start - backport Block#getDrops
+    @Override
+    public List<ItemStack> getDrops(World world, int i, int j, int k, int l, @Nullable ItemStack tool) {
+        return (l & 1) == 0 ? List.of(new ItemStack(Block.TNT)) : List.of(); // Primed instead of dropped if the bit is set
+    }
+    // Poseidon end
 
     public void postBreak(World world, int i, int j, int k, int l) {
         if (!world.isStatic) {

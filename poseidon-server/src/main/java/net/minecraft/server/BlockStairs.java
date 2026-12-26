@@ -123,6 +123,13 @@ public class BlockStairs extends Block {
         this.a.dropNaturally(world, i, j, k, l, f);
     }
 
+    // Poseidon start - backport Block#getDrops
+    @Override
+    public List<ItemStack> getDrops(World world, int i, int j, int k, int l, @Nullable ItemStack tool) {
+        return this.a.getDrops(world, i, j, k, l, tool);
+    }
+    // Poseidon end
+
     public void b(World world, int i, int j, int k, Entity entity) {
         this.a.b(world, i, j, k, entity);
     }

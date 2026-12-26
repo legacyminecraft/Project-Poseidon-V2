@@ -2,7 +2,9 @@ package net.minecraft.server;
 
 import org.bukkit.craftbukkit.block.CraftBlockState;
 import org.bukkit.event.block.BlockGrowEvent;
+import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Random;
 
 public class BlockCrops extends BlockFlower {
@@ -114,6 +116,21 @@ public class BlockCrops extends BlockFlower {
             }
         }
     }
+
+    // Poseidon start - backport Block#getDrops
+    @Override
+    public List<ItemStack> getDrops(World world, int i, int j, int k, int l, @Nullable ItemStack tool) {
+        List<ItemStack> drops = super.getDrops(world, i, j, k, l, tool);
+
+        for (int n = 0; n < 3; ++n) {
+            if (world.random.nextInt(15) <= l) {
+                drops.add(new ItemStack(Item.SEEDS));
+            }
+        }
+
+        return drops;
+    }
+    // Poseidon end
 
     public int a(int i, Random random) {
         return i == 7 ? Item.WHEAT.id : -1;

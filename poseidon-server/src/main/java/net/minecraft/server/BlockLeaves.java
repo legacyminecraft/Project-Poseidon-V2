@@ -1,7 +1,9 @@
 package net.minecraft.server;
 
 import org.bukkit.event.block.LeavesDecayEvent;
+import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Random;
 
 public class BlockLeaves extends BlockLeavesBase {
@@ -146,6 +148,17 @@ public class BlockLeaves extends BlockLeavesBase {
             super.a(world, entityhuman, i, j, k, l);
         }
     }
+
+    // Poseidon start - backport Block#getDrops
+    @Override
+    public List<ItemStack> getDrops(World world, int i, int j, int k, int l, @Nullable ItemStack tool) {
+        if (tool != null && tool.id == Item.SHEARS.id) {
+            return List.of(new ItemStack(Block.LEAVES.id, 1, l & 3));
+        }
+
+        return super.getDrops(world, i, j, k, l, tool);
+    }
+    // Poseidon end
 
     protected int a_(int i) {
         return i & 3;

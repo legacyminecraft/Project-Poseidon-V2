@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -308,6 +309,23 @@ public class Block {
             }
         }
     }
+
+    // Poseidon start - backport Block#getDrops
+    public List<ItemStack> getDrops(World world, int i, int j, int k, int l, @Nullable ItemStack tool) {
+        List<ItemStack> drops = new ArrayList<>();
+        int count = a(world.random);
+
+        for (int n = 0; n < count; ++n) {
+            int itemId = a(l, world.random);
+
+            if (itemId > 0) {
+                drops.add(new ItemStack(itemId, 1, a_(l)));
+            }
+        }
+
+        return drops;
+    }
+    // Poseidon end
 
     protected void a(World world, int i, int j, int k, ItemStack itemstack) {
         if (!world.isStatic) {

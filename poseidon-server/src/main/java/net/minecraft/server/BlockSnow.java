@@ -3,6 +3,7 @@ package net.minecraft.server;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Random;
 
 public class BlockSnow extends Block {
@@ -67,6 +68,13 @@ public class BlockSnow extends Block {
         world.setTypeId(i, j, k, 0);
         entityhuman.a(StatisticList.C[this.id], 1);
     }
+
+    // Poseidon start - backport Block#getDrops
+    @Override
+    public List<ItemStack> getDrops(World world, int i, int j, int k, int l, @Nullable ItemStack tool) {
+        return List.of(new ItemStack(Item.SNOW_BALL));
+    }
+    // Poseidon end
 
     public int a(int i, Random random) {
         return Item.SNOW_BALL.id;

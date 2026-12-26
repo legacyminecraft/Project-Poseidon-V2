@@ -1,10 +1,14 @@
 package org.bukkit.block;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Collection;
 
 /**
  * Represents a block. This is a live object, and only one Block may exist for
@@ -279,4 +283,86 @@ public interface Block {
      * @return reaction
      */
     @Nullable PistonMoveReaction getPistonMoveReaction();
+
+    // Poseidon start - backport Block#breakNaturally and Block#getDrops
+    /**
+     * Breaks the block and spawns items as if a player had broken it,
+     * regardless of the tool.
+     *
+     * @return {@code true} if the block was destroyed
+     */
+    @PoseidonBackport
+    boolean breakNaturally();
+
+    /**
+     * Breaks the block and spawns items as if a player had broken it with a
+     * specific tool.
+     * <p>
+     * If the block cannot be harvested with the given tool, it is still
+     * removed, but nothing is dropped and {@code false} is returned.
+     *
+     * @param tool the tool or item in hand used for digging, or {@code null} to
+     *     ignore the tool requirement of the block
+     * @return {@code true} if the block was destroyed and could be harvested
+     *     with the tool
+     */
+    @PoseidonBackport
+    boolean breakNaturally(@Nullable ItemStack tool);
+
+    /**
+     * Breaks the block and spawns items as if a player had broken it,
+     * regardless of the tool.
+     *
+     * @param triggerEffect whether to play the block break particles and sound
+     * @return {@code true} if the block was destroyed
+     */
+    @PoseidonBackport
+    boolean breakNaturally(boolean triggerEffect);
+
+    /**
+     * Breaks the block and spawns items as if a player had broken it with a
+     * specific tool.
+     * <p>
+     * If the block cannot be harvested with the given tool, it is still
+     * removed, but nothing is dropped and {@code false} is returned.
+     * The effect is not played in this case either.
+     *
+     * @param tool the tool or item in hand used for digging, or {@code null} to
+     *     ignore the tool requirement of the block
+     * @param triggerEffect whether to play the block break particles and sound
+     * @return {@code true} if the block was destroyed and could be harvested
+     *     with the tool
+     */
+    @PoseidonBackport
+    boolean breakNaturally(@Nullable ItemStack tool, boolean triggerEffect);
+
+    /**
+     * Returns a list of items which could drop by destroying this block,
+     * regardless of the tool.
+     * <p>
+     * The items are not guaranteed to be consistent across multiple calls to
+     * this method, as drops can be random. The contents of containers are not
+     * included.
+     *
+     * @return a list of dropped items for this block
+     */
+    @PoseidonBackport
+    Collection<ItemStack> getDrops();
+
+    /**
+     * Returns a list of items which could drop by destroying this block with a
+     * specific tool.
+     * <p>
+     * The items are not guaranteed to be consistent across multiple calls to
+     * this method, as drops can be random. The contents of containers are not
+     * included.
+     *
+     * @param tool the tool or item in hand used for digging, or {@code null} to
+     *     ignore the tool requirement of the block
+     * @return a list of dropped items for this block, empty if it cannot be
+     *     harvested with the tool
+     */
+    @PoseidonBackport
+    Collection<ItemStack> getDrops(@Nullable ItemStack tool);
+    // Poseidon end
 }

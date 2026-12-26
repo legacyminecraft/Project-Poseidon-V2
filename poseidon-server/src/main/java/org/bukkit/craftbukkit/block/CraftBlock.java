@@ -1,8 +1,13 @@
 package org.bukkit.craftbukkit.block;
 
 import net.minecraft.server.BiomeBase;
+import net.minecraft.server.BlockFire;
+import net.minecraft.server.BlockIce;
 import net.minecraft.server.BlockRedstoneWire;
+import net.minecraft.server.BlockTNT;
+import net.minecraft.server.Item;
 import org.bukkit.Chunk;
+import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -12,8 +17,13 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.PistonMoveReaction;
 import org.bukkit.craftbukkit.CraftChunk;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BlockVector;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 public class CraftBlock implements Block {
     private final CraftChunk chunk;
@@ -311,4 +321,96 @@ public class CraftBlock implements Block {
         return PistonMoveReaction.getById(net.minecraft.server.Block.byId[this.getTypeId()].material.j());
 
     }
+
+    // Poseidon start - backport Block#breakNaturally and Block#getDrops
+    @Override
+    public boolean breakNaturally() {
+        return breakNaturally(null, false);
+    }
+
+    @Override
+    public boolean breakNaturally(@Nullable ItemStack tool) {
+        return breakNaturally(tool, false);
+    }
+
+    @Override
+    public boolean breakNaturally(boolean triggerEffect) {
+        return breakNaturally(null, triggerEffect);
+    }
+
+    @Override
+    public boolean breakNaturally(@Nullable ItemStack tool, boolean triggerEffect) {
+        net.minecraft.server.World world = this.chunk.getHandle().world;
+        net.minecraft.server.Block block = net.minecraft.server.Block.byId[getTypeId()];
+        if (block == null) {
+            return false;
+        }
+
+        int data = getData();
+        boolean harvestable = canHarvest(block, tool);
+        // Must be computed before removing the block, as moving pistons need their tile entity
+        Collection<ItemStack> drops = getDrops(tool);
+
+        if (harvestable && triggerEffect) {
+            if (block instanceof BlockFire) {
+                world.e(Effect.EXTINGUISH.getId(), this.x, this.y, this.z, 0);
+            } else {
+                world.e(Effect.STEP_SOUND.getId(), this.x, this.y, this.z, block.id + data * 256);
+            }
+        }
+
+        if (!world.setTypeId(this.x, this.y, this.z, 0)) {
+            return false;
+        }
+        block.postBreak(world, this.x, this.y, this.z, data);
+
+        if (!harvestable) {
+            return false;
+        }
+
+        // TNT is already dropped or primed by postBreak
+        if (!(block instanceof BlockTNT)) {
+            for (ItemStack drop : drops) {
+                getWorld().dropItemNaturally(getLocation(), drop);
+            }
+        }
+        if (block instanceof BlockIce ice) {
+            ice.turnIntoWater(world, this.x, this.y, this.z);
+        }
+        return true;
+    }
+
+    @Override
+    public Collection<ItemStack> getDrops() {
+        return getDrops(null);
+    }
+
+    @Override
+    public Collection<ItemStack> getDrops(@Nullable ItemStack tool) {
+        List<ItemStack> drops = new ArrayList<>();
+        net.minecraft.server.Block block = net.minecraft.server.Block.byId[getTypeId()];
+        if (block == null || !canHarvest(block, tool)) {
+            return drops;
+        }
+
+        net.minecraft.server.ItemStack nmsTool = tool != null
+                ? new net.minecraft.server.ItemStack(tool.getTypeId(), tool.getAmount(), tool.getDurability())
+                : null;
+        for (net.minecraft.server.ItemStack drop : block.getDrops(this.chunk.getHandle().world, this.x, this.y, this.z, getData(), nmsTool)) {
+            drops.add(new ItemStack(drop.id, drop.count, (short) drop.damage));
+        }
+        return drops;
+    }
+
+    // Based on InventoryPlayer#b(Block)
+    private static boolean canHarvest(net.minecraft.server.Block block, @Nullable ItemStack tool) {
+        if (tool == null || block.material.i()) {
+            return true;
+        }
+
+        int id = tool.getTypeId();
+        Item item = id > 0 && id < Item.byId.length ? Item.byId[id] : null;
+        return item != null && item.a(block);
+    }
+    // Poseidon end
 }
