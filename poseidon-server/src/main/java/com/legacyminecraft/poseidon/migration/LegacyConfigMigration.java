@@ -4,10 +4,10 @@ import com.legacyminecraft.poseidon.config.PoseidonConfigurations;
 import com.legacyminecraft.poseidon.config.PoseidonGlobalConfig;
 import com.legacyminecraft.poseidon.config.PoseidonWorldConfig;
 import com.legacyminecraft.poseidon.config.type.Duration;
+import org.geysermc.configurate.yaml.YamlConfigurationLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.configurate.ConfigurationNode;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

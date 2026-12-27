@@ -6,11 +6,11 @@ import com.legacyminecraft.poseidon.config.constraint.Positive;
 import com.legacyminecraft.poseidon.config.constraint.PositiveOrZero;
 import com.legacyminecraft.poseidon.config.type.Duration;
 import com.legacyminecraft.poseidon.config.type.InetAddressSerializer;
+import org.geysermc.configurate.yaml.NodeStyle;
+import org.geysermc.configurate.yaml.YamlConfigurationLoader;
 import org.spongepowered.configurate.loader.HeaderMode;
 import org.spongepowered.configurate.objectmapping.ObjectMapper;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
-import org.spongepowered.configurate.yaml.NodeStyle;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.util.function.Consumer;
 

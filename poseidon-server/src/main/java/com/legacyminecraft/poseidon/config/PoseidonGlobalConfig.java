@@ -7,13 +7,13 @@ import com.legacyminecraft.poseidon.config.constraint.PositiveOrZero;
 import com.legacyminecraft.poseidon.config.transformation.global.GlobalConfigTransformations;
 import com.legacyminecraft.poseidon.config.type.Duration;
 import org.bukkit.ChatColor;
+import org.geysermc.configurate.yaml.YamlConfigurationLoader;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.event.Level;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.PostProcess;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.net.InetAddress;
 import java.nio.file.Files;
