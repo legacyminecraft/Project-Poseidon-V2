@@ -2336,7 +2336,7 @@ public class World implements IBlockAccess {
         int j1 = this.getTypeId(j, k, l);
         Block block = Block.byId[j1];
         Block block1 = Block.byId[i];
-        AxisAlignedBB axisalignedbb = block1.e(this, j, k, l);
+        AxisAlignedBB axisalignedbb = block1.getPlacementBox(this, j, k, l); // Poseidon - fix stair placement
 
         if (flag) {
             axisalignedbb = null;

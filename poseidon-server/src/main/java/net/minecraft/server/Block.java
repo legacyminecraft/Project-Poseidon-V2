@@ -251,6 +251,12 @@ public class Block {
         return AxisAlignedBB.b((double) i + this.minX, (double) j + this.minY, (double) k + this.minZ, (double) i + this.maxX, (double) j + this.maxY, (double) k + this.maxZ);
     }
 
+    // Poseidon start - fix stair placement
+    public @Nullable AxisAlignedBB getPlacementBox(World world, int i, int j, int k) {
+        return e(world, i, j, k);
+    }
+    // Poseidon end
+
     public boolean a() {
         return true;
     }
