@@ -33,6 +33,11 @@ public class BlockTorch extends Block {
 
     public void postPlace(World world, int i, int j, int k, int l) {
         int i1 = world.getData(i, j, k);
+        // Poseidon start - run on-place side effects after BlockPlaceEvent
+        if (i1 == 0 && world.getTypeId(i, j, k) == this.id) {
+            i1 = getAttachedData(world, i, j, k);
+        }
+        // Poseidon end
 
         if (l == 1 && this.g(world, i, j - 1, k)) {
             i1 = 5;
@@ -65,20 +70,37 @@ public class BlockTorch extends Block {
     }
 
     public void c(World world, int i, int j, int k) {
-        if (world.e(i - 1, j, k)) {
-            world.setData(i, j, k, 1);
-        } else if (world.e(i + 1, j, k)) {
-            world.setData(i, j, k, 2);
-        } else if (world.e(i, j, k - 1)) {
-            world.setData(i, j, k, 3);
-        } else if (world.e(i, j, k + 1)) {
-            world.setData(i, j, k, 4);
-        } else if (this.g(world, i, j - 1, k)) {
-            world.setData(i, j, k, 5);
+        // Poseidon start - run on-place side effects after BlockPlaceEvent
+        int attachedData = getAttachedData(world, i, j, k);
+        if (attachedData != 0) {
+            world.setData(i, j, k, attachedData);
         }
+        // Poseidon end
 
         this.h(world, i, j, k);
     }
+
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    private int getAttachedData(World world, int i, int j, int k) {
+        if (world.e(i - 1, j, k)) {
+            return 1;
+        } else if (world.e(i + 1, j, k)) {
+            return 2;
+        } else if (world.e(i, j, k - 1)) {
+            return 3;
+        } else if (world.e(i, j, k + 1)) {
+            return 4;
+        } else if (g(world, i, j - 1, k)) {
+            return 5;
+        }
+        return 0;
+    }
+
+    // The on-place callback would override the direction set by postPlace
+    public void finishPlace(World world, int i, int j, int k) {
+        h(world, i, j, k);
+    }
+    // Poseidon end
 
     public void doPhysics(World world, int i, int j, int k, int l) {
         if (this.h(world, i, j, k)) {

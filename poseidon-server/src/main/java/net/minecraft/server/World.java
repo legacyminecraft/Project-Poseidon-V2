@@ -13,6 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.block.CraftBlockState;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.event.block.BlockCanBuildEvent;
 import org.bukkit.event.block.BlockFormEvent;
@@ -58,6 +59,7 @@ public class World implements IBlockAccess {
     protected int m = 0;
     public int n = 0;
     public boolean suppressPhysics = false;
+    public boolean suppressOnPlace = false; // Poseidon - run on-place side effects after BlockPlaceEvent
     private long I = System.currentTimeMillis();
     protected int p = 40;
     public int spawnMonsters;
@@ -351,6 +353,64 @@ public class World implements IBlockAccess {
             return false;
         }
     }
+
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    public boolean placeBlock(int i, int j, int k, int id, int data) {
+        boolean oldSuppressPhysics = this.suppressPhysics;
+        boolean oldSuppressOnPlace = this.suppressOnPlace;
+        this.suppressPhysics = true;
+        this.suppressOnPlace = true;
+        try {
+            boolean placed = setRawTypeIdAndData(i, j, k, id, data);
+            this.suppressOnPlace = oldSuppressOnPlace;
+            if (placed && !Block.byId[id].defersOnPlace()) {
+                Block.byId[id].c(this, i, j, k);
+            }
+            return placed;
+        } finally {
+            this.suppressPhysics = oldSuppressPhysics;
+            this.suppressOnPlace = oldSuppressOnPlace;
+        }
+    }
+
+    public boolean placeBlock(int i, int j, int k, int id, int data, int face, EntityLiving entityliving) {
+        boolean oldSuppressPhysics = this.suppressPhysics;
+        this.suppressPhysics = true;
+        try {
+            boolean placed = placeBlock(i, j, k, id, data);
+            if (placed && getTypeId(i, j, k) == id) {
+                Block.byId[id].postPlace(this, i, j, k, face);
+                Block.byId[id].postPlace(this, i, j, k, entityliving);
+            }
+            return placed;
+        } finally {
+            this.suppressPhysics = oldSuppressPhysics;
+        }
+    }
+
+    public void finishPlaceBlock(int i, int j, int k, int id) {
+        if (getTypeId(i, j, k) == id) {
+            Block.byId[id].finishPlace(this, i, j, k);
+        }
+    }
+
+    public void undoPlaceBlock(CraftBlockState replaced) {
+        int i = replaced.getX();
+        int j = replaced.getY();
+        int k = replaced.getZ();
+        boolean oldSuppressPhysics = this.suppressPhysics;
+        boolean oldSuppressOnPlace = this.suppressOnPlace;
+        this.suppressPhysics = true;
+        this.suppressOnPlace = true;
+        try {
+            setRawTypeIdAndData(i, j, k, replaced.getTypeId(), replaced.getRawData());
+        } finally {
+            this.suppressPhysics = oldSuppressPhysics;
+            this.suppressOnPlace = oldSuppressOnPlace;
+        }
+        notify(i, j, k);
+    }
+    // Poseidon end
 
     public Material getMaterial(int i, int j, int k) {
         int l = this.getTypeId(i, j, k);

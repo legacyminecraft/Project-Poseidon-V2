@@ -80,69 +80,36 @@ public class ItemBlock extends Item {
             * Whenever the call to 'world.setTypeIdAndData' changes we need to figure out again what to
             * replace this with.
             */
-
-            boolean placed;
-            // Ignore physic at first when the player try to place the block
-            world.suppressPhysics = true;
-            try {
-                placed = world.setRawTypeIdAndData(i, j, k, this.id, this.filterData(itemstack.getData())); // <-- world.setTypeIdAndData does this to place the block
-            } finally {
-                // Always set the physic back
-                world.suppressPhysics = false;
-            }
-            if (placed) {
+            if (world.placeBlock(i, j, k, this.id, this.filterData(itemstack.getData()), l, entityhuman)) { // <-- world.setTypeIdAndData does this to place the block // Poseidon - run on-place side effects after BlockPlaceEvent
+                int orientedData = world.getData(i, j, k); // Poseidon - fix postPlace piston glitches
                 BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, eventUseBlockBelow ? blockStateBelow : replacedBlockState, clickedX, clickedY, clickedZ, block);
 
                 if (event.isCancelled() || !event.canBuild()) {
+                    // Poseidon start - run on-place side effects after BlockPlaceEvent
+                    world.undoPlaceBlock(replacedBlockState);
                     if (blockStateBelow != null) { // Used for steps
-                        world.setRawTypeIdAndData(i, j, k, replacedBlockState.getTypeId(), replacedBlockState.getRawData());
-                        world.setRawTypeIdAndData(i, j - 1, k, blockStateBelow.getTypeId(), blockStateBelow.getRawData());
-                        world.notify(i, j, k);
-                        world.notify(i, j - 1, k);
-
-                    } else {
-
-                        if (this.id == Block.ICE.id) {
-                            // Ice will explode if we set straight to 0
-                            world.setRawTypeId(i, j, k, 20);
-                        }
-
-                        // Ignore physic at first when the player try to place the block
-                        world.suppressPhysics = true;
-                        try {
-                            world.setRawTypeIdAndData(i, j, k, replacedBlockState.getTypeId(), replacedBlockState.getRawData());
-                            world.notify(i, j, k);
-                        } finally {
-                            // Always set the physic back
-                            world.suppressPhysics = false;
-                        }
+                        world.undoPlaceBlock(blockStateBelow);
                     }
+                    // Poseidon end
                     return true;
 
                 }
-
-                // Redstone torches (id: 75, 76) and repeaters block (id: 93, 94) have their own applyPhysics methods (it doesn't rerun the block placement)
-                if (world.getTypeId(i, j, k) == this.id
-                        && (Block.byId[this.id] instanceof BlockRedstoneTorch
-                        || Block.byId[this.id] instanceof BlockDiode)) {
-                    Block.byId[this.id].c(world, i, j, k);
-                }
-
                 // CraftBukkit end
+
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                if (blockStateBelow != null && world.getTypeId(i, j - 1, k) != blockStateBelow.getTypeId()) {
+                    world.update(i, j - 1, k, world.getTypeId(i, j - 1, k)); // Steps were merged
+                }
+                // Poseidon end
 
                 // Poseidon start - fix postPlace piston glitches
                 if (world.getConfig().blocks.fixPistonPhysics) {
-                    if (world.getTypeId(i, j, k) == this.id) {
-                        Block.byId[this.id].postPlace(world, i, j, k, l);
-                        Block.byId[this.id].postPlace(world, i, j, k, entityhuman);
-                    }
+                    world.finishPlaceBlock(i, j, k, this.id);
                     world.update(i, j, k, this.id);
                 } else {
-                    // Poseidon end
-                    world.update(i, j, k, this.id);
-                    Block.byId[this.id].postPlace(world, i, j, k, l);
-                    Block.byId[this.id].postPlace(world, i, j, k, entityhuman);
+                    finishPlaceUnfixed(world, i, j, k, l, entityhuman, this.filterData(itemstack.getData()), orientedData);
                 }
+                // Poseidon end
 
                 world.makeSound((float) i + 0.5F, (float) j + 0.5F, (float) k + 0.5F, block.stepSound.getName(), (block.stepSound.getVolume1() + 1.0F) / 2.0F, block.stepSound.getVolume2() * 0.8F);
                 --itemstack.count;
@@ -153,6 +120,33 @@ public class ItemBlock extends Item {
             return false;
         }
     }
+
+    // Poseidon start - fix postPlace piston glitches
+    // Orients the block after updating its neighbours, even if they have moved or replaced it
+    private void finishPlaceUnfixed(World world, int i, int j, int k, int l, EntityHuman entityhuman, int initialData, int orientedData) {
+        Block block = Block.byId[this.id];
+
+        if (world.getTypeId(i, j, k) == this.id) {
+            if (orientedData != initialData) {
+                world.setRawData(i, j, k, initialData);
+            }
+            if (block.defersOnPlace()) {
+                block.c(world, i, j, k);
+            }
+        }
+
+        world.update(i, j, k, this.id);
+        block.postPlace(world, i, j, k, l);
+        block.postPlace(world, i, j, k, entityhuman);
+
+        // The direction of floor levers is random, keep the one that was visible during the event
+        if (block == Block.LEVER && orientedData >= 5 && world.getTypeId(i, j, k) == this.id && world.getData(i, j, k) >= 5) {
+            world.setRawData(i, j, k, orientedData);
+        }
+
+        block.postPlaceEffects(world, i, j, k);
+    }
+    // Poseidon end
 
     public @Nullable String a() {
         return Block.byId[this.id].l();

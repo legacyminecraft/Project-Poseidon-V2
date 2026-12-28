@@ -23,10 +23,12 @@ public class BlockStairs extends Block {
     }
 
     public @Nullable AxisAlignedBB e(World world, int i, int j, int k) {
-        if (world.getConfig().blocks.fixStairPlacement) { // Poseidon
-            return AxisAlignedBB.b(i, j, k, i + 1.0D, j + 0.5D, k + 1.0D); // Placement collision box (1 x 0.5 x 1)
+        // Poseidon start - fix stair placement
+        if (world.getConfig().blocks.fixStairPlacement) {
+            return AxisAlignedBB.b(i, j, k, i + 1.0D, j + 0.5D, k + 1.0D);
         }
-        return super.e(world, i, j, k); // 1 x 1 x 1 Box
+        // Poseidon end
+        return super.e(world, i, j, k);
     }
 
     public boolean a() {

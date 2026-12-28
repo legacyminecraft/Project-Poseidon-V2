@@ -302,7 +302,7 @@ public class Chunk {
             if (!this.world.getConfig().blocks.fixPistonPhysics) { // Poseidon - fix liquid piston transmutation
                 this.e.a(i, j, k, i1);
             }
-            if (l != 0) {
+            if (l != 0 && !this.world.suppressOnPlace) { // Poseidon - run on-place side effects after BlockPlaceEvent
                 Block.byId[l].c(this.world, l1, j, i2);
             }
 
@@ -346,7 +346,7 @@ public class Chunk {
             this.world.a(EnumSkyBlock.SKY, k1, j, l1, k1, j, l1);
             this.world.a(EnumSkyBlock.BLOCK, k1, j, l1, k1, j, l1);
             this.c(i, k);
-            if (l != 0 && !this.world.isStatic) {
+            if (l != 0 && !this.world.isStatic && !this.world.suppressOnPlace) { // Poseidon - run on-place side effects after BlockPlaceEvent
                 Block.byId[l].c(this.world, k1, j, l1);
             }
 

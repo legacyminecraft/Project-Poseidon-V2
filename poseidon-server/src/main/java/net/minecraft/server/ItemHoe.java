@@ -25,24 +25,20 @@ public class ItemHoe extends Item {
             if (!world.isStatic) {
                 CraftBlockState blockState = CraftBlockState.getBlockState(world, i, j, k); // CraftBukkit
 
-                // Ignore physic at first when the player try to place the block
-                world.suppressPhysics = true;
-                try {
-                    world.setTypeId(i, j, k, block.id);;
-                } finally {
-                    // Always set the physic back
-                    world.suppressPhysics = false;
-                }
+                world.placeBlock(i, j, k, block.id, 0); // Poseidon - run on-place side effects after BlockPlaceEvent
 
                 // CraftBukkit start - Hoes - blockface -1 for 'SELF'
                 BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, blockState, i, j, k, block);
 
                 if (event.isCancelled() || !event.canBuild()) {
-                    event.getBlockPlaced().setTypeIdAndData(blockState.getTypeId(), blockState.getRawData(), false);
+                    world.undoPlaceBlock(blockState); // Poseidon - run on-place side effects after BlockPlaceEvent
                     return false;
                 }
 
-                world.update(i, j, k, Block.SOIL.id); // Block update once placed
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                world.finishPlaceBlock(i, j, k, block.id);
+                world.update(i, j, k, block.id);
+                // Poseidon end
                 // CraftBukkit end
 
                 itemstack.damage(1, entityhuman);

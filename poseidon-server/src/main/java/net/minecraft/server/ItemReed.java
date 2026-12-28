@@ -62,30 +62,20 @@ public class ItemReed extends Item {
                  * Whenever the call to 'world.setTypeId' changes we need to figure out again what to
                  * replace this with.
                  */
-
-                boolean placed;
-                // Ignore physic at first when the player try to place the block
-                world.suppressPhysics = true;
-                try {
-                    placed = world.setRawTypeId(i, j, k, this.id); // <-- world.e does this to place the block
-                } finally {
-                    // Always set the physic back
-                    world.suppressPhysics = false;
-                }
-                if (placed) {
+                if (world.placeBlock(i, j, k, this.id, 0, l, entityhuman)) { // <-- world.e does this to place the block // Poseidon - run on-place side effects after BlockPlaceEvent
                     BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, replacedBlockState, clickedX, clickedY, clickedZ, block);
 
                     if (event.isCancelled() || !event.canBuild()) {
                         // CraftBukkit - undo; this only has reed, repeater and pie blocks
-                        event.getBlockPlaced().setTypeIdAndData(replacedBlockState.getTypeId(), replacedBlockState.getRawData(), false);
+                        world.undoPlaceBlock(replacedBlockState); // Poseidon - run on-place side effects after BlockPlaceEvent
+
                         return true;
                     }
 
+                    world.finishPlaceBlock(i, j, k, this.id); // Poseidon - run on-place side effects after BlockPlaceEvent
                     world.update(i, j, k, this.id); // <-- world.setTypeId does this on success (tell the world)
                     // CraftBukkit end
 
-                    Block.byId[this.id].postPlace(world, i, j, k, l);
-                    Block.byId[this.id].postPlace(world, i, j, k, entityhuman);
                     world.makeSound((float) i + 0.5F, (float) j + 0.5F, (float) k + 0.5F, block.stepSound.getName(), (block.stepSound.getVolume1() + 1.0F) / 2.0F, block.stepSound.getVolume2() * 0.8F);
                     --itemstack.count;
                 }

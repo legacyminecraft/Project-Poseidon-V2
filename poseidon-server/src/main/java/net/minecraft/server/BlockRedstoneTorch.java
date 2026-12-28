@@ -61,6 +61,12 @@ public class BlockRedstoneTorch extends BlockTorch {
         }
     }
 
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    public void finishPlace(World world, int i, int j, int k) {
+        c(world, i, j, k); // Unlike regular torches, this keeps an existing direction
+    }
+    // Poseidon end
+
     public void remove(World world, int i, int j, int k) {
         if (this.isOn) {
             world.applyPhysics(i, j - 1, k, this.id);

@@ -44,28 +44,27 @@ public class ItemSign extends Item {
             } else {
                 CraftBlockState blockState = CraftBlockState.getBlockState(world, i, j, k); // CraftBukkit
 
-                // Ignore physic at first when the player try to place the block
-                world.suppressPhysics = true;
-                try {
-                    if (l == 1) {
-                        world.setTypeIdAndData(i, j, k, Block.SIGN_POST.id, MathHelper.floor((double) ((entityhuman.yaw + 180.0F) * 16.0F / 360.0F) + 0.5D) & 15);
-                    } else {
-                        world.setTypeIdAndData(i, j, k, Block.WALL_SIGN.id, l);
-                    }
-                } finally {
-                    // Always set the physic back
-                    world.suppressPhysics = false;
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                if (l == 1) {
+                    world.placeBlock(i, j, k, Block.SIGN_POST.id, MathHelper.floor((double) ((entityhuman.yaw + 180.0F) * 16.0F / 360.0F) + 0.5D) & 15);
+                } else {
+                    world.placeBlock(i, j, k, Block.WALL_SIGN.id, l);
                 }
+                // Poseidon end
 
                 // CraftBukkit start - sign
                 BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, blockState, clickedX, clickedY, clickedZ, l == 1 ? Block.SIGN_POST : Block.WALL_SIGN);
 
                 if (event.isCancelled() || !event.canBuild()) {
-                    event.getBlockPlaced().setTypeIdAndData(blockState.getTypeId(), blockState.getRawData(), false);
+                    world.undoPlaceBlock(blockState); // Poseidon - run on-place side effects after BlockPlaceEvent
                     return false;
                 }
 
-                world.update(i, j, k, l == 1 ? Block.SIGN_POST.id : Block.WALL_SIGN.id); // Block update once placed
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                int placedId = l == 1 ? Block.SIGN_POST.id : Block.WALL_SIGN.id;
+                world.finishPlaceBlock(i, j, k, placedId);
+                world.update(i, j, k, placedId);
+                // Poseidon end
                 // CraftBukkit end
 
                 --itemstack.count;

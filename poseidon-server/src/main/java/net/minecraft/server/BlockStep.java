@@ -46,6 +46,13 @@ public class BlockStep extends Block {
         }
     }
 
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    // Plugins expect to see the merged double step during the event
+    public boolean defersOnPlace() {
+        return false;
+    }
+    // Poseidon end
+
     public int a(int i, Random random) {
         return Block.STEP.id;
     }

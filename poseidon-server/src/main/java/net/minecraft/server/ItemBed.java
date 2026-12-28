@@ -41,26 +41,30 @@ public class ItemBed extends Item {
             if (world.isEmpty(i, j, k) && world.isEmpty(i + b0, j, k + b1) && world.e(i, j - 1, k) && world.e(i + b0, j - 1, k + b1)) {
                 CraftBlockState blockState = CraftBlockState.getBlockState(world, i, j, k); // CraftBukkit
 
-                // Ignore physic at first when the player try to place the block
-                world.suppressPhysics = true;
-                try {
-                    world.setTypeIdAndData(i, j, k, blockbed.id, i1);
-                } finally {
-                    // Always set the physic back
-                    world.suppressPhysics = false;
-                }
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                CraftBlockState headState = CraftBlockState.getBlockState(world, i + b0, j, k + b1);
+                world.placeBlock(i, j, k, blockbed.id, i1);
+                world.placeBlock(i + b0, j, k + b1, blockbed.id, i1 + 8);
+                // Poseidon end
 
                 // CraftBukkit start - bed
                 BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, blockState, clickedX, clickedY, clickedZ, blockbed);
+
                 if (event.isCancelled() || !event.canBuild()) {
-                    event.getBlockPlaced().setTypeIdAndData(blockState.getTypeId(), blockState.getRawData(), false);
-                    world.notify(i + b0, j, k + b1); // Notify the client the bed head has been removed
+                    // Poseidon start - run on-place side effects after BlockPlaceEvent
+                    world.undoPlaceBlock(headState);
+                    world.undoPlaceBlock(blockState);
+                    // Poseidon end
                     return false;
                 }
                 // CraftBukkit end
 
-                world.setTypeIdAndData(i + b0, j, k + b1, blockbed.id, i1 + 8);
-                world.update(i, j, k, blockbed.id); // Block update once placed
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                world.finishPlaceBlock(i, j, k, blockbed.id);
+                world.finishPlaceBlock(i + b0, j, k + b1, blockbed.id);
+                world.update(i, j, k, blockbed.id);
+                world.update(i + b0, j, k + b1, blockbed.id);
+                // Poseidon end
                 --itemstack.count;
                 return true;
             } else {

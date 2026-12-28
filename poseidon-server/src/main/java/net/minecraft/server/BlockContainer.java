@@ -19,6 +19,13 @@ public abstract class BlockContainer extends Block {
         world.setTileEntity(i, j, k, this.a_());
     }
 
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    // Plugins may access the tile entity during the event
+    public boolean defersOnPlace() {
+        return false;
+    }
+    // Poseidon end
+
     public void remove(World world, int i, int j, int k) {
         super.remove(world, i, j, k);
         world.o(i, j, k);

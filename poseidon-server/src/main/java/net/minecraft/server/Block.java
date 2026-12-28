@@ -274,6 +274,22 @@ public class Block {
 
     public void c(World world, int i, int j, int k) {}
 
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    public boolean defersOnPlace() {
+        return true;
+    }
+
+    public void finishPlace(World world, int i, int j, int k) {
+        if (defersOnPlace()) {
+            c(world, i, j, k);
+        }
+        postPlaceEffects(world, i, j, k);
+    }
+
+    // Side effects that depend on the orientation set by postPlace
+    protected void postPlaceEffects(World world, int i, int j, int k) {}
+    // Poseidon end
+
     public void remove(World world, int i, int j, int k) {}
 
     public int a(Random random) {

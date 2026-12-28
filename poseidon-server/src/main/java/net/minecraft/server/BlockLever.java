@@ -55,13 +55,21 @@ public class BlockLever extends Block {
             i1 = 1;
         }
 
-        if (i1 == -1) {
-            this.g(world, i, j, k, world.getData(i, j, k));
-            world.setTypeId(i, j, k, 0);
-        } else {
+        // Poseidon start - run on-place side effects after BlockPlaceEvent
+        if (i1 != -1) {
             world.setData(i, j, k, i1 + j1);
         }
+        // Poseidon end
     }
+
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    protected void postPlaceEffects(World world, int i, int j, int k) {
+        if ((world.getData(i, j, k) & 7) == 0) { // Could not be attached to the clicked face
+            g(world, i, j, k, world.getData(i, j, k));
+            world.setTypeId(i, j, k, 0);
+        }
+    }
+    // Poseidon end
 
     public void doPhysics(World world, int i, int j, int k, int l) {
         if (this.g(world, i, j, k)) {

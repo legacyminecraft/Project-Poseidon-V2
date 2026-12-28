@@ -68,30 +68,30 @@ public class ItemDoor extends Item {
                 }
 
                 CraftBlockState blockState = CraftBlockState.getBlockState(world, i, j, k); // CraftBukkit
-
-                // Ignore physic at first when the player try to place the block
-                world.suppressPhysics = true;
-                try {
-                    world.setTypeIdAndData(i, j, k, block.id, i1);
-                } finally {
-                    // Always set the physic back
-                    world.suppressPhysics = false;
-                }
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                CraftBlockState upperState = CraftBlockState.getBlockState(world, i, j + 1, k);
+                world.placeBlock(i, j, k, block.id, i1);
+                world.placeBlock(i, j + 1, k, block.id, i1 + 8);
+                // Poseidon end
 
                 // CraftBukkit start
                 BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, blockState, i, j, k, block);
 
                 if (event.isCancelled() || !event.canBuild()) {
-                    event.getBlockPlaced().setTypeIdAndData(blockState.getTypeId(), blockState.getRawData(), false);
-                    world.notify(i, j + 1 ,k); // Notify the client the door head has been removed
+                    // Poseidon start - run on-place side effects after BlockPlaceEvent
+                    world.undoPlaceBlock(upperState);
+                    world.undoPlaceBlock(blockState);
+                    // Poseidon end
                     return false;
                 }
                 // CraftBukkit end
 
-                world.setTypeIdAndData(i, j + 1, k, block.id, i1 + 8);
-                world.update(i, j, k, block.id); // Block update once placed
-                world.applyPhysics(i, j, k, block.id);
-                world.applyPhysics(i, j + 1, k, block.id);
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                world.finishPlaceBlock(i, j, k, block.id);
+                world.finishPlaceBlock(i, j + 1, k, block.id);
+                world.update(i, j, k, block.id);
+                world.update(i, j + 1, k, block.id);
+                // Poseidon end
                 --itemstack.count;
                 return true;
             }
