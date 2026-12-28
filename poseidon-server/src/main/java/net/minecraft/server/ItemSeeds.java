@@ -22,15 +22,20 @@ public class ItemSeeds extends Item {
             if (i1 == Block.SOIL.id && world.isEmpty(i, j + 1, k)) {
                 CraftBlockState blockState = CraftBlockState.getBlockState(world, i, j + 1, k); // CraftBukkit
 
-                world.setTypeId(i, j + 1, k, this.id);
+                world.placeBlock(i, j + 1, k, this.id, 0); // Poseidon - run on-place side effects after BlockPlaceEvent
 
                 // CraftBukkit start - seeds
                 BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, blockState, i, j, k, this.id);
 
                 if (event.isCancelled() || !event.canBuild()) {
-                    event.getBlockPlaced().setTypeId(0);
+                    world.undoPlaceBlock(blockState); // Poseidon - run on-place side effects after BlockPlaceEvent
                     return false;
                 }
+
+                // Poseidon start - run on-place side effects after BlockPlaceEvent
+                world.finishPlaceBlock(i, j + 1, k, this.id);
+                world.update(i, j + 1, k, this.id);
+                // Poseidon end
                 // CraftBukkit end
 
                 --itemstack.count;

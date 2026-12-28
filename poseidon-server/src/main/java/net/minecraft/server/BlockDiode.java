@@ -110,12 +110,15 @@ public class BlockDiode extends Block {
         int l = ((MathHelper.floor((double) (entityliving.yaw * 4.0F / 360.0F) + 0.5D) & 3) + 2) % 4;
 
         world.setData(i, j, k, l);
-        boolean flag = this.f(world, i, j, k, l);
+    }
 
-        if (flag) {
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    protected void postPlaceEffects(World world, int i, int j, int k) {
+        if (f(world, i, j, k, world.getData(i, j, k))) {
             world.c(i, j, k, this.id, 1);
         }
     }
+    // Poseidon end
 
     public void c(World world, int i, int j, int k) {
         world.applyPhysics(i + 1, j, k, this.id);

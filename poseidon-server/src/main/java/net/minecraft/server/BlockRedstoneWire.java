@@ -115,10 +115,13 @@ public class BlockRedstoneWire extends Block {
         // CraftBukkit end
 
         if (k1 != l1) {
-            world.suppressPhysics = true;
-            world.setData(i, j, k, l1);
+            // Poseidon start - don't reset suppressPhysics if it was already set by the caller
+            // world.suppressPhysics = true;
+            world.setRawData(i, j, k, l1);
+            world.notify(i, j, k);
             world.b(i, j, k, i, j, k);
-            world.suppressPhysics = false;
+            // world.suppressPhysics = false;
+            // Poseidon end
 
             for (i2 = 0; i2 < 4; ++i2) {
                 j2 = i;

@@ -36,12 +36,20 @@ public class BlockPiston extends Block {
     public void postPlace(World world, int i, int j, int k, EntityLiving entityliving) {
         int l = c(world, i, j, k, (EntityHuman) entityliving);
 
-        world.setData(i, j, k, l);
-        if (!world.isStatic
-                && (!world.getConfig().blocks.fixPistonPhysics || !ignoreAllUpdates)) { // Poseidon - fix piston merge transmutation
-            this.g(world, i, j, k);
+        world.setData(i, j, k, l); // Poseidon - run on-place side effects after BlockPlaceEvent
+    }
+
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    public void finishPlace(World world, int i, int j, int k) {
+        postPlaceEffects(world, i, j, k); // The on-place callback would extend the piston a second time
+    }
+
+    protected void postPlaceEffects(World world, int i, int j, int k) {
+        if (!world.isStatic && (!world.getConfig().blocks.fixPistonPhysics || !ignoreAllUpdates)) {
+            g(world, i, j, k);
         }
     }
+    // Poseidon end
 
     public void doPhysics(World world, int i, int j, int k, int l) {
         if (!world.isStatic

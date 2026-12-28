@@ -46,16 +46,17 @@ public class ItemRedstone extends Item {
         if (Block.REDSTONE_WIRE.canPlace(world, i, j, k)) {
             CraftBlockState blockState = CraftBlockState.getBlockState(world, i, j, k); // CraftBukkit
 
-            world.setRawTypeId(i, j, k, Block.REDSTONE_WIRE.id); // CraftBukkit - We update after the event
+            world.placeBlock(i, j, k, Block.REDSTONE_WIRE.id, 0); // CraftBukkit - We update after the event // Poseidon - run on-place side effects after BlockPlaceEvent
 
             // CraftBukkit start - redstone
             BlockPlaceEvent event = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, blockState, clickedX, clickedY, clickedZ, Block.REDSTONE_WIRE);
 
             if (event.isCancelled() || !event.canBuild()) {
-                event.getBlockPlaced().setTypeIdAndData(blockState.getTypeId(), blockState.getRawData(), false);
+                world.undoPlaceBlock(blockState); // Poseidon - run on-place side effects after BlockPlaceEvent
                 return false;
             }
 
+            world.finishPlaceBlock(i, j, k, Block.REDSTONE_WIRE.id); // Poseidon - run on-place side effects after BlockPlaceEvent
             world.update( i, j, k, Block.REDSTONE_WIRE.id); // Must take place after BlockPlaceEvent, we need to update all other blocks.
             // CraftBukkit end
 

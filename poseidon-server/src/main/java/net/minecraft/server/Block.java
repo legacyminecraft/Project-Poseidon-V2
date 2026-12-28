@@ -251,6 +251,12 @@ public class Block {
         return AxisAlignedBB.b((double) i + this.minX, (double) j + this.minY, (double) k + this.minZ, (double) i + this.maxX, (double) j + this.maxY, (double) k + this.maxZ);
     }
 
+    // Poseidon start - fix stair placement
+    public @Nullable AxisAlignedBB getPlacementBox(World world, int i, int j, int k) {
+        return e(world, i, j, k);
+    }
+    // Poseidon end
+
     public boolean a() {
         return true;
     }
@@ -274,6 +280,22 @@ public class Block {
     }
 
     public void c(World world, int i, int j, int k) {}
+
+    // Poseidon start - run on-place side effects after BlockPlaceEvent
+    public boolean defersOnPlace() {
+        return true;
+    }
+
+    public void finishPlace(World world, int i, int j, int k) {
+        if (defersOnPlace()) {
+            c(world, i, j, k);
+        }
+        postPlaceEffects(world, i, j, k);
+    }
+
+    // Side effects that depend on the orientation set by postPlace
+    protected void postPlaceEffects(World world, int i, int j, int k) {}
+    // Poseidon end
 
     public void remove(World world, int i, int j, int k) {}
 

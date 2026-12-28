@@ -26,6 +26,15 @@ public class BlockStairs extends Block {
         return super.e(world, i, j, k);
     }
 
+    // Poseidon start - fix stair placement
+    public @Nullable AxisAlignedBB getPlacementBox(World world, int i, int j, int k) {
+        if (world.getConfig().blocks.fixStairPlacement) {
+            return AxisAlignedBB.b(i, j, k, i + 1.0D, j + 0.5D, k + 1.0D);
+        }
+        return super.getPlacementBox(world, i, j, k);
+    }
+    // Poseidon end
+
     public boolean a() {
         return false;
     }

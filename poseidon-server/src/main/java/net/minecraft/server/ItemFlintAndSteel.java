@@ -60,15 +60,20 @@ public class ItemFlintAndSteel extends Item {
             // CraftBukkit end
 
             world.makeSound((double) i + 0.5D, (double) j + 0.5D, (double) k + 0.5D, "fire.ignite", 1.0F, b.nextFloat() * 0.4F + 0.8F);
-            world.setTypeId(i, j, k, Block.FIRE.id);
+            world.placeBlock(i, j, k, Block.FIRE.id, 0); // Poseidon - run on-place side effects after BlockPlaceEvent
 
             // CraftBukkit start
             BlockPlaceEvent placeEvent = CraftEventFactory.callBlockPlaceEvent(world, entityhuman, blockState, clickedX, clickedY, clickedZ, Block.FIRE.id);
 
             if (placeEvent.isCancelled() || !placeEvent.canBuild()) {
-                placeEvent.getBlockPlaced().setTypeIdAndData(0, (byte) 0, false);
+                world.undoPlaceBlock(blockState); // Poseidon - run on-place side effects after BlockPlaceEvent
                 return false;
             }
+
+            // Poseidon start - run on-place side effects after BlockPlaceEvent
+            world.finishPlaceBlock(i, j, k, Block.FIRE.id);
+            world.update(i, j, k, Block.FIRE.id);
+            // Poseidon end
             // CraftBukkit end
         }
 

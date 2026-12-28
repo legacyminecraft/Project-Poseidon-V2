@@ -254,6 +254,11 @@ public final class PoseidonWorldConfig {
 
         @Comment("Whether locked chests disappear over time, as in vanilla.")
         public boolean lockedChestsDecay = true;
+
+        @Comment("""
+            Whether stairs can be placed while a player or another entity is in the open corner of the stair block.
+            In vanilla, entities anywhere in the block prevent stairs from being placed.""")
+        public boolean fixStairPlacement = true;
     }
 
     @Comment("Settings for chunks.")
