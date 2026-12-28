@@ -289,7 +289,7 @@ public enum Material {
      * @return ID of this material
      */
     public int getId() {
-        return id;
+        return this.id;
     }
 
     /**
@@ -298,7 +298,7 @@ public enum Material {
      * @return Maximum stack size for this material
      */
     public int getMaxStackSize() {
-        return maxStack;
+        return this.maxStack;
     }
 
     /**
@@ -307,7 +307,7 @@ public enum Material {
      * @return Maximum durability for this material
      */
     public short getMaxDurability() {
-        return durability;
+        return this.durability;
     }
 
     /**
@@ -316,7 +316,7 @@ public enum Material {
      * @return MaterialData associated with this Material
      */
     public @Nullable Class<? extends MaterialData> getData() {
-        return data;
+        return this.data;
     }
 
     /**
@@ -327,14 +327,14 @@ public enum Material {
      * @return New MaterialData with the given data
      */
     public @Nullable MaterialData getNewData(final byte raw) {
-        if (data == null) {
+        if (this.data == null) {
             return null;
         }
 
         try {
-            Constructor<? extends MaterialData> ctor = data.getConstructor(int.class, byte.class);
+            Constructor<? extends MaterialData> ctor = this.data.getConstructor(int.class, byte.class);
 
-            return ctor.newInstance(id, raw);
+            return ctor.newInstance(this.id, raw);
         } catch (InstantiationException ex) {
             Logger.getLogger(Material.class.getName()).log(Level.SEVERE, null, ex);
         } catch (IllegalAccessException ex) {
@@ -358,7 +358,7 @@ public enum Material {
      * @return true if this material is a block
      */
     public boolean isBlock() {
-        return id < 256;
+        return this.id < 256;
     }
 
     /**

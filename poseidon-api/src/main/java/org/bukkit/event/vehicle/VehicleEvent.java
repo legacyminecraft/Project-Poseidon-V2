@@ -22,6 +22,6 @@ public abstract class VehicleEvent extends Event {
      * @return the vehicle
      */
     public final Vehicle getVehicle() {
-        return vehicle;
+        return this.vehicle;
     }
 }

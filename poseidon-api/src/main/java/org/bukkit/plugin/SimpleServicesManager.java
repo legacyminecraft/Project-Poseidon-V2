@@ -35,12 +35,12 @@ public class SimpleServicesManager implements ServicesManager {
     public <T> void register(Class<T> service, T provider,
             Plugin plugin, ServicePriority priority) {
 
-        synchronized (providers) {
-            List<RegisteredServiceProvider<?>> registered = providers.get(service);
+        synchronized (this.providers) {
+            List<RegisteredServiceProvider<?>> registered = this.providers.get(service);
 
             if (registered == null) {
                 registered = new ArrayList<>();
-                providers.put(service, registered);
+                this.providers.put(service, registered);
             }
 
             registered.add(new RegisteredServiceProvider<>(service, provider, priority, plugin));
@@ -57,8 +57,8 @@ public class SimpleServicesManager implements ServicesManager {
      * @param plugin
      */
     public void unregisterAll(Plugin plugin) {
-        synchronized (providers) {
-            Iterator<Map.Entry<Class<?>, List<RegisteredServiceProvider<?>>>> it = providers.entrySet().iterator();
+        synchronized (this.providers) {
+            Iterator<Map.Entry<Class<?>, List<RegisteredServiceProvider<?>>>> it = this.providers.entrySet().iterator();
 
             try {
                 while (it.hasNext()) {
@@ -92,8 +92,8 @@ public class SimpleServicesManager implements ServicesManager {
      * @param provider
      */
     public void unregister(Class<?> service, Object provider) {
-        synchronized (providers) {
-            Iterator<Map.Entry<Class<?>, List<RegisteredServiceProvider<?>>>> it = providers.entrySet().iterator();
+        synchronized (this.providers) {
+            Iterator<Map.Entry<Class<?>, List<RegisteredServiceProvider<?>>>> it = this.providers.entrySet().iterator();
 
             try {
                 while (it.hasNext()) {
@@ -132,8 +132,8 @@ public class SimpleServicesManager implements ServicesManager {
      * @param provider
      */
     public void unregister(Object provider) {
-        synchronized (providers) {
-            Iterator<Map.Entry<Class<?>, List<RegisteredServiceProvider<?>>>> it = providers.entrySet().iterator();
+        synchronized (this.providers) {
+            Iterator<Map.Entry<Class<?>, List<RegisteredServiceProvider<?>>>> it = this.providers.entrySet().iterator();
 
             try {
                 while (it.hasNext()) {
@@ -170,8 +170,8 @@ public class SimpleServicesManager implements ServicesManager {
      */
     @SuppressWarnings("unchecked")
     public <T> @Nullable T load(Class<T> service) {
-        synchronized (providers) {
-            List<RegisteredServiceProvider<?>> registered = providers.get(service);
+        synchronized (this.providers) {
+            List<RegisteredServiceProvider<?>> registered = this.providers.get(service);
 
             if (registered == null) {
                 return null;
@@ -192,8 +192,8 @@ public class SimpleServicesManager implements ServicesManager {
      */
     @SuppressWarnings("unchecked")
     public <T> @Nullable RegisteredServiceProvider<T> getRegistration(Class<T> service) {
-        synchronized (providers) {
-            List<RegisteredServiceProvider<?>> registered = providers.get(service);
+        synchronized (this.providers) {
+            List<RegisteredServiceProvider<?>> registered = this.providers.get(service);
 
             if (registered == null) {
                 return null;
@@ -211,10 +211,10 @@ public class SimpleServicesManager implements ServicesManager {
      * @return provider registration or null
      */
     public List<RegisteredServiceProvider<?>> getRegistrations(Plugin plugin) {
-        synchronized (providers) {
+        synchronized (this.providers) {
             List<RegisteredServiceProvider<?>> ret = new ArrayList<>();
 
-            for (List<RegisteredServiceProvider<?>> registered : providers.values()) {
+            for (List<RegisteredServiceProvider<?>> registered : this.providers.values()) {
                 for (RegisteredServiceProvider<?> provider : registered) {
                     if (provider.getPlugin() == plugin) {
                         ret.add(provider);
@@ -236,8 +236,8 @@ public class SimpleServicesManager implements ServicesManager {
      */
     @SuppressWarnings("unchecked")
     public <T> Collection<RegisteredServiceProvider<T>> getRegistrations(Class<T> service) {
-        synchronized (providers) {
-            List<RegisteredServiceProvider<?>> registered = providers.get(service);
+        synchronized (this.providers) {
+            List<RegisteredServiceProvider<?>> registered = this.providers.get(service);
 
             if (registered == null) {
                 return Collections.unmodifiableList(new ArrayList<>());
@@ -260,7 +260,7 @@ public class SimpleServicesManager implements ServicesManager {
      * @return list of known services
      */
     public Collection<Class<?>> getKnownServices() {
-        return Collections.unmodifiableSet(providers.keySet());
+        return Collections.unmodifiableSet(this.providers.keySet());
     }
 
     /**

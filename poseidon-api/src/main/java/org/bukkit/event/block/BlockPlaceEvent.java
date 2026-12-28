@@ -30,7 +30,7 @@ public class BlockPlaceEvent extends BlockEvent implements Cancellable {
         this.player = thePlayer;
         this.replacedBlockState = replacedBlockState;
         this.canBuild = canBuild;
-        cancel = false;
+        this.cancel = false;
     }
 
     /**
@@ -39,7 +39,7 @@ public class BlockPlaceEvent extends BlockEvent implements Cancellable {
      * @return The Player who placed the block involved in this event
      */
     public Player getPlayer() {
-        return player;
+        return this.player;
     }
 
     /**
@@ -67,7 +67,7 @@ public class BlockPlaceEvent extends BlockEvent implements Cancellable {
      * @return Block the block that the new block was placed against
      */
     public Block getBlockAgainst() {
-        return placedAgainst;
+        return this.placedAgainst;
     }
 
     /**
@@ -76,7 +76,7 @@ public class BlockPlaceEvent extends BlockEvent implements Cancellable {
      * @return The ItemStack for the item in the player's hand when they placed the block
      */
     public ItemStack getItemInHand() {
-        return itemInHand;
+        return this.itemInHand;
     }
 
     /**
@@ -103,7 +103,7 @@ public class BlockPlaceEvent extends BlockEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

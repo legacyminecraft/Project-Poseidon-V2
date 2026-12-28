@@ -21,7 +21,7 @@ public class BlockBurnEvent extends BlockEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

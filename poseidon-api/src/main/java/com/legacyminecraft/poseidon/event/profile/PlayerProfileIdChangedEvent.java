@@ -1,8 +1,8 @@
 package com.legacyminecraft.poseidon.event.profile;
 
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
+import org.bukkit.profile.PlayerProfile;
 
 import java.util.UUID;
 

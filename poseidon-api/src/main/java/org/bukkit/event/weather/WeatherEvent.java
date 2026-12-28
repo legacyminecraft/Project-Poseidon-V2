@@ -11,7 +11,7 @@ public abstract class WeatherEvent extends Event {
 
     public WeatherEvent(final Event.Type type, final World where) {
         super(type);
-        world = where;
+        this.world = where;
     }
 
     /**
@@ -20,6 +20,6 @@ public abstract class WeatherEvent extends Event {
      * @return World this event is occurring in
      */
     public final World getWorld() {
-        return world;
+        return this.world;
     }
 }

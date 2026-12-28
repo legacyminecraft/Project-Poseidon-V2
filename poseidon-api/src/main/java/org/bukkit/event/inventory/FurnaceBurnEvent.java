@@ -5,6 +5,7 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
+
 /**
  * Called when an ItemStack is successfully burned as fuel in a furnace.
  */
@@ -34,7 +35,7 @@ public class FurnaceBurnEvent extends Event implements Cancellable {
      * @return the block of the furnace
      */
     public Block getFurnace() {
-        return furnace;
+        return this.furnace;
     }
 
     /**
@@ -43,7 +44,7 @@ public class FurnaceBurnEvent extends Event implements Cancellable {
      * @return the fuel ItemStack
      */
     public ItemStack getFuel() {
-        return fuel;
+        return this.fuel;
     }
 
     /**
@@ -52,7 +53,7 @@ public class FurnaceBurnEvent extends Event implements Cancellable {
      * @return the burn time for this fuel
      */
     public int getBurnTime() {
-        return burnTime;
+        return this.burnTime;
     }
 
     /**
@@ -83,7 +84,7 @@ public class FurnaceBurnEvent extends Event implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

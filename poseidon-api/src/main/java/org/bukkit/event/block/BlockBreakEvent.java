@@ -33,11 +33,11 @@ public class BlockBreakEvent extends BlockEvent implements Cancellable {
      * @return The Player that is breaking the block involved in this event
      */
     public Player getPlayer() {
-        return player;
+        return this.player;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

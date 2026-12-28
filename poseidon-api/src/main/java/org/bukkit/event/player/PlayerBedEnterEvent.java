@@ -21,7 +21,7 @@ public class PlayerBedEnterEvent extends PlayerEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {
@@ -34,7 +34,7 @@ public class PlayerBedEnterEvent extends PlayerEvent implements Cancellable {
      * @return the bed block involved in this event
      */
     public Block getBed() {
-        return bed;
+        return this.bed;
     }
 
     @Override

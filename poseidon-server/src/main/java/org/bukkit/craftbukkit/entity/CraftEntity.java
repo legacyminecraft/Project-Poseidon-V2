@@ -1,6 +1,6 @@
 package org.bukkit.craftbukkit.entity;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
+import com.google.common.base.Preconditions;
 import net.minecraft.server.Entity;
 import net.minecraft.server.EntityAnimal;
 import net.minecraft.server.EntityArrow;
@@ -43,12 +43,14 @@ import org.bukkit.World;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public abstract class CraftEntity implements org.bukkit.entity.Entity {
     protected final CraftServer server;
@@ -139,37 +141,63 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public Location getLocation() {
-        return new Location(getWorld(), entity.locX, entity.locY, entity.locZ, entity.yaw, entity.pitch);
+        return new Location(getWorld(), this.entity.locX, this.entity.locY, this.entity.locZ, this.entity.yaw, this.entity.pitch);
     }
 
     public Vector getVelocity() {
-        return new Vector(entity.motX, entity.motY, entity.motZ);
+        return new Vector(this.entity.motX, this.entity.motY, this.entity.motZ);
     }
 
     public void setVelocity(Vector vel) {
-        entity.motX = vel.getX();
-        entity.motY = vel.getY();
-        entity.motZ = vel.getZ();
-        entity.velocityChanged = true;
+        this.entity.motX = vel.getX();
+        this.entity.motY = vel.getY();
+        this.entity.motZ = vel.getZ();
+        this.entity.velocityChanged = true;
     }
 
     public World getWorld() {
-        return entity.world.getWorld();
+        return this.entity.world.getWorld();
     }
 
     public boolean teleport(Location location) {
-        entity.world = ((CraftWorld) location.getWorld()).getHandle();
-        entity.setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
+        this.entity.world = ((CraftWorld) location.getWorld()).getHandle();
+        this.entity.setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
         // entity.setLocation() throws no event, and so cannot be cancelled
         return true;
     }
+
+    // Poseidon start - backport async chunk API
+    @Override
+    public CompletableFuture<Boolean> teleportAsync(Location location) {
+        Preconditions.checkArgument(location != null, "location cannot be null");
+        Preconditions.checkArgument(location.getWorld() != null, "location must have a world");
+
+        Location target = location.clone();
+        int chunkX = target.getBlockX() >> 4;
+        int chunkZ = target.getBlockZ() >> 4;
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        // Entities only tick if all chunks within 32 blocks are loaded
+        target.getWorld().getChunksAtAsync(chunkX - 2, chunkZ - 2, chunkX + 2, chunkZ + 2, true, () -> {
+            try {
+                result.complete(canTeleport() && teleport(target));
+            } catch (Throwable t) {
+                result.completeExceptionally(t);
+            }
+        });
+        return result;
+    }
+
+    protected boolean canTeleport() {
+        return !this.entity.dead;
+    }
+    // Poseidon end
 
     public boolean teleport(org.bukkit.entity.Entity destination) {
         return teleport(destination.getLocation());
     }
 
     public List<org.bukkit.entity.Entity> getNearbyEntities(double x, double y, double z) {
-        List<Entity> notchEntityList = entity.world.b(entity, entity.boundingBox.b(x, y, z));
+        List<Entity> notchEntityList = this.entity.world.b(this.entity, this.entity.boundingBox.b(x, y, z));
         List<org.bukkit.entity.Entity> bukkitEntityList = new java.util.ArrayList<>(notchEntityList.size());
 
         for (Entity e: notchEntityList) {
@@ -179,31 +207,31 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public int getEntityId() {
-        return entity.id;
+        return this.entity.id;
     }
 
     public int getFireTicks() {
-        return entity.fireTicks;
+        return this.entity.fireTicks;
     }
 
     public int getMaxFireTicks() {
-        return entity.maxFireTicks;
+        return this.entity.maxFireTicks;
     }
 
     public void setFireTicks(int ticks) {
-        entity.fireTicks = ticks;
+        this.entity.fireTicks = ticks;
     }
 
     public void remove() {
-        entity.dead = true;
+        this.entity.dead = true;
     }
 
     public boolean isDead() {
-        return entity.dead;
+        return this.entity.dead;
     }
 
     public Entity getHandle() {
-        return entity;
+        return this.entity;
     }
 
     public void setHandle(final Entity entity) {
@@ -239,7 +267,7 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public Server getServer() {
-        return server;
+        return this.server;
     }
 
     public Vector getMomentum() {
@@ -285,11 +313,11 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     }
 
     public void setLastDamageCause(EntityDamageEvent event) {
-        lastDamageEvent = event;
+        this.lastDamageEvent = event;
     }
 
     public @Nullable EntityDamageEvent getLastDamageCause() {
-        return lastDamageEvent;
+        return this.lastDamageEvent;
     }
 
     public UUID getUniqueId() {

@@ -25,11 +25,11 @@ public class PlayerToggleSneakEvent extends PlayerEvent implements Cancellable {
      * @return sneaking state
      */
     public boolean isSneaking() {
-        return isSneaking;
+        return this.isSneaking;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

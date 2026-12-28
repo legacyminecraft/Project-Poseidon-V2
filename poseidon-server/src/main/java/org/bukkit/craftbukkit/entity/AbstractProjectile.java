@@ -9,11 +9,11 @@ public abstract class AbstractProjectile extends CraftEntity implements Projecti
 
     public AbstractProjectile(CraftServer server, net.minecraft.server.Entity entity) {
         super(server, entity);
-        doesBounce = false;
+        this.doesBounce = false;
     }
 
     public boolean doesBounce() {
-        return doesBounce;
+        return this.doesBounce;
     }
 
     public void setBounce(boolean doesBounce) {

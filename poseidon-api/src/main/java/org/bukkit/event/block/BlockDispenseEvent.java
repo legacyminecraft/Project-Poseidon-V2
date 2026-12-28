@@ -32,7 +32,7 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
      * @return An ItemStack for the item being dispensed
      */
     public ItemStack getItem() {
-        return item.clone();
+        return this.item.clone();
     }
 
     /**
@@ -52,7 +52,7 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
      * @return A Vector for the dispensed item's velocity
      */
     public Vector getVelocity() {
-        return velocity.clone();
+        return this.velocity.clone();
     }
 
     /**
@@ -61,15 +61,15 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
      * @param vel the velocity of the item being dispensed
      */
     public void setVelocity(Vector vel) {
-        velocity = vel;
+        this.velocity = vel;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {
-        cancelled = cancel;
+        this.cancelled = cancel;
     }
 
     @Override

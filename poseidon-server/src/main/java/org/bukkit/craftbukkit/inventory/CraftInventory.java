@@ -15,7 +15,7 @@ public class CraftInventory implements org.bukkit.inventory.Inventory {
     }
 
     public IInventory getInventory() {
-        return inventory;
+        return this.inventory;
     }
 
     public int getSize() {

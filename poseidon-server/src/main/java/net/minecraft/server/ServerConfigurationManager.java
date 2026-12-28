@@ -2,7 +2,6 @@ package net.minecraft.server;
 
 import com.legacyminecraft.poseidon.Poseidon;
 import com.legacyminecraft.poseidon.PoseidonServer;
-import com.legacyminecraft.poseidon.event.player.PlayerChangedWorldEvent;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
 import com.legacyminecraft.poseidon.version.GitHubRelease;
 import org.bukkit.Bukkit;
@@ -13,6 +12,7 @@ import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.command.ColouredConsoleSender;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
@@ -283,7 +283,7 @@ public class ServerConfigurationManager {
             if (location == null) {
                 cworld = (CraftWorld) this.server.server.getWorlds().get(0);
                 chunkcoordinates = cworld.getHandle().getSpawn();
-                location = new Location(cworld, chunkcoordinates.x + 0.5, chunkcoordinates.y, chunkcoordinates.z + 0.5);
+                location = new Location(cworld, chunkcoordinates.x + 0.5, chunkcoordinates.y, chunkcoordinates.z + 0.5, cworld.getHandle().worldData.getSpawnYaw(), cworld.getHandle().worldData.getSpawnPitch()); // Poseidon - use spawn yaw and pitch
             }
 
             Player respawnPlayer = this.cserver.getPlayer(entityplayer);
@@ -499,7 +499,7 @@ public class ServerConfigurationManager {
         this.l();
 
         // Craftbukkit start
-        Player player = server.server.getPlayer(s);
+        Player player = this.server.server.getPlayer(s);
         if (player != null) {
             player.recalculatePermissions();
         }
@@ -511,7 +511,7 @@ public class ServerConfigurationManager {
         this.l();
 
         // Craftbukkit start
-        Player player = server.server.getPlayer(s);
+        Player player = this.server.server.getPlayer(s);
         if (player != null) {
             player.recalculatePermissions();
         }

@@ -39,7 +39,7 @@ public class CreeperPowerEvent extends EntityEvent implements Cancellable {
      * @return The Entity for the lightning bolt which is striking the Creeper
      */
     public @Nullable Entity getLightning() {
-        return bolt;
+        return this.bolt;
     }
 
     /**
@@ -48,15 +48,15 @@ public class CreeperPowerEvent extends EntityEvent implements Cancellable {
      * @return A PowerCause value detailing the cause of change in power.
      */
     public PowerCause getCause() {
-        return cause;
+        return this.cause;
     }
 
     public boolean isCancelled() {
-        return canceled;
+        return this.canceled;
     }
 
     public void setCancelled(boolean cancel) {
-        canceled = cancel;
+        this.canceled = cancel;
     }
 
     @Override

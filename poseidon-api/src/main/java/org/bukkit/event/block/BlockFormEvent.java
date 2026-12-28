@@ -45,11 +45,11 @@ public class BlockFormEvent extends BlockEvent implements Cancellable {
      * @return The block state of the block where it will form or spread to
      */
     public BlockState getNewState() {
-        return newState;
+        return this.newState;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

@@ -27,15 +27,15 @@ public class EntityInteractEvent extends EntityEvent implements Cancellable {
      * @return the block clicked with this item.
      */
     public Block getBlock() {
-        return block;
+        return this.block;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {
-        cancelled = cancel;
+        this.cancelled = cancel;
     }
 
     @Override

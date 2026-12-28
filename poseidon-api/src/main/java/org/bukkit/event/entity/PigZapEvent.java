@@ -29,7 +29,7 @@ public class PigZapEvent extends EntityEvent implements Cancellable {
      * @return lightning entity
      */
     public Entity getLightning() {
-        return bolt;
+        return this.bolt;
     }
 
     /**
@@ -39,15 +39,15 @@ public class PigZapEvent extends EntityEvent implements Cancellable {
      * @return resulting entity
      */
     public Entity getPigZombie() {
-        return pigzombie;
+        return this.pigzombie;
     }
 
     public boolean isCancelled() {
-        return canceled;
+        return this.canceled;
     }
 
     public void setCancelled(boolean cancel) {
-        canceled = cancel;
+        this.canceled = cancel;
     }
 
     @Override

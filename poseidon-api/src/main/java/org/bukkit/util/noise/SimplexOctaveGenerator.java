@@ -52,7 +52,7 @@ public class SimplexOctaveGenerator extends OctaveGenerator {
      * @return W scale
      */
     public double getWScale() {
-        return wScale;
+        return this.wScale;
     }
 
     /**
@@ -61,7 +61,7 @@ public class SimplexOctaveGenerator extends OctaveGenerator {
      * @param scale New W scale
      */
     public void setWScale(double scale) {
-        wScale = scale;
+        this.wScale = scale;
     }
 
     /**
@@ -97,13 +97,13 @@ public class SimplexOctaveGenerator extends OctaveGenerator {
         double freq = 1;
         double max = 0;
 
-        x *= xScale;
-        y *= yScale;
-        z *= zScale;
-        w *= wScale;
+        x *= this.xScale;
+        y *= this.yScale;
+        z *= this.zScale;
+        w *= this.wScale;
 
-        for (int i = 0; i < octaves.length; i++) {
-            result += ((SimplexNoiseGenerator)octaves[i]).noise(x * freq, y * freq, z * freq, w * freq) * amp;
+        for (int i = 0; i < this.octaves.length; i++) {
+            result += ((SimplexNoiseGenerator) this.octaves[i]).noise(x * freq, y * freq, z * freq, w * freq) * amp;
             max += amp;
             freq *= frequency;
             amp *= amplitude;

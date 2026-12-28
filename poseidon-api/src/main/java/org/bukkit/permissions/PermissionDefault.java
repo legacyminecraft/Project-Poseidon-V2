@@ -48,7 +48,7 @@ public enum PermissionDefault {
 
     @Override
     public String toString() {
-        return names[0];
+        return this.names[0];
     }
     
     static {

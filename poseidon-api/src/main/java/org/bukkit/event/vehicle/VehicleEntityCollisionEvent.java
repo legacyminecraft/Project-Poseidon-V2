@@ -22,27 +22,27 @@ public class VehicleEntityCollisionEvent extends VehicleCollisionEvent implement
     }
 
     public Entity getEntity() {
-        return entity;
+        return this.entity;
     }
 
     public boolean isPickupCancelled() {
-        return cancelledPickup;
+        return this.cancelledPickup;
     }
 
     public void setPickupCancelled(boolean cancel) {
-        cancelledPickup = cancel;
+        this.cancelledPickup = cancel;
     }
 
     public boolean isCollisionCancelled() {
-        return cancelledCollision;
+        return this.cancelledCollision;
     }
 
     public void setCollisionCancelled(boolean cancel) {
-        cancelledCollision = cancel;
+        this.cancelledCollision = cancel;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

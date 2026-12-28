@@ -1,9 +1,9 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.messaging.Messenger;
 import com.legacyminecraft.poseidon.network.protocol.DuplexPacket;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolUtil;
 import com.legacyminecraft.poseidon.network.protocol.codec.PacketCodec;
+import org.bukkit.plugin.messaging.Messenger;
 
 import java.io.DataInput;
 import java.io.DataOutput;

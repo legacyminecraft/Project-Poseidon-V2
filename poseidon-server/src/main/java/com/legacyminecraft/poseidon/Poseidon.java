@@ -12,6 +12,7 @@ import com.legacyminecraft.poseidon.service.ServiceClient;
 import com.legacyminecraft.poseidon.session.SessionService;
 import com.legacyminecraft.poseidon.version.PoseidonBuildInformation;
 import com.legacyminecraft.poseidon.version.PoseidonUpdateNotifier;
+import com.legacyminecraft.poseidon.world.chunk.ChunkSystem;
 import org.jspecify.annotations.Nullable;
 
 public final class Poseidon {
@@ -68,5 +69,9 @@ public final class Poseidon {
 
     public static ProtocolManagerImpl getProtocolManager() {
         return server.getProtocolManager();
+    }
+
+    public static ChunkSystem getChunkSystem() {
+        return server.getChunkSystem();
     }
 }

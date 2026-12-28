@@ -33,7 +33,7 @@ public class ExplosionPrimeEvent extends EntityEvent implements Cancellable {
      * @return returns the radius of the explosion
      */
     public float getRadius() {
-        return radius;
+        return this.radius;
     }
 
     /**
@@ -51,7 +51,7 @@ public class ExplosionPrimeEvent extends EntityEvent implements Cancellable {
      * @return true if this explosion will create fire
      */
     public boolean getFire() {
-        return fire;
+        return this.fire;
     }
 
     /**
@@ -64,7 +64,7 @@ public class ExplosionPrimeEvent extends EntityEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

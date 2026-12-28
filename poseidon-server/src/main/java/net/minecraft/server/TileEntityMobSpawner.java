@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 
 public class TileEntityMobSpawner extends TileEntity {
@@ -87,6 +88,11 @@ public class TileEntityMobSpawner extends TileEntity {
 
                         entityliving.setPositionRotation(d3, d4, d5, this.world.random.nextFloat() * 360.0F, 0.0F);
                         if (entityliving.d()) {
+                            // Poseidon start - SpawnerSpawnEvent
+                            if (CraftEventFactory.callSpawnerSpawnEvent(entityliving, this.x, this.y, this.z).isCancelled()) {
+                                continue;
+                            }
+                            // Poseidon end
                             // CraftBukkit - added a reason for spawning this creature
                             this.world.addEntity(entityliving, SpawnReason.SPAWNER);
 

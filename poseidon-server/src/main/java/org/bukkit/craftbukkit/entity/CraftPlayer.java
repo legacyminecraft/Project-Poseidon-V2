@@ -1,11 +1,12 @@
 package org.bukkit.craftbukkit.entity;
 
 import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
+import net.minecraft.server.ChunkCoordinates;
+import net.minecraft.server.EntityHuman;
 import net.minecraft.server.EntityPlayer;
 import net.minecraft.server.EntityTracker;
 import net.minecraft.server.EntityTrackerEntry;
+import net.minecraft.server.NBTTagCompound;
 import net.minecraft.server.NetServerHandler;
 import net.minecraft.server.Packet131;
 import net.minecraft.server.Packet200Statistic;
@@ -23,14 +24,17 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Note;
 import org.bukkit.Statistic;
+import org.bukkit.World;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.map.CraftMapView;
 import org.bukkit.craftbukkit.map.RenderData;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.map.MapView;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.profile.PlayerProfile;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetSocketAddress;
@@ -40,15 +44,24 @@ import java.util.UUID;
 
 public class CraftPlayer extends CraftHumanEntity implements Player {
 
-    private final Set<UUID> hiddenPlayers = new HashSet<>(); // Poseidon
+    // Poseidon start
+    public static final String EXTRA_DATA_KEY = "ExtraData";
+
+    private final Set<UUID> hiddenPlayers = new HashSet<>();
+    private long firstPlayed = 0;
+    private boolean hasPlayedBefore = false;
+    private long lastSaveTime;
+    // Poseidon end
 
     public CraftPlayer(CraftServer server, EntityPlayer entity) {
         super(server, entity);
+
+        this.firstPlayed = System.currentTimeMillis(); // Poseidon - backport OfflinePlayer API
     }
 
     @Override
     public boolean isOp() {
-        return server.getHandle().isOp(getName());
+        return this.server.getHandle().isOp(getName());
     }
 
     @Override
@@ -56,12 +69,12 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         if (value == isOp()) return;
 
         if (value) {
-            server.getHandle().e(getName());
+            this.server.getHandle().e(getName());
         } else {
-            server.getHandle().f(getName());
+            this.server.getHandle().f(getName());
         }
 
-        perm.recalculatePermissions();
+        this.perm.recalculatePermissions();
     }
 
     public boolean isPlayer() {
@@ -69,7 +82,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public boolean isOnline() {
-        for (EntityPlayer player : server.getHandle().players) {
+        for (EntityPlayer player : this.server.getHandle().players) {
             if (player.name.equalsIgnoreCase(getName())) {
                 return true;
             }
@@ -83,7 +96,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
 
     @Override
     public EntityPlayer getHandle() {
-        return (EntityPlayer) entity;
+        return (EntityPlayer) this.entity;
     }
 
     // Poseidon start
@@ -92,7 +105,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public PlayerProfile getPlayerProfile() {
-        return new PlayerProfileImpl(this.getHandle().profile);
+        return new CraftPlayerProfile(this.getHandle().profile);
     }
     // Poseidon end
 
@@ -124,6 +137,13 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     public void sendMessage(String message) {
         this.sendRawMessage(message);
     }
+
+    // Poseidon start
+    @Override
+    public void sendMessage(String[] messages) {
+        getHandle().netServerHandler.sendMessages(messages);
+    }
+    // Poseidon end
 
     // Poseidon start - implement plugin messaging
     public void sendPluginMessage(Plugin owningPlugin, String channel, byte[] message) {
@@ -212,7 +232,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public boolean performCommand(String command) {
-        return server.dispatchCommand(this, command);
+        return this.server.dispatchCommand(this, command);
     }
 
     public void playNote(Location loc, byte instrument, byte note) {
@@ -291,14 +311,14 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         Location to = location;
         // Create & Call the Teleport Event.
         PlayerTeleportEvent event = new PlayerTeleportEvent(this, from, to);
-        server.getPluginManager().callEvent(event);
+        this.server.getPluginManager().callEvent(event);
         // Return False to inform the Plugin that the Teleport was unsuccessful/cancelled.
         if (event.isCancelled()) {
             return false;
         }
         // Poseidon start - leave bed or vehicle before teleporting
-        if (entity.isSleeping()) {
-            entity.a(true, true, false);
+        if (isSleeping()) {
+            wakeup(false);
         }
         entity.mount(null);
         // Poseidon end
@@ -314,10 +334,17 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
         if (fromWorld == toWorld) {
             entity.netServerHandler.teleport(to);
         } else {
-            server.getHandle().moveToWorld(entity, toWorld.dimension, to);
+            this.server.getHandle().moveToWorld(entity, toWorld.dimension, to);
         }
         return true;
     }
+
+    // Poseidon start - backport async chunk API
+    @Override
+    protected boolean canTeleport() {
+        return isOnline();
+    }
+    // Poseidon end
 
     public void setSneaking(boolean sneak) {
         getHandle().setSneak(sneak);
@@ -328,11 +355,11 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public void loadData() {
-        server.getHandle().playerFileData.b(getHandle());
+        this.server.getHandle().playerFileData.b(getHandle());
     }
 
     public void saveData() {
-        server.getHandle().playerFileData.a(getHandle());
+        this.server.getHandle().playerFileData.a(getHandle());
     }
 
     public void updateInventory() {
@@ -412,26 +439,26 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     }
 
     public boolean isBanned() {
-        return server.getHandle().banByName.contains(getName().toLowerCase());
+        return this.server.getHandle().banByName.contains(getName().toLowerCase());
     }
 
     public void setBanned(boolean value) {
         if (value) {
-            server.getHandle().a(getName().toLowerCase());
+            this.server.getHandle().a(getName().toLowerCase());
         } else {
-            server.getHandle().b(getName().toLowerCase());
+            this.server.getHandle().b(getName().toLowerCase());
         }
     }
 
     public boolean isWhitelisted() {
-        return server.getHandle().e().contains(getName().toLowerCase());
+        return this.server.getHandle().e().contains(getName().toLowerCase());
     }
 
     public void setWhitelisted(boolean value) {
         if (value) {
-            server.getHandle().k(getName().toLowerCase());
+            this.server.getHandle().k(getName().toLowerCase());
         } else {
-            server.getHandle().l(getName().toLowerCase());
+            this.server.getHandle().l(getName().toLowerCase());
         }
     }
 
@@ -478,6 +505,84 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     public int getPing() {
         PlayerConnection connection = getConnection();
         return connection == null ? 0 : connection.getPing();
+    }
+    // Poseidon end
+
+    // Poseidon start - backport OfflinePlayer API
+    public boolean isConnected() {
+        NetServerHandler netServerHandler = getHandle().netServerHandler;
+        return netServerHandler != null && !netServerHandler.disconnected.get();
+    }
+
+    public long getFirstPlayed() {
+        return this.firstPlayed;
+    }
+
+    public boolean hasPlayedBefore() {
+        return this.hasPlayedBefore;
+    }
+
+    public long getLastLogin() {
+        return getHandle().loginTime;
+    }
+
+    public long getLastSeen() {
+        return isOnline() ? System.currentTimeMillis() : this.lastSaveTime;
+    }
+
+    public @Nullable Location getRespawnLocation(boolean loadLocationAndValidate) {
+        EntityPlayer handle = getHandle();
+        return resolveRespawnLocation(this.server, handle.getBed(), handle.spawnWorld, loadLocationAndValidate);
+    }
+
+    public static @Nullable Location resolveRespawnLocation(CraftServer server, @Nullable ChunkCoordinates bed,
+            String spawnWorld, boolean loadLocationAndValidate) {
+        if (bed == null) {
+            return null;
+        }
+
+        World world = spawnWorld.isEmpty() ? server.getWorlds().get(0) : server.getWorld(spawnWorld);
+        if (world == null) {
+            return null;
+        }
+
+        if (!loadLocationAndValidate) {
+            return new Location(world, bed.x, bed.y, bed.z);
+        }
+
+        ChunkCoordinates spawn = EntityHuman.getBed(((CraftWorld) world).getHandle(), bed);
+        if (spawn == null) {
+            return null;
+        }
+
+        return new Location(world, spawn.x + 0.5, spawn.y, spawn.z + 0.5);
+    }
+
+    public static @Nullable String getLastKnownName(NBTTagCompound nbttagcompound) {
+        NBTTagCompound data = nbttagcompound.k(EXTRA_DATA_KEY);
+        String lastKnownName = data.hasKey("LastKnownName")
+                ? data.getString("LastKnownName")
+                : nbttagcompound.getString("lastKnownName"); // legacy location
+        return lastKnownName.isBlank() ? null : lastKnownName;
+    }
+
+    public void readExtraData(NBTTagCompound nbttagcompound) {
+        this.hasPlayedBefore = true;
+        if (nbttagcompound.hasKey(EXTRA_DATA_KEY)) {
+            NBTTagCompound data = nbttagcompound.k(EXTRA_DATA_KEY);
+            this.firstPlayed = data.getLong("FirstPlayed");
+        }
+    }
+
+    public void setExtraData(NBTTagCompound nbttagcompound) {
+        this.lastSaveTime = System.currentTimeMillis();
+
+        NBTTagCompound data = new NBTTagCompound();
+        data.setString("LastKnownName", getHandle().name);
+        data.setLong("FirstPlayed", getFirstPlayed());
+        data.setLong("LastLogin", getHandle().loginTime);
+        data.setLong("LastSeen", this.lastSaveTime);
+        nbttagcompound.a(EXTRA_DATA_KEY, data);
     }
     // Poseidon end
 }

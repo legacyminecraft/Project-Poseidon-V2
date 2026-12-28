@@ -1,12 +1,12 @@
 package org.bukkit.craftbukkit.block;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import net.minecraft.server.TileEntityChest;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.inventory.CraftInventory;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.persistence.PersistentDataContainer;
 
 public class CraftChest extends CraftBlockState implements Chest {
     private final CraftWorld world;
@@ -15,12 +15,12 @@ public class CraftChest extends CraftBlockState implements Chest {
     public CraftChest(final Block block) {
         super(block);
 
-        world = (CraftWorld) block.getWorld();
-        chest = (TileEntityChest) world.getTileEntityAt(getX(), getY(), getZ());
+        this.world = (CraftWorld) block.getWorld();
+        this.chest = (TileEntityChest) this.world.getTileEntityAt(getX(), getY(), getZ());
     }
 
     public Inventory getInventory() {
-        return new CraftInventory(chest);
+        return new CraftInventory(this.chest);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class CraftChest extends CraftBlockState implements Chest {
         boolean result = super.update(force);
 
         if (result) {
-            chest.update();
+            this.chest.update();
         }
 
         return result;

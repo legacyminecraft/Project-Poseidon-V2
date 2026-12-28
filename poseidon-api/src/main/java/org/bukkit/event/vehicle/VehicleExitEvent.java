@@ -26,11 +26,11 @@ public class VehicleExitEvent extends VehicleEvent implements Cancellable {
      * @return
      */
     public LivingEntity getExited() {
-        return exited;
+        return this.exited;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

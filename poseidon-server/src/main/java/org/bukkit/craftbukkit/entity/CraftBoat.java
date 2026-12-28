@@ -9,16 +9,16 @@ public class CraftBoat extends CraftVehicle implements Boat {
 
     public CraftBoat(CraftServer server, EntityBoat entity) {
         super(server, entity);
-        boat = entity;
+        this.boat = entity;
     }
 
     public double getMaxSpeed() {
-        return boat.maxSpeed;
+        return this.boat.maxSpeed;
     }
 
     public void setMaxSpeed(double speed) {
         if (speed >= 0D) {
-            boat.maxSpeed = speed;
+            this.boat.maxSpeed = speed;
         }
     }
 

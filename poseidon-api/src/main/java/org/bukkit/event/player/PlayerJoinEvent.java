@@ -24,7 +24,7 @@ public class PlayerJoinEvent extends PlayerEvent {
      * @return string join message
      */
     public @Nullable String getJoinMessage() {
-        return joinMessage;
+        return this.joinMessage;
     }
 
     /**

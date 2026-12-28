@@ -32,8 +32,8 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
         this.blockClicked = clickedBlock;
         this.blockFace = clickedFace;
 
-        useItemInHand = Result.DEFAULT;
-        useClickedBlock = clickedBlock == null ? Result.DENY : Result.ALLOW;
+        this.useItemInHand = Result.DEFAULT;
+        this.useClickedBlock = clickedBlock == null ? Result.DENY : Result.ALLOW;
     }
 
     /**
@@ -42,7 +42,7 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
      * @return Action returns the type of interaction
      */
     public Action getAction() {
-        return action;
+        return this.action;
     }
 
     /**
@@ -65,7 +65,7 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
             return Material.AIR;
         }
 
-        return item.getType();
+        return this.item.getType();
     }
 
     /**
@@ -97,7 +97,7 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
             return false;
         }
 
-        return item.getType().isBlock();
+        return this.item.getType().isBlock();
     }
 
     /**
@@ -106,7 +106,7 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
      * @return Block returns the block clicked with this item.
      */
     public @Nullable Block getClickedBlock() {
-        return blockClicked;
+        return this.blockClicked;
     }
 
     /**
@@ -115,7 +115,7 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
      * @return BlockFace returns the face of the block that was clicked
      */
     public BlockFace getBlockFace() {
-        return blockFace;
+        return this.blockFace;
     }
 
     /**
@@ -124,7 +124,7 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
      * @return the action to take with the interacted block
      */
     public Result useInteractedBlock() {
-        return useClickedBlock;
+        return this.useClickedBlock;
     }
 
     /**
@@ -141,7 +141,7 @@ public class PlayerInteractEvent extends PlayerEvent implements Cancellable {
      * @return the action to take with the item in hand
      */
     public Result useItemInHand() {
-        return useItemInHand;
+        return this.useItemInHand;
     }
 
     /**

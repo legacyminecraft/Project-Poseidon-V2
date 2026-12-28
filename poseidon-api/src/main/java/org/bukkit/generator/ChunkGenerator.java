@@ -1,5 +1,6 @@
 package org.bukkit.generator;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -39,6 +40,23 @@ public abstract class ChunkGenerator {
      * @return byte[] containing the types for each block created by this generator
      */
     public abstract byte[] generate(World world, Random random, int x, int z);
+
+    // Poseidon start - backport async chunk API
+    /**
+     * Gets if this generator is parallel capable.
+     * <p>
+     * If this returns {@code true}, {@link #generate(World, Random, int, int)}
+     * may be called on any thread, and for multiple chunks at once. It must
+     * not access any blocks, entities or chunks of the world in that case.
+     * Otherwise, chunks are always generated on the main thread.
+     *
+     * @return {@code true} if this generator is parallel capable
+     */
+    @PoseidonBackport
+    public boolean isParallelCapable() {
+        return false;
+    }
+    // Poseidon end
 
     /**
      * Tests if the specified location is valid for a natural spawn position

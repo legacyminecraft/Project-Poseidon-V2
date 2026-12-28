@@ -29,7 +29,7 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
      * @return the used bucket
      */
     public Material getBucket() {
-        return bucket;
+        return this.bucket;
     }
 
     /**
@@ -38,7 +38,7 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
      * @return Itemstack hold in hand after the event.
      */
     public ItemStack getItemStack() {
-        return itemStack;
+        return this.itemStack;
     }
 
     /**
@@ -57,7 +57,7 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
      * @return the blicked block
      */
     public Block getBlockClicked() {
-        return blockClicked;
+        return this.blockClicked;
     }
 
     /**
@@ -66,11 +66,11 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
      * @return the clicked face
      */
     public BlockFace getBlockFace() {
-        return blockFace;
+        return this.blockFace;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

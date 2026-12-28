@@ -16,7 +16,7 @@ public final class MapCursorCollection {
      * @return The size of this collection.
      */
     public int size() {
-        return cursors.size();
+        return this.cursors.size();
     }
     
     /**
@@ -25,7 +25,7 @@ public final class MapCursorCollection {
      * @return The MapCursor.
      */
     public MapCursor getCursor(int index) {
-        return cursors.get(index);
+        return this.cursors.get(index);
     }
     
     /**
@@ -34,7 +34,7 @@ public final class MapCursorCollection {
      * @return Whether the cursor was removed successfully.
      */
     public boolean removeCursor(MapCursor cursor) {
-        return cursors.remove(cursor);
+        return this.cursors.remove(cursor);
     }
     
     /**
@@ -43,7 +43,7 @@ public final class MapCursorCollection {
      * @return The MapCursor that was passed.
      */
     public MapCursor addCursor(MapCursor cursor) {
-        cursors.add(cursor);
+        this.cursors.add(cursor);
         return cursor;
     }
     

@@ -19,7 +19,7 @@ public abstract class BlockPistonEvent extends BlockEvent implements Cancellable
      * @return stickiness of the piston
      */
     public boolean isSticky() {
-        return block.getType() == Material.PISTON_STICKY_BASE;
+        return this.block.getType() == Material.PISTON_STICKY_BASE;
     }
 
     /**
@@ -30,7 +30,7 @@ public abstract class BlockPistonEvent extends BlockEvent implements Cancellable
     public BlockFace getDirection() {
         // Both are meh!
         // return ((PistonBaseMaterial) block.getType().getNewData(block.getData())).getFacing();
-        return ((PistonBaseMaterial) block.getState().getData()).getFacing();
+        return ((PistonBaseMaterial) this.block.getState().getData()).getFacing();
     }
 
     public boolean isCancelled() {

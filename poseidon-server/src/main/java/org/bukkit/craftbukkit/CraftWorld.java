@@ -1,7 +1,8 @@
 package org.bukkit.craftbukkit;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
+import com.google.common.base.Preconditions;
 import com.legacyminecraft.poseidon.util.ChunkPos;
+import com.legacyminecraft.poseidon.world.chunk.ChunkPriority;
 import net.minecraft.server.BiomeBase;
 import net.minecraft.server.ChunkCoordinates;
 import net.minecraft.server.EntityArrow;
@@ -93,13 +94,21 @@ import org.bukkit.event.world.SpawnChangeEvent;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public class CraftWorld implements World {
     private final WorldServer world;
@@ -115,7 +124,7 @@ public class CraftWorld implements World {
         this.world = world;
         this.generator = gen;
 
-        environment = env;
+        this.environment = env;
     }
 
     // Poseidon start - remove chunk cache
@@ -134,26 +143,37 @@ public class CraftWorld implements World {
     }
 
     public int getBlockTypeIdAt(int x, int y, int z) {
-        return world.getTypeId(x, y, z);
+        return this.world.getTypeId(x, y, z);
     }
 
     public int getHighestBlockYAt(int x, int z) {
-        return world.getHighestBlockYAt(x, z);
+        return this.world.getHighestBlockYAt(x, z);
     }
 
     public Location getSpawnLocation() {
-        ChunkCoordinates spawn = world.getSpawn();
-        return new Location(this, spawn.x, spawn.y, spawn.z);
+        ChunkCoordinates spawn = this.world.getSpawn();
+        return new Location(this, spawn.x, spawn.y, spawn.z, this.world.worldData.getSpawnYaw(), this.world.worldData.getSpawnPitch()); // Poseidon - add yaw and pitch
     }
 
-    public boolean setSpawnLocation(int x, int y, int z) {
+    // Poseidon start - backport setSpawnLocation overloads
+    public boolean setSpawnLocation(Location location) {
+        Preconditions.checkArgument(location != null, "location cannot be null");
+        return equals(location.getWorld()) && setSpawnLocation(location.getBlockX(), location.getBlockY(), location.getBlockZ(), location.getYaw(), location.getPitch());
+    }
+
+    public boolean setSpawnLocation(int x, int y, int z, float yaw) {
+        return setSpawnLocation(x, y, z, yaw, 0.0F);
+    }
+
+    private boolean setSpawnLocation(int x, int y, int z, float yaw, float pitch) {
+        // Poseidon end
         try {
             Location previousLocation = getSpawnLocation();
-            world.worldData.setSpawn(x, y, z);
+            this.world.worldData.setSpawn(x, y, z, yaw, pitch); // Poseidon - add yaw and pitch
 
             // Notify anyone who's listening.
             SpawnChangeEvent event = new SpawnChangeEvent(this, previousLocation);
-            server.getPluginManager().callEvent(event);
+            this.server.getPluginManager().callEvent(event);
 
             return true;
         } catch (Exception e) {
@@ -165,16 +185,115 @@ public class CraftWorld implements World {
         return this.world.chunkProviderServer.getChunkAt(x, z).bukkitChunk;
     }
 
+    // Poseidon start - backport async chunk API
+    @Override
+    public @Nullable Chunk getChunkAt(int x, int z, boolean generate) {
+        net.minecraft.server.Chunk chunk = this.world.chunkProviderServer.getChunkAt(x, z, generate);
+        return chunk != null ? chunk.bukkitChunk : null;
+    }
+
+    @Override
+    public boolean isChunkGenerated(int x, int z) {
+        return CompletableFuture.supplyAsync(() -> this.world.chunkProviderServer.isChunkGenerated(x, z), this::runOnMainThread).join();
+    }
+
+    @Override
+    public void getChunkAtAsync(int x, int z, boolean gen, boolean urgent, Consumer<? super @Nullable Chunk> cb) {
+        Preconditions.checkArgument(cb != null, "cb cannot be null");
+
+        runOnMainThread(() -> this.world.chunkProviderServer.requestChunk(x, z, gen, urgent ? ChunkPriority.HIGH : ChunkPriority.NORMAL, cb));
+    }
+
+    @Override
+    public void getChunksAtAsync(int minX, int minZ, int maxX, int maxZ, boolean urgent, Runnable cb) {
+        Preconditions.checkArgument(cb != null, "cb cannot be null");
+        Preconditions.checkArgument(minX <= maxX, "minX cannot be greater than maxX");
+        Preconditions.checkArgument(minZ <= maxZ, "minZ cannot be greater than maxZ");
+
+        runOnMainThread(() -> {
+            // All callbacks are executed on the main thread
+            long[] remaining = {((long) maxX - minX + 1) * ((long) maxZ - minZ + 1)};
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    getChunkAtAsync(x, z, true, urgent, _ -> {
+                        if (--remaining[0] == 0) {
+                            cb.run();
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private void runOnMainThread(Runnable task) {
+        if (this.server.isPrimaryThread()) {
+            task.run();
+        } else {
+            this.server.getServer().queueSyncTask(task);
+            this.server.getServer().wakeUpPrimaryThread();
+        }
+    }
+
+    @Override
+    public boolean addPluginChunkTicket(int x, int z, Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+        Preconditions.checkState(plugin.isEnabled(), "plugin is not enabled");
+
+        if (this.world.chunkProviderServer.getTickets().add(ChunkPos.of(x, z), plugin)) {
+            getChunkAt(x, z); // Ensure that the chunk is loaded
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean removePluginChunkTicket(int x, int z, Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+
+        if (this.world.chunkProviderServer.getTickets().remove(ChunkPos.of(x, z), plugin)) {
+            if (!this.world.chunkProviderServer.getTickets().hasTickets(ChunkPos.of(x, z)) && !this.world.manager.isChunkWatched(x, z)) {
+                this.world.chunkProviderServer.queueUnload(x, z);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void removePluginChunkTickets(Plugin plugin) {
+        Preconditions.checkArgument(plugin != null, "plugin cannot be null");
+
+        this.world.chunkProviderServer.getTickets().getChunks(plugin)
+                .forEach(chunkPos -> removePluginChunkTicket(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos), plugin));
+    }
+
+    @Override
+    public Collection<Plugin> getPluginChunkTickets(int x, int z) {
+        return this.world.chunkProviderServer.getTickets().getPlugins(ChunkPos.of(x, z));
+    }
+
+    @Override
+    public Map<Plugin, Collection<Chunk>> getPluginChunkTickets() {
+        Map<Plugin, Collection<Chunk>> result = new HashMap<>();
+        this.world.chunkProviderServer.getTickets().getAll().forEach((plugin, chunkPositions) -> {
+            List<Chunk> chunks = new ArrayList<>(chunkPositions.size());
+            chunkPositions.forEach(chunkPos -> chunks.add(getChunkAt(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos))));
+            result.put(plugin, Collections.unmodifiableList(chunks));
+        });
+        return Collections.unmodifiableMap(result);
+    }
+    // Poseidon end
+
     public Chunk getChunkAt(Block block) {
         return getChunkAt(block.getX() >> 4, block.getZ() >> 4);
     }
 
     public boolean isChunkLoaded(int x, int z) {
-        return world.chunkProviderServer.isChunkLoaded(x, z);
+        return this.world.chunkProviderServer.isChunkLoaded(x, z);
     }
 
     public Chunk[] getLoadedChunks() {
-        Object[] chunks = world.chunkProviderServer.chunks.values().toArray();
+        Object[] chunks = this.world.chunkProviderServer.chunks.values().toArray();
         org.bukkit.Chunk[] craftChunks = new CraftChunk[chunks.length];
 
         for (int i = 0; i < chunks.length; i++) {
@@ -210,7 +329,7 @@ public class CraftWorld implements World {
             return false;
         }
 
-        world.chunkProviderServer.queueUnload(x, z);
+        this.world.chunkProviderServer.queueUnload(x, z);
 
         return true;
     }
@@ -220,18 +339,27 @@ public class CraftWorld implements World {
             return false;
         }
 
-        net.minecraft.server.Chunk chunk = world.chunkProviderServer.getOrCreateChunk(x, z);
+        // Poseidon start - backport async chunk API
+        if (this.world.chunkProviderServer.getTickets().hasTickets(ChunkPos.of(x, z))) {
+            return false;
+        }
+        return unloadChunk0(x, z, save);
+    }
+
+    private boolean unloadChunk0(int x, int z, boolean save) {
+        // Poseidon end
+        net.minecraft.server.Chunk chunk = this.world.chunkProviderServer.getOrCreateChunk(x, z);
 
         if (save && !chunk.isEmpty()) {
             chunk.removeEntities();
-            world.chunkProviderServer.saveChunk(chunk);
-            world.chunkProviderServer.saveChunkNOP(chunk);
+            this.world.chunkProviderServer.saveChunk(chunk);
+            this.world.chunkProviderServer.saveChunkNOP(chunk);
         }
 
         // Poseidon start
         //preserveChunk((CraftChunk) chunk.bukkitChunk);
-        world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z));
-        world.chunkProviderServer.chunks.remove(ChunkPos.of(x, z));
+        this.world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z));
+        this.world.chunkProviderServer.removeChunk(x, z);
         //world.chunkProviderServer.chunkList.remove(chunk);
         // Poseidon end
 
@@ -239,16 +367,16 @@ public class CraftWorld implements World {
     }
 
     public boolean regenerateChunk(int x, int z) {
-        unloadChunk(x, z, false, false);
+        unloadChunk0(x, z, false); // Poseidon - backport async chunk API
 
-        world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z)); // Poseidon
+        this.world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z)); // Poseidon
 
         net.minecraft.server.Chunk chunk = null;
 
-        if (world.chunkProviderServer.chunkProvider == null) {
-            chunk = world.chunkProviderServer.emptyChunk;
+        if (this.world.chunkProviderServer.chunkProvider == null) {
+            chunk = this.world.chunkProviderServer.emptyChunk;
         } else {
-            chunk = world.chunkProviderServer.chunkProvider.getOrCreateChunk(x, z);
+            chunk = this.world.chunkProviderServer.chunkProvider.getOrCreateChunk(x, z);
         }
 
         chunkLoadPostProcess(chunk, x, z);
@@ -272,20 +400,20 @@ public class CraftWorld implements World {
         // The server will compress the chunk and send it to all clients
 
         for (int xx = px; xx < (px + 16); xx++) {
-            world.notify(xx, 0, pz);
+            this.world.notify(xx, 0, pz);
         }
-        world.notify(px, 127, pz + 15);
+        this.world.notify(px, 127, pz + 15);
 
         return true;
     }
 
 
     public boolean isChunkInUse(int x, int z) {
-        Player[] players = server.getOnlinePlayers();
+        Player[] players = this.server.getOnlinePlayers();
 
         for (Player player : players) {
             Location loc = player.getLocation();
-            if (loc.getWorld() != world.chunkProviderServer.world.getWorld()) {
+            if (loc.getWorld() != this.world.chunkProviderServer.world.getWorld()) {
                 continue;
             }
 
@@ -302,43 +430,18 @@ public class CraftWorld implements World {
     public boolean loadChunk(int x, int z, boolean generate) {
         if (generate) {
             // Use the default variant of loadChunk when generate == true.
-            return world.chunkProviderServer.getChunkAt(x, z) != null;
+            return this.world.chunkProviderServer.getChunkAt(x, z) != null;
         }
 
-        world.chunkProviderServer.unloadQueue.remove(ChunkPos.of(x, z)); // Poseidon
-        net.minecraft.server.Chunk chunk = world.chunkProviderServer.chunks.get(ChunkPos.of(x, z)); // Poseidon
-
-        if (chunk == null) {
-            chunk = world.chunkProviderServer.loadChunk(x, z);
-
-            chunkLoadPostProcess(chunk, x, z);
-        }
-        return chunk != null;
+        return this.world.chunkProviderServer.getChunkAt(x, z, false) != null; // Poseidon - async chunk system
     }
 
     private void chunkLoadPostProcess(net.minecraft.server.@Nullable Chunk chunk, int x, int z) {
         if (chunk != null) {
-            world.chunkProviderServer.chunks.put(ChunkPos.of(x, z), chunk); // Poseidon
-            //world.chunkProviderServer.chunkList.add(chunk); // Poseidon
-
-            chunk.loadNOP();
-            chunk.addEntities();
-
-            if (!chunk.done && world.chunkProviderServer.isChunkLoaded(x + 1, z + 1) && world.chunkProviderServer.isChunkLoaded(x, z + 1) && world.chunkProviderServer.isChunkLoaded(x + 1, z)) {
-                world.chunkProviderServer.getChunkAt(world.chunkProviderServer, x, z);
-            }
-
-            if (world.chunkProviderServer.isChunkLoaded(x - 1, z) && !world.chunkProviderServer.getOrCreateChunk(x - 1, z).done && world.chunkProviderServer.isChunkLoaded(x - 1, z + 1) && world.chunkProviderServer.isChunkLoaded(x, z + 1) && world.chunkProviderServer.isChunkLoaded(x - 1, z)) {
-                world.chunkProviderServer.getChunkAt(world.chunkProviderServer, x - 1, z);
-            }
-
-            if (world.chunkProviderServer.isChunkLoaded(x, z - 1) && !world.chunkProviderServer.getOrCreateChunk(x, z - 1).done && world.chunkProviderServer.isChunkLoaded(x + 1, z - 1) && world.chunkProviderServer.isChunkLoaded(x, z - 1) && world.chunkProviderServer.isChunkLoaded(x + 1, z)) {
-                world.chunkProviderServer.getChunkAt(world.chunkProviderServer, x, z - 1);
-            }
-
-            if (world.chunkProviderServer.isChunkLoaded(x - 1, z - 1) && !world.chunkProviderServer.getOrCreateChunk(x - 1, z - 1).done && world.chunkProviderServer.isChunkLoaded(x - 1, z - 1) && world.chunkProviderServer.isChunkLoaded(x, z - 1) && world.chunkProviderServer.isChunkLoaded(x - 1, z)) {
-                world.chunkProviderServer.getChunkAt(world.chunkProviderServer, x - 1, z - 1);
-            }
+            // Poseidon start - async chunk system
+            this.world.chunkProviderServer.addChunk(chunk, x, z);
+            this.world.chunkProviderServer.populateChunksAround(chunk, x, z);
+            // Poseidon end
         }
     }
 
@@ -352,7 +455,7 @@ public class CraftWorld implements World {
     }
 
     public WorldServer getHandle() {
-        return world;
+        return this.world;
     }
 
     public org.bukkit.entity.Item dropItem(Location loc, ItemStack item) {
@@ -361,18 +464,18 @@ public class CraftWorld implements World {
             item.getAmount(),
             item.getDurability()
         );
-        EntityItem entity = new EntityItem(world, loc.getX(), loc.getY(), loc.getZ(), stack);
+        EntityItem entity = new EntityItem(this.world, loc.getX(), loc.getY(), loc.getZ(), stack);
         entity.pickupDelay = 10;
-        world.addEntity(entity);
+        this.world.addEntity(entity);
         // TODO this is inconsistent with how Entity.getBukkitEntity() works.
         // However, this entity is not at the moment backed by a server entity class so it may be left.
-        return new CraftItem(world.getServer(), entity);
+        return new CraftItem(this.world.getServer(), entity);
     }
 
     public org.bukkit.entity.Item dropItemNaturally(Location loc, ItemStack item) {
-        double xs = world.random.nextFloat() * 0.7F + (1.0F - 0.7F) * 0.5D;
-        double ys = world.random.nextFloat() * 0.7F + (1.0F - 0.7F) * 0.5D;
-        double zs = world.random.nextFloat() * 0.7F + (1.0F - 0.7F) * 0.5D;
+        double xs = this.world.random.nextFloat() * 0.7F + (1.0F - 0.7F) * 0.5D;
+        double ys = this.world.random.nextFloat() * 0.7F + (1.0F - 0.7F) * 0.5D;
+        double zs = this.world.random.nextFloat() * 0.7F + (1.0F - 0.7F) * 0.5D;
         loc = loc.clone();
         loc.setX(loc.getX() + xs);
         loc.setY(loc.getY() + ys);
@@ -381,9 +484,9 @@ public class CraftWorld implements World {
     }
 
     public Arrow spawnArrow(Location loc, Vector velocity, float speed, float spread) {
-        EntityArrow arrow = new EntityArrow(world);
+        EntityArrow arrow = new EntityArrow(this.world);
         arrow.setPositionRotation(loc.getX(), loc.getY(), loc.getZ(), 0, 0);
-        world.addEntity(arrow);
+        this.world.addEntity(arrow);
         arrow.a(velocity.getX(), velocity.getY(), velocity.getZ(), speed, spread);
         return (Arrow) arrow.getBukkitEntity();
     }
@@ -391,10 +494,10 @@ public class CraftWorld implements World {
     public @Nullable LivingEntity spawnCreature(Location loc, CreatureType creatureType) {
         LivingEntity creature;
         try {
-            EntityLiving entityCreature = (EntityLiving) EntityTypes.a(creatureType.getName(), world);
+            EntityLiving entityCreature = (EntityLiving) EntityTypes.a(creatureType.getName(), this.world);
             entityCreature.setPosition(loc.getX(), loc.getY(), loc.getZ());
-            creature = (LivingEntity) CraftEntity.getEntity(server, entityCreature);
-            world.addEntity(entityCreature, SpawnReason.CUSTOM);
+            creature = (LivingEntity) CraftEntity.getEntity(this.server, entityCreature);
+            this.world.addEntity(entityCreature, SpawnReason.CUSTOM);
         } catch (Exception e) {
             // if we fail, for any reason, return null.
             creature = null;
@@ -403,19 +506,19 @@ public class CraftWorld implements World {
     }
 
     public LightningStrike strikeLightning(Location loc) {
-        EntityWeatherStorm lightning = new EntityWeatherStorm(world, loc.getX(), loc.getY(), loc.getZ());
-        world.strikeLightning(lightning);
-        return new CraftLightningStrike(server, lightning);
+        EntityWeatherStorm lightning = new EntityWeatherStorm(this.world, loc.getX(), loc.getY(), loc.getZ());
+        this.world.strikeLightning(lightning);
+        return new CraftLightningStrike(this.server, lightning);
     }
 
     public LightningStrike strikeLightningEffect(Location loc) {
-        EntityWeatherStorm lightning = new EntityWeatherStorm(world, loc.getX(), loc.getY(), loc.getZ(), true);
-        world.strikeLightning(lightning);
-        return new CraftLightningStrike(server, lightning);
+        EntityWeatherStorm lightning = new EntityWeatherStorm(this.world, loc.getX(), loc.getY(), loc.getZ(), true);
+        this.world.strikeLightning(lightning);
+        return new CraftLightningStrike(this.server, lightning);
     }
 
     public boolean generateTree(Location loc, TreeType type) {
-        return generateTree(loc, type, world);
+        return generateTree(loc, type, this.world);
     }
 
     public boolean generateTree(Location loc, TreeType type, BlockChangeDelegate delegate) {
@@ -429,20 +532,20 @@ public class CraftWorld implements World {
     }
 
     public @Nullable TileEntity getTileEntityAt(final int x, final int y, final int z) {
-        return world.getTileEntity(x, y, z);
+        return this.world.getTileEntity(x, y, z);
     }
 
     public String getName() {
-        return world.worldData.name;
+        return this.world.worldData.name;
     }
 
     @Deprecated
     public long getId() {
-        return world.worldData.getSeed();
+        return this.world.worldData.getSeed();
     }
 
     public UUID getUID() {
-        return world.getUUID();
+        return this.world.getUUID();
     }
 
     @Override
@@ -463,11 +566,11 @@ public class CraftWorld implements World {
     }
 
     public long getFullTime() {
-        return world.getTime();
+        return this.world.getTime();
     }
 
     public void setFullTime(long time) {
-        world.setTime(time);
+        this.world.setTime(time);
 
         // Forces the client to update to the new time immediately
         for (Player p: getPlayers()) {
@@ -481,7 +584,7 @@ public class CraftWorld implements World {
     }
 
     public boolean createExplosion(double x, double y, double z, float power, boolean setFire) {
-        return !world.createExplosion(null, x, y, z, power, setFire).wasCanceled;
+        return !this.world.createExplosion(null, x, y, z, power, setFire).wasCanceled;
     }
 
     public boolean createExplosion(Location loc, float power) {
@@ -493,13 +596,13 @@ public class CraftWorld implements World {
     }
 
     public Environment getEnvironment() {
-        return environment;
+        return this.environment;
     }
 
     public void setEnvironment(Environment env) {
-        if (environment != env) {
-            environment = env;
-            world.worldProvider = WorldProvider.byDimension(environment.getId());
+        if (this.environment != env) {
+            this.environment = env;
+            this.world.worldProvider = WorldProvider.byDimension(this.environment.getId());
         }
     }
 
@@ -520,11 +623,11 @@ public class CraftWorld implements World {
     }
 
     public @Nullable ChunkGenerator getGenerator() {
-        return generator;
+        return this.generator;
     }
 
     public List<BlockPopulator> getPopulators() {
-        return populators;
+        return this.populators;
     }
 
     public Block getHighestBlockAt(int x, int z) {
@@ -580,7 +683,7 @@ public class CraftWorld implements World {
     public List<Entity> getEntities() {
         List<Entity> list = new ArrayList<>();
 
-        for (net.minecraft.server.Entity mcEnt : world.entityList) {
+        for (net.minecraft.server.Entity mcEnt : this.world.entityList) {
             Entity bukkitEntity = mcEnt.getBukkitEntity();
 
             // Assuming that bukkitEntity isn't null
@@ -595,7 +698,7 @@ public class CraftWorld implements World {
     public List<LivingEntity> getLivingEntities() {
         List<LivingEntity> list = new ArrayList<>();
 
-        for (net.minecraft.server.Entity mcEnt : world.entityList) {
+        for (net.minecraft.server.Entity mcEnt : this.world.entityList) {
             Entity bukkitEntity = mcEnt.getBukkitEntity();
 
             // Assuming that bukkitEntity isn't null
@@ -610,7 +713,7 @@ public class CraftWorld implements World {
     public List<Player> getPlayers() {
         List<Player> list = new ArrayList<>();
 
-        for (net.minecraft.server.Entity mcEnt : world.entityList) {
+        for (net.minecraft.server.Entity mcEnt : this.world.entityList) {
             Entity bukkitEntity = mcEnt.getBukkitEntity();
 
             if (bukkitEntity instanceof Player) {
@@ -622,33 +725,33 @@ public class CraftWorld implements World {
     }
 
     public void save() {
-        boolean oldSave = world.canSave;
+        boolean oldSave = this.world.canSave;
 
-        world.canSave = false;
-        world.save(true, null);
+        this.world.canSave = false;
+        this.world.save(true, null);
 
-        world.canSave = oldSave;
+        this.world.canSave = oldSave;
     }
 
     public boolean isAutoSave() {
-        return !world.canSave;
+        return !this.world.canSave;
     }
 
     public void setAutoSave(boolean value) {
-        world.canSave = !value;
+        this.world.canSave = !value;
     }
 
     public boolean hasStorm() {
-        return world.worldData.hasStorm();
+        return this.world.worldData.hasStorm();
     }
 
     public void setStorm(boolean hasStorm) {
-        CraftServer server = world.getServer();
+        CraftServer server = this.world.getServer();
 
         WeatherChangeEvent weather = new WeatherChangeEvent(this, hasStorm);
         server.getPluginManager().callEvent(weather);
         if (!weather.isCancelled()) {
-            world.worldData.setStorm(hasStorm);
+            this.world.worldData.setStorm(hasStorm);
 
             // These numbers are from Minecraft
             if (hasStorm) {
@@ -660,24 +763,24 @@ public class CraftWorld implements World {
     }
 
     public int getWeatherDuration() {
-        return world.worldData.getWeatherDuration();
+        return this.world.worldData.getWeatherDuration();
     }
 
     public void setWeatherDuration(int duration) {
-        world.worldData.setWeatherDuration(duration);
+        this.world.worldData.setWeatherDuration(duration);
     }
 
     public boolean isThundering() {
-        return world.worldData.isThundering();
+        return this.world.worldData.isThundering();
     }
 
     public void setThundering(boolean thundering) {
-        CraftServer server = world.getServer();
+        CraftServer server = this.world.getServer();
 
         ThunderChangeEvent thunder = new ThunderChangeEvent(this, thundering);
         server.getPluginManager().callEvent(thunder);
         if (!thunder.isCancelled()) {
-            world.worldData.setThundering(thundering);
+            this.world.worldData.setThundering(thundering);
 
             // These numbers are from Minecraft
             if (thundering) {
@@ -689,23 +792,23 @@ public class CraftWorld implements World {
     }
 
     public int getThunderDuration() {
-        return world.worldData.getThunderDuration();
+        return this.world.worldData.getThunderDuration();
     }
 
     public void setThunderDuration(int duration) {
-        world.worldData.setThunderDuration(duration);
+        this.world.worldData.setThunderDuration(duration);
     }
 
     public long getSeed() {
-        return world.worldData.getSeed();
+        return this.world.worldData.getSeed();
     }
 
     public boolean getPVP() {
-        return world.pvpMode;
+        return this.world.pvpMode;
     }
 
     public void setPVP(boolean pvp) {
-        world.pvpMode = pvp;
+        this.world.pvpMode = pvp;
     }
 
     public void playEffect(Player player, Effect effect, int data) {
@@ -744,61 +847,61 @@ public class CraftWorld implements World {
 
         // order is important for some of these
         if (Boat.class.isAssignableFrom(clazz)) {
-            entity = new EntityBoat(world, x, y, z);
+            entity = new EntityBoat(this.world, x, y, z);
         } else if (Egg.class.isAssignableFrom(clazz)) {
-            entity = new EntityEgg(world, x, y, z);
+            entity = new EntityEgg(this.world, x, y, z);
         } else if (FallingSand.class.isAssignableFrom(clazz)) {
-            entity = new EntityFallingSand(world, x, y, z, 0);
+            entity = new EntityFallingSand(this.world, x, y, z, 0);
         } else if (Fireball.class.isAssignableFrom(clazz)) {
-            entity = new EntityFireball(world);
+            entity = new EntityFireball(this.world);
             ((EntityFireball) entity).setPositionRotation(x, y, z, yaw, pitch);
             Vector direction = location.getDirection().multiply(10);
             ((EntityFireball) entity).setDirection(direction.getX(), direction.getY(), direction.getZ());
         } else if (Snowball.class.isAssignableFrom(clazz)) {
-            entity = new EntitySnowball(world, x, y, z);
+            entity = new EntitySnowball(this.world, x, y, z);
         } else if (Minecart.class.isAssignableFrom(clazz)) {
 
             if (PoweredMinecart.class.isAssignableFrom(clazz)) {
-                entity = new EntityMinecart(world, x, y, z, CraftMinecart.Type.PoweredMinecart.getId());
+                entity = new EntityMinecart(this.world, x, y, z, CraftMinecart.Type.PoweredMinecart.getId());
             } else if (StorageMinecart.class.isAssignableFrom(clazz)) {
-                entity = new EntityMinecart(world, x, y, z, CraftMinecart.Type.StorageMinecart.getId());
+                entity = new EntityMinecart(this.world, x, y, z, CraftMinecart.Type.StorageMinecart.getId());
             } else {
-                entity = new EntityMinecart(world, x, y, z, CraftMinecart.Type.Minecart.getId());
+                entity = new EntityMinecart(this.world, x, y, z, CraftMinecart.Type.Minecart.getId());
             }
 
         } else if (Arrow.class.isAssignableFrom(clazz)) {
-            entity = new EntityArrow(world);
+            entity = new EntityArrow(this.world);
             entity.setPositionRotation(x, y, z, 0, 0);
         } else if (LivingEntity.class.isAssignableFrom(clazz)) {
 
             if (Chicken.class.isAssignableFrom(clazz)) {
-                entity = new EntityChicken(world);
+                entity = new EntityChicken(this.world);
             } else if (Cow.class.isAssignableFrom(clazz)) {
-                entity = new EntityCow(world);
+                entity = new EntityCow(this.world);
             } else if (Creeper.class.isAssignableFrom(clazz)) {
-                entity = new EntityCreeper(world);
+                entity = new EntityCreeper(this.world);
             } else if (Ghast.class.isAssignableFrom(clazz)) {
-                entity = new EntityGhast(world);
+                entity = new EntityGhast(this.world);
             } else if (Pig.class.isAssignableFrom(clazz)) {
-                entity = new EntityPig(world);
+                entity = new EntityPig(this.world);
             } else if (Player.class.isAssignableFrom(clazz)) {
                 // need a net server handler for this one
             } else if (Sheep.class.isAssignableFrom(clazz)) {
-                entity = new EntitySheep(world);
+                entity = new EntitySheep(this.world);
             } else if (Skeleton.class.isAssignableFrom(clazz)) {
-                entity = new EntitySkeleton(world);
+                entity = new EntitySkeleton(this.world);
             } else if (Slime.class.isAssignableFrom(clazz)) {
-                entity = new EntitySlime(world);
+                entity = new EntitySlime(this.world);
             } else if (Spider.class.isAssignableFrom(clazz)) {
-                entity = new EntitySpider(world);
+                entity = new EntitySpider(this.world);
             } else if (Squid.class.isAssignableFrom(clazz)) {
-                entity = new EntitySquid(world);
+                entity = new EntitySquid(this.world);
             } else if (Wolf.class.isAssignableFrom(clazz)) {
-                entity = new EntityWolf(world);
+                entity = new EntityWolf(this.world);
             } else if (PigZombie.class.isAssignableFrom(clazz)) {
-                entity = new EntityPigZombie(world);
+                entity = new EntityPigZombie(this.world);
             } else if (Zombie.class.isAssignableFrom(clazz)) {
-                entity = new EntityZombie(world);
+                entity = new EntityZombie(this.world);
             }
 
             if (entity != null) {
@@ -808,20 +911,20 @@ public class CraftWorld implements World {
         } else if (Painting.class.isAssignableFrom(clazz)) {
             // negative
         } else if (TNTPrimed.class.isAssignableFrom(clazz)) {
-            entity = new EntityTNTPrimed(world, x, y, z);
+            entity = new EntityTNTPrimed(this.world, x, y, z);
         } else if (Weather.class.isAssignableFrom(clazz)) {
             // not sure what this can do
-            entity = new EntityWeatherStorm(world, x, y, z);
+            entity = new EntityWeatherStorm(this.world, x, y, z);
         } else if (LightningStrike.class.isAssignableFrom(clazz)) {
             // what is this, I don't even
         } else if (Fish.class.isAssignableFrom(clazz)) {
             // this is not a fish, it's a bobber, and it's probably useless
-            entity = new EntityFish(world);
+            entity = new EntityFish(this.world);
             entity.setLocation(x, y, z, pitch, yaw);
         }
 
         if (entity != null) {
-            world.addEntity(entity);
+            this.world.addEntity(entity);
             return (T) entity.getBukkitEntity();
         }
 
@@ -833,15 +936,15 @@ public class CraftWorld implements World {
     }
 
     public void setSpawnFlags(boolean allowMonsters, boolean allowAnimals) {
-        world.setSpawnFlags(allowMonsters, allowAnimals);
+        this.world.setSpawnFlags(allowMonsters, allowAnimals);
     }
 
     public boolean getAllowAnimals() {
-        return world.allowAnimals;
+        return this.world.allowAnimals;
     }
 
     public boolean getAllowMonsters() {
-        return world.allowMonsters;
+        return this.world.allowMonsters;
     }
 
     public int getMaxHeight() {
@@ -849,11 +952,11 @@ public class CraftWorld implements World {
     }
 
     public boolean getKeepSpawnInMemory() {
-        return world.keepSpawnInMemory;
+        return this.world.keepSpawnInMemory;
     }
 
     public void setKeepSpawnInMemory(boolean keepLoaded) {
-        world.keepSpawnInMemory = keepLoaded;
+        this.world.keepSpawnInMemory = keepLoaded;
         // Grab the worlds spawn chunk
         ChunkCoordinates chunkcoordinates = this.world.getSpawn();
         int chunkCoordX = chunkcoordinates.x >> 4;

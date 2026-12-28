@@ -23,8 +23,8 @@ public class BlockCanBuildEvent extends BlockEvent {
 
     public BlockCanBuildEvent(Block block, int id, boolean canBuild) {
         super(Type.BLOCK_CANBUILD, block);
-        buildable = canBuild;
-        material = id;
+        this.buildable = canBuild;
+        this.material = id;
     }
 
     /**
@@ -34,7 +34,7 @@ public class BlockCanBuildEvent extends BlockEvent {
      * @return boolean whether or not the block can be built
      */
     public boolean isBuildable() {
-        return buildable;
+        return this.buildable;
     }
 
     /**
@@ -52,7 +52,7 @@ public class BlockCanBuildEvent extends BlockEvent {
      * @return The Material that we are trying to place
      */
     public @Nullable Material getMaterial() {
-        return Material.getMaterial(material);
+        return Material.getMaterial(this.material);
     }
 
     /**
@@ -61,7 +61,7 @@ public class BlockCanBuildEvent extends BlockEvent {
      * @return The Material ID for the Material that we are trying to place
      */
     public int getMaterialId() {
-        return material;
+        return this.material;
     }
 
     @Override

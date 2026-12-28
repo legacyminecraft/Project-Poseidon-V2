@@ -33,8 +33,8 @@ public class WorldMap extends WorldMapBase {
     public WorldMap(String s) {
         super(s);
         // CraftBukkit start
-        mapView = new CraftMapView(this);
-        server = (CraftServer) Bukkit.getServer();
+        this.mapView = new CraftMapView(this);
+        this.server = (CraftServer) Bukkit.getServer();
         // CraftBukkit end
     }
 
@@ -49,7 +49,7 @@ public class WorldMap extends WorldMapBase {
             if (least != 0L && most != 0L) {
                 this.uniqueId = new UUID(most, least);
 
-                CraftWorld world = (CraftWorld) server.getWorld(this.uniqueId);
+                CraftWorld world = (CraftWorld) this.server.getWorld(this.uniqueId);
                 // Check if the stored world details are correct.
                 if (world == null) {
                     /* All Maps which do not have their valid world loaded are set to a dimension which hopefully won't be reached.
@@ -106,7 +106,7 @@ public class WorldMap extends WorldMapBase {
         // CraftBukkit start
         if (this.map >= 10) {
             if (this.uniqueId == null) {
-                for (org.bukkit.World world : server.getWorlds()) {
+                for (org.bukkit.World world : this.server.getWorlds()) {
                     CraftWorld cWorld = (CraftWorld) world;
                     if (cWorld.getHandle().dimension == this.map) {
                         this.uniqueId = cWorld.getUID();

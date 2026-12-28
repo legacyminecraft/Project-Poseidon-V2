@@ -43,7 +43,7 @@ public class ShortConsoleLogFormatter extends Formatter {
         StringBuilder builder = new StringBuilder();
         Throwable ex = record.getThrown();
 
-        builder.append(date.format(record.getMillis()));
+        builder.append(this.date.format(record.getMillis()));
         builder.append(" [");
         builder.append(record.getLevel().getLocalizedName().toUpperCase());
         builder.append("] ");

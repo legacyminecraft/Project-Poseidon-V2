@@ -272,6 +272,8 @@ public class MinecraftServer implements Runnable, ICommandListener {
                 // CraftBukkit end
                 ChunkCoordinates chunkcoordinates = worldserver.getSpawn();
 
+                worldserver.chunkProviderServer.prefetchSpawnArea(short1); // Poseidon - async chunk system
+
                 for (int i1 = -short1; i1 <= short1 && this.isRunning; i1 += 16) {
                     for (int j1 = -short1; j1 <= short1 && this.isRunning; j1 += 16) {
                         long k1 = System.currentTimeMillis();
@@ -361,6 +363,12 @@ public class MinecraftServer implements Runnable, ICommandListener {
         }
         // CraftBukkit end
 
+        // Poseidon start - async chunk system
+        for (WorldServer world : this.worlds) {
+            world.chunkProviderServer.close();
+        }
+        // Poseidon end
+
         // Poseidon start
         this.server.spark.disable();
         this.poseidonServer.shutdown();
@@ -397,16 +405,22 @@ public class MinecraftServer implements Runnable, ICommandListener {
                     this.server.spark.onTickEnd(duration);
 
                     long nextTickTime = tickRateManager.getNextTickTime();
-                    Runnable task;
-                    while (System.nanoTime() < nextTickTime && (task = this.queuedSyncTasks.poll()) != null) {
-                        try {
-                            task.run();
-                        } catch (Throwable t) {
-                            log.log(Level.SEVERE, "Error executing queued task", t);
+                    while (System.nanoTime() - nextTickTime < 0) {
+                        Runnable task;
+                        while (System.nanoTime() - nextTickTime < 0 && (task = this.queuedSyncTasks.poll()) != null) {
+                            try {
+                                task.run();
+                            } catch (Throwable t) {
+                                log.log(Level.SEVERE, "Error executing queued task", t);
+                            }
                         }
-                    }
 
-                    LockSupport.parkNanos(nextTickTime - System.nanoTime());
+                        for (int i = 0; i < this.worlds.size(); i++) {
+                            this.worlds.get(i).chunkProviderServer.finishCompletedTasks(nextTickTime, false);
+                        }
+
+                        LockSupport.parkNanos(nextTickTime - System.nanoTime());
+                    }
                     // Poseidon end
                 }
             } else {
@@ -485,11 +499,11 @@ public class MinecraftServer implements Runnable, ICommandListener {
         }
         // Poseidon end
 
-        ((CraftScheduler) this.server.getScheduler()).mainThreadHeartbeat(this.ticks); // CraftBukkit
+        ((CraftScheduler) this.server.getScheduler()).mainThreadHeartbeat(); // CraftBukkit // Poseidon - modern scheduler
 
-        for (j = 0; j < this.worlds.size(); ++j) { // CraftBukkit
+        for (this.j = 0; this.j < this.worlds.size(); ++this.j) { // CraftBukkit
             // if (j == 0 || this.propertyManager.getBoolean("allow-nether", true)) { // CraftBukkit
-                WorldServer worldserver = this.worlds.get(j); // CraftBukkit
+                WorldServer worldserver = this.worlds.get(this.j); // CraftBukkit
 
                 if (this.ticks % 20 == 0) {
                     // CraftBukkit start - only send timeupdates to the people in that world
@@ -501,6 +515,11 @@ public class MinecraftServer implements Runnable, ICommandListener {
                     }
                     // CraftBukkit end
                 }
+
+                // Poseidon start - async chunk system
+                long budget = Poseidon.getConfig().performance.chunkSystem.maxFinalizationTimePerTick.getNanos();
+                worldserver.chunkProviderServer.finishCompletedTasks(System.nanoTime() + budget, true);
+                // Poseidon end
 
                 worldserver.doTick();
 
@@ -516,8 +535,8 @@ public class MinecraftServer implements Runnable, ICommandListener {
         this.connectionManager.tickConnections(); // Poseidon
         this.serverConfigurationManager.b();
 
-        for (j = 0; j < this.r.size(); ++j) {
-            this.r.get(j).a();
+        for (this.j = 0; this.j < this.r.size(); ++this.j) {
+            this.r.get(this.j).a();
         }
 
         try {
@@ -530,6 +549,10 @@ public class MinecraftServer implements Runnable, ICommandListener {
     // Poseidon start
     public void queueSyncTask(Runnable task) {
         this.queuedSyncTasks.add(task);
+    }
+
+    public void wakeUpPrimaryThread() {
+        LockSupport.unpark(this.primaryThread);
     }
     // Poseidon end
 

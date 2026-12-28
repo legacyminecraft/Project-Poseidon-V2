@@ -17,6 +17,6 @@ public class CraftAnimals extends CraftCreature implements Animals {
 
     @Override
     public EntityAnimal getHandle() {
-        return (EntityAnimal) entity;
+        return (EntityAnimal) this.entity;
     }
 }

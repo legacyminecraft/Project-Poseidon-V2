@@ -1,9 +1,9 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
 import org.bukkit.Bukkit;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Vehicle;
 import org.bukkit.event.entity.EntityCombustEvent;
@@ -99,7 +99,7 @@ public abstract class Entity {
 
     // Poseidon start
     public boolean airBorne;
-    public final PersistentDataContainerImpl container = new PersistentDataContainerImpl();
+    public final CraftPersistentDataContainer container = new CraftPersistentDataContainer();
     // Poseidon end
 
     public Entity(World world) {
@@ -926,7 +926,7 @@ public abstract class Entity {
         nbttagcompound.setLong("UUIDMost", this.uniqueId.getMostSignificantBits());
         // CraftBukkit end
         this.b(nbttagcompound);
-        nbttagcompound.a(PersistentDataContainerImpl.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
+        nbttagcompound.a(CraftPersistentDataContainer.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
     }
 
     public void e(NBTTagCompound nbttagcompound) {
@@ -1015,7 +1015,7 @@ public abstract class Entity {
         // CraftBukkit end
 
         // Poseidon start - PersistentDataContainer API
-        PersistentDataContainerImpl container = new PersistentDataContainerImpl(nbttagcompound.k(PersistentDataContainerImpl.TAG_KEY));
+        CraftPersistentDataContainer container = new CraftPersistentDataContainer(nbttagcompound.k(CraftPersistentDataContainer.TAG_KEY));
         container.copyTo(this.container, true);
         // Poseidon end
     }

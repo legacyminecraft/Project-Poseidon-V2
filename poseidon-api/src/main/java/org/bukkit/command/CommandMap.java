@@ -1,8 +1,16 @@
 package org.bukkit.command;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
+import com.legacyminecraft.poseidon.command.brigadier.CommandSourceStack;
+import com.legacyminecraft.poseidon.command.brigadier.CommandSyntaxExceptionHandler;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import org.bukkit.plugin.IllegalPluginAccessException;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface CommandMap {
 
@@ -42,6 +50,82 @@ public interface CommandMap {
      */
     boolean register(String fallbackPrefix, Command command);
 
+    // Poseidon start - brigadier command API
+    /**
+     * Registers a Brigadier command tree as a {@link PluginCommand} of a
+     * plugin, labelled with the name of its root node.
+     * <p>
+     * If the name is already taken, the name of the plugin is prepended to it
+     * with a ':' one or more times to make it unique.
+     *
+     * @param plugin the plugin that owns the command
+     * @param node the root node of the command tree
+     * @param description a brief description of the command
+     * @return {@code true} if the command was registered with the name of the
+     *     root node, {@code false} if the plugin name had to be prepended
+     * @throws IllegalArgumentException if the plugin is {@code null}
+     * @throws IllegalPluginAccessException if the plugin is not enabled
+     */
+    boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, String description);
+
+    /**
+     * Registers a Brigadier command tree as a {@link PluginCommand} of a
+     * plugin, labelled with the name of its root node.
+     * <p>
+     * If the name is already taken, the name of the plugin is prepended to it
+     * with a ':' one or more times to make it unique.
+     *
+     * @param plugin the plugin that owns the command
+     * @param node the root node of the command tree
+     * @param description a brief description of the command
+     * @param aliases the aliases to register for the command
+     * @return {@code true} if the command was registered with the name of the
+     *     root node, {@code false} if the plugin name had to be prepended
+     * @throws IllegalArgumentException if the plugin is {@code null}
+     * @throws IllegalPluginAccessException if the plugin is not enabled
+     */
+    boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, String description, Collection<String> aliases);
+
+    /**
+     * Registers a Brigadier command tree as a {@link PluginCommand} of a
+     * plugin, labelled with the name of its root node.
+     * <p>
+     * If the name is already taken, the name of the plugin is prepended to it
+     * with a ':' one or more times to make it unique.
+     *
+     * @param plugin the plugin that owns the command
+     * @param node the root node of the command tree
+     * @param exceptionHandler the handler for syntax exceptions thrown while
+     *     parsing or executing the command
+     * @param description a brief description of the command
+     * @return {@code true} if the command was registered with the name of the
+     *     root node, {@code false} if the plugin name had to be prepended
+     * @throws IllegalArgumentException if the plugin is {@code null}
+     * @throws IllegalPluginAccessException if the plugin is not enabled
+     */
+    boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, CommandSyntaxExceptionHandler exceptionHandler, String description);
+
+    /**
+     * Registers a Brigadier command tree as a {@link PluginCommand} of a
+     * plugin, labelled with the name of its root node.
+     * <p>
+     * If the name is already taken, the name of the plugin is prepended to it
+     * with a ':' one or more times to make it unique.
+     *
+     * @param plugin the plugin that owns the command
+     * @param node the root node of the command tree
+     * @param exceptionHandler the handler for syntax exceptions thrown while
+     *     parsing or executing the command
+     * @param description a brief description of the command
+     * @param aliases the aliases to register for the command
+     * @return {@code true} if the command was registered with the name of the
+     *     root node, {@code false} if the plugin name had to be prepended
+     * @throws IllegalArgumentException if the plugin is {@code null}
+     * @throws IllegalPluginAccessException if the plugin is not enabled
+     */
+    boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, CommandSyntaxExceptionHandler exceptionHandler, String description, Collection<String> aliases);
+    // Poseidon end
+
     /**
      * Looks for the requested command and executes it if found.
      *
@@ -63,4 +147,18 @@ public interface CommandMap {
      * @return Command with the specified name or null if a command with that label doesn't exist
      */
     @Nullable Command getCommand(String name);
+
+    // Poseidon start - backport getKnownCommands
+    /**
+     * Gets the map of all known commands, keyed by their lowercase labels and
+     * aliases.
+     * <p>
+     * The returned map is the live map backing this command map, so changes to
+     * it affect which commands are registered.
+     *
+     * @return the map of known commands
+     */
+    @PoseidonBackport
+    Map<String, Command> getKnownCommands();
+    // Poseidon end
 }

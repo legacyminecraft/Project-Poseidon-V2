@@ -63,12 +63,15 @@ public final class LocalCreatureSpawner {
             int radius = 6;
 
             for (int i = 0; i < 3; i++) {
+                int randX = x;
+                int randZ = z;
+
                 for (int j = 0; j < 4; j++) {
                     currentChunk = chunk;
-                    int randX = x + world.random.nextInt(radius) - world.random.nextInt(radius);
-                    int randZ = z + world.random.nextInt(radius) - world.random.nextInt(radius);
+                    randX += world.random.nextInt(radius) - world.random.nextInt(radius);
+                    randZ += world.random.nextInt(radius) - world.random.nextInt(radius);
                     if (randX >> 4 != x >> 4 || randZ >> 4 != z >> 4) {
-                        currentChunk = world.getChunkAt(randX, randZ);
+                        currentChunk = world.getChunkAtWorldCoords(randX, randZ);
                     }
 
                     if (isValidSpawnPosition(creatureType, currentChunk, randX, y, randZ) && hasDistanceToPlayersAndSpawn(world, randX, y, randZ)) {

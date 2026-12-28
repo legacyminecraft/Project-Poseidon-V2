@@ -11,7 +11,7 @@ public class CraftInventoryPlayer extends CraftInventory implements PlayerInvent
     }
 
     public InventoryPlayer getInventory() {
-        return (InventoryPlayer) inventory;
+        return (InventoryPlayer) this.inventory;
     }
 
     public int getSize() {

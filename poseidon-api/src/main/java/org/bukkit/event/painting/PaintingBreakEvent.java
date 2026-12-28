@@ -25,11 +25,11 @@ public class PaintingBreakEvent extends PaintingEvent implements Cancellable {
      * @return the RemoveCause for the painting's removal
      */
     public RemoveCause getCause() {
-        return cause;
+        return this.cause;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

@@ -45,7 +45,7 @@ public enum Achievement {
      * @return ID of this achievement
      */
     public int getId() {
-        return id;
+        return this.id;
     }
 
     /**

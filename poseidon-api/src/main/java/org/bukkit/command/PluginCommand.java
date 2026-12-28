@@ -27,7 +27,7 @@ public final class PluginCommand extends Command {
     public boolean execute(CommandSender sender, String commandLabel, String[] args) {
         boolean success = false;
 
-        if (!owningPlugin.isEnabled()) {
+        if (!this.owningPlugin.isEnabled()) {
             return false;
         }
 
@@ -36,13 +36,13 @@ public final class PluginCommand extends Command {
         }
 
         try {
-            success = executor.onCommand(sender, this, commandLabel, args);
+            success = this.executor.onCommand(sender, this, commandLabel, args);
         } catch (Throwable ex) {
-            throw new CommandException("Unhandled exception executing command '" + commandLabel + "' in plugin " + owningPlugin.getDescription().getFullName(), ex);
+            throw new CommandException("Unhandled exception executing command '" + commandLabel + "' in plugin " + this.owningPlugin.getDescription().getFullName(), ex);
         }
 
-        if (!success && !usageMessage.isEmpty()) {
-            for (String line: usageMessage.replace("<command>", commandLabel).split("\n")) {
+        if (!success && !this.usageMessage.isEmpty()) {
+            for (String line: this.usageMessage.replace("<command>", commandLabel).split("\n")) {
                 sender.sendMessage(line);
             }
         }
@@ -65,7 +65,7 @@ public final class PluginCommand extends Command {
      * @return CommandExecutor object linked to this command
      */
     public CommandExecutor getExecutor() {
-        return executor;
+        return this.executor;
     }
 
     /**
@@ -74,6 +74,6 @@ public final class PluginCommand extends Command {
      * @return Plugin that owns this command
      */
     public Plugin getPlugin() {
-        return owningPlugin;
+        return this.owningPlugin;
     }
 }

@@ -7,6 +7,7 @@ import java.util.Random;
 public class ChunkProviderSky implements IChunkProvider {
 
     private Random j;
+    private final Random oreRandom = new Random(); // Poseidon
     private NoiseGeneratorOctaves k;
     private NoiseGeneratorOctaves l;
     private NoiseGeneratorOctaves m;
@@ -30,7 +31,16 @@ public class ChunkProviderSky implements IChunkProvider {
     int[][] i = new int[32][32];
     private double[] w;
 
+    // Poseidon start - async chunk system
+    private final @Nullable WorldChunkManager chunkManager;
+
     public ChunkProviderSky(World world, long i) {
+        this(world, i, null);
+    }
+
+    public ChunkProviderSky(World world, long i, @Nullable WorldChunkManager chunkManager) {
+        this.chunkManager = chunkManager;
+        // Poseidon end
         this.p = world;
         this.j = new Random(i);
         this.k = new NoiseGeneratorOctaves(this.j, 16);
@@ -156,18 +166,33 @@ public class ChunkProviderSky implements IChunkProvider {
         return this.getOrCreateChunk(i, j);
     }
 
+    // Poseidon start - async chunk system
+    private WorldChunkManager getChunkManager() {
+        return this.chunkManager != null ? this.chunkManager : this.p.getWorldChunkManager();
+    }
+
     public Chunk getOrCreateChunk(int i, int j) {
+        Chunk chunk = generateTerrain(i, j);
+        chunk.propagateLighting();
+        return chunk;
+    }
+
+    @Override
+    public Chunk generateTerrain(int i, int j) {
+        // Poseidon end
         this.j.setSeed((long) i * 341873128712L + (long) j * 132897987541L);
         byte[] abyte = new byte['\u8000'];
 
-        this.v = this.p.getWorldChunkManager().a(this.v, i * 16, j * 16, 16, 16);
-        double[] adouble = this.p.getWorldChunkManager().temperature;
+        // Poseidon start - async chunk system
+        this.v = getChunkManager().a(this.v, i * 16, j * 16, 16, 16);
+        double[] adouble = getChunkManager().temperature;
+        // Poseidon end
 
         this.a(i, j, abyte, this.v, adouble);
         this.a(i, j, abyte, this.v);
         this.u.a(this, this.p, i, j, abyte);
         Chunk chunk = new Chunk(this.p, abyte, i, j); // Poseidon - moved from above
-        chunk.initLighting();
+        chunk.initColumnLighting(); // Poseidon - async chunk system
         return chunk;
     }
 
@@ -178,8 +203,10 @@ public class ChunkProviderSky implements IChunkProvider {
 
         double d0 = 684.412D;
         double d1 = 684.412D;
-        double[] adouble1 = this.p.getWorldChunkManager().temperature;
-        double[] adouble2 = this.p.getWorldChunkManager().rain;
+        // Poseidon start - async chunk system
+        double[] adouble1 = getChunkManager().temperature;
+        double[] adouble2 = getChunkManager().rain;
+        // Poseidon end
 
         this.g = this.a.a(this.g, i, k, l, j1, 1.121D, 1.121D, 0.5D);
         this.h = this.b.a(this.h, i, k, l, j1, 200.0D, 200.0D, 0.5D);
@@ -342,47 +369,15 @@ public class ChunkProviderSky implements IChunkProvider {
             (new WorldGenMinable(Block.GRAVEL.id, 32)).a(this.p, this.j, l1, i2, j2);
         }
 
-        for (k1 = 0; k1 < 20; ++k1) {
-            l1 = k + this.j.nextInt(16);
-            i2 = this.j.nextInt(128);
-            j2 = l + this.j.nextInt(16);
-            (new WorldGenMinable(Block.COAL_ORE.id, 16)).a(this.p, this.j, l1, i2, j2);
+        // Poseidon start - optionally randomize ore generation instead of deriving it from the world seed
+        if (this.p.getConfig().generation.randomizeOreGeneration) {
+            // Dry run with the seeded random so all following decoration stays seed-derived
+            WorldGenMinable.generateOres(this.p, this.j, k, l, true);
+            WorldGenMinable.generateOres(this.p, this.oreRandom, k, l, false);
+        } else {
+            WorldGenMinable.generateOres(this.p, this.j, k, l, false);
         }
-
-        for (k1 = 0; k1 < 20; ++k1) {
-            l1 = k + this.j.nextInt(16);
-            i2 = this.j.nextInt(64);
-            j2 = l + this.j.nextInt(16);
-            (new WorldGenMinable(Block.IRON_ORE.id, 8)).a(this.p, this.j, l1, i2, j2);
-        }
-
-        for (k1 = 0; k1 < 2; ++k1) {
-            l1 = k + this.j.nextInt(16);
-            i2 = this.j.nextInt(32);
-            j2 = l + this.j.nextInt(16);
-            (new WorldGenMinable(Block.GOLD_ORE.id, 8)).a(this.p, this.j, l1, i2, j2);
-        }
-
-        for (k1 = 0; k1 < 8; ++k1) {
-            l1 = k + this.j.nextInt(16);
-            i2 = this.j.nextInt(16);
-            j2 = l + this.j.nextInt(16);
-            (new WorldGenMinable(Block.REDSTONE_ORE.id, 7)).a(this.p, this.j, l1, i2, j2);
-        }
-
-        for (k1 = 0; k1 < 1; ++k1) {
-            l1 = k + this.j.nextInt(16);
-            i2 = this.j.nextInt(16);
-            j2 = l + this.j.nextInt(16);
-            (new WorldGenMinable(Block.DIAMOND_ORE.id, 7)).a(this.p, this.j, l1, i2, j2);
-        }
-
-        for (k1 = 0; k1 < 1; ++k1) {
-            l1 = k + this.j.nextInt(16);
-            i2 = this.j.nextInt(16) + this.j.nextInt(16);
-            j2 = l + this.j.nextInt(16);
-            (new WorldGenMinable(Block.LAPIS_ORE.id, 6)).a(this.p, this.j, l1, i2, j2);
-        }
+        // Poseidon end
 
         d0 = 0.5D;
         k1 = (int) ((this.c.a((double) k * d0, (double) l * d0) / 8.0D + this.j.nextDouble() * 4.0D + 4.0D) / 3.0D);

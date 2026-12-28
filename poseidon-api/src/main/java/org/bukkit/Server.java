@@ -1,19 +1,22 @@
 package org.bukkit;
 
-import com.legacyminecraft.poseidon.messaging.Messenger;
-import com.legacyminecraft.poseidon.messaging.PluginMessageRecipient;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.map.MapView;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicesManager;
+import org.bukkit.plugin.messaging.Messenger;
+import org.bukkit.plugin.messaging.PluginMessageRecipient;
+import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.jspecify.annotations.Nullable;
 
@@ -120,6 +123,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      *
      * @return the message of the day
      */
+    @PoseidonBackport
     String getMotd();
 
     /**
@@ -127,6 +131,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      *
      * @param motd the message of the day
      */
+    @PoseidonBackport
     void setMotd(String motd);
 
     /**
@@ -134,6 +139,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      *
      * @return the server icon, or {@code null} if not set
      */
+    @PoseidonBackport
     @Nullable ServerIcon getServerIcon();
 
     /**
@@ -141,6 +147,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      *
      * @param serverIcon the server icon, or {@code null} to remove
      */
+    @PoseidonBackport
     void setServerIcon(@Nullable ServerIcon serverIcon);
     // Poseidon end
 
@@ -220,6 +227,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      * @param id UUID of the player to retrieve
      * @return a player object if one was found, null otherwise
      */
+    @PoseidonBackport
     @Nullable Player getPlayer(UUID id);
     // Poseidon end
 
@@ -249,6 +257,17 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      */
     BukkitScheduler getScheduler();
 
+    // Poseidon start - backport getCommandMap
+    /**
+     * Gets this server's {@link CommandMap}, which holds all registered
+     * commands.
+     *
+     * @return this server's command map
+     */
+    @PoseidonBackport
+    CommandMap getCommandMap();
+    // Poseidon end
+
     // Poseidon start - implement plugin messaging
     /**
      * Gets this server's {@link Messenger} for managing registrations of
@@ -256,6 +275,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      *
      * @return this server's messenger
      */
+    @PoseidonBackport
     Messenger getMessenger();
     // Poseidon end
 
@@ -507,6 +527,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      * @param name the name of the player to retrieve
      * @return an offline player if cached, {@code null} otherwise
      */
+    @PoseidonBackport
     @Nullable OfflinePlayer getOfflinePlayerIfCached(String name);
 
     /**
@@ -519,6 +540,7 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
      * @param id the UUID of the player to retrieve
      * @return an offline player
      */
+    @PoseidonBackport
     OfflinePlayer getOfflinePlayer(UUID id);
 
     /**
@@ -573,12 +595,22 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
 
     // Poseidon start
     /**
+     * Gets a {@link ConsoleCommandSender} that may be used as an input source
+     * for this server.
+     *
+     * @return a console command sender
+     */
+    @PoseidonBackport
+    ConsoleCommandSender getConsoleSender();
+
+    /**
      * Checks the current thread against the expected primary thread for the
      * server.
      *
      * @return true if the current thread matches the expected primary thread,
      *     false otherwise
      */
+    @PoseidonBackport
     boolean isPrimaryThread();
     // Poseidon end
 

@@ -21,6 +21,6 @@ public class VehicleBlockCollisionEvent extends VehicleCollisionEvent {
      * @return the block the vehicle collided with
      */
     public Block getBlock() {
-        return block;
+        return this.block;
     }
 }

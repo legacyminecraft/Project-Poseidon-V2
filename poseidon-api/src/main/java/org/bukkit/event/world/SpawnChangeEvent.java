@@ -25,7 +25,7 @@ public class SpawnChangeEvent extends WorldEvent {
      * @return Location that used to be spawn
      */
     public Location getPreviousLocation() {
-        return previousLocation;
+        return this.previousLocation;
     }
 
     @Override

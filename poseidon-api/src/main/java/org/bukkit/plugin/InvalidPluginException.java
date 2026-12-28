@@ -15,14 +15,26 @@ public class InvalidPluginException extends Exception {
      * @param throwable Exception that triggered this Exception
      */
     public InvalidPluginException(@Nullable Throwable throwable) {
-        cause = throwable;
+        this.cause = throwable;
     }
+
+    // Poseidon start
+    /**
+     * Constructs a new InvalidPluginException with the given message
+     *
+     * @param message Message describing why the plugin is invalid
+     */
+    public InvalidPluginException(String message) {
+        super(message);
+        this.cause = null;
+    }
+    // Poseidon end
 
     /**
      * Constructs a new InvalidPluginException
      */
     public InvalidPluginException() {
-        cause = null;
+        this.cause = null;
     }
 
     /**
@@ -32,6 +44,6 @@ public class InvalidPluginException extends Exception {
      */
     @Override
     public @Nullable Throwable getCause() {
-        return cause;
+        return this.cause;
     }
 }

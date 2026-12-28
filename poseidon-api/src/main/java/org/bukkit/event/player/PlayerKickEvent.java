@@ -29,7 +29,7 @@ public class PlayerKickEvent extends PlayerEvent implements Cancellable {
      * @return string kick reason
      */
     public String getReason() {
-        return kickReason;
+        return this.kickReason;
     }
 
     /**
@@ -38,7 +38,7 @@ public class PlayerKickEvent extends PlayerEvent implements Cancellable {
      * @return string kick reason
      */
     public @Nullable String getLeaveMessage() {
-        return leaveMessage;
+        return this.leaveMessage;
     }
 
     /**
@@ -60,7 +60,7 @@ public class PlayerKickEvent extends PlayerEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

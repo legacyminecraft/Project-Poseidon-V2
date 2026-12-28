@@ -5,16 +5,10 @@ import com.google.common.collect.MapMaker;
 import com.legacyminecraft.poseidon.Poseidon;
 import com.legacyminecraft.poseidon.PoseidonServer;
 import com.legacyminecraft.poseidon.command.InternalCommandMap;
-import com.legacyminecraft.poseidon.messaging.Messenger;
-import com.legacyminecraft.poseidon.messaging.StandardMessenger;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
 import com.legacyminecraft.poseidon.performance.spark.PoseidonSpark;
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
 import com.legacyminecraft.poseidon.profile.ProfileNotFoundException;
 import com.legacyminecraft.poseidon.service.ServiceClientException;
 import net.minecraft.server.ChunkCoordinates;
@@ -40,13 +34,18 @@ import org.bukkit.Server;
 import org.bukkit.World;
 import org.bukkit.World.Environment;
 import org.bukkit.command.Command;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.craftbukkit.inventory.CraftFurnaceRecipe;
 import org.bukkit.craftbukkit.inventory.CraftRecipe;
 import org.bukkit.craftbukkit.inventory.CraftShapedRecipe;
 import org.bukkit.craftbukkit.inventory.CraftShapelessRecipe;
 import org.bukkit.craftbukkit.map.CraftMapView;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
+import org.bukkit.craftbukkit.plugin.messaging.StandardMessenger;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.craftbukkit.scheduler.CraftScheduler;
 import org.bukkit.entity.Player;
 import org.bukkit.event.world.WorldInitEvent;
@@ -60,6 +59,7 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.permissions.Permissible;
 import org.bukkit.permissions.Permission;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginLoadOrder;
 import org.bukkit.plugin.PluginManager;
@@ -67,6 +67,8 @@ import org.bukkit.plugin.ServicesManager;
 import org.bukkit.plugin.SimplePluginManager;
 import org.bukkit.plugin.SimpleServicesManager;
 import org.bukkit.plugin.java.JavaPluginLoader;
+import org.bukkit.plugin.messaging.Messenger;
+import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitWorker;
 import org.bukkit.util.config.Configuration;
@@ -103,10 +105,10 @@ public final class CraftServer implements Server {
     private final String serverVersion;
     private final String protocolVersion = "1.7.3";
     private final ServicesManager servicesManager = new SimpleServicesManager();
-    private final BukkitScheduler scheduler = new CraftScheduler(this);
+    private final BukkitScheduler scheduler = new CraftScheduler(); // Poseidon - modern scheduler
     private final Messenger messenger; // Poseidon - implement plugin messaging
     private final InternalCommandMap commandMap = new InternalCommandMap(this); // Poseidon - SimpleCommandMap -> InternalCommandMap
-    private final PluginManager pluginManager = new SimplePluginManager(this, commandMap);
+    private final PluginManager pluginManager = new SimplePluginManager(this, this.commandMap);
     protected final MinecraftServer console;
     protected final ServerConfigurationManager server;
     private final Map<String, World> worlds = new LinkedHashMap<>();
@@ -131,7 +133,7 @@ public final class CraftServer implements Server {
 
         Bukkit.setServer(this);
 
-        configuration = new Configuration((File) console.options.valueOf("bukkit-settings"));
+        this.configuration = new Configuration((File) console.options.valueOf("bukkit-settings"));
         loadConfig();
 
         // Poseidon start
@@ -155,7 +157,7 @@ public final class CraftServer implements Server {
     }
 
     private void loadConfig() {
-        configuration.load();
+        this.configuration.load();
         // Poseidon start - remove built-in database
         /*configuration.getString("database.url", "jdbc:sqlite:{DIR}{NAME}.db");
         configuration.getString("database.username", "bukkit");
@@ -164,26 +166,26 @@ public final class CraftServer implements Server {
         configuration.getString("database.isolation", "SERIALIZABLE");*/
         // Poseidon end
 
-        configuration.getString("settings.update-folder", "update");
-        configuration.getInt("settings.spawn-radius", 16);
+        this.configuration.getString("settings.update-folder", "update");
+        this.configuration.getInt("settings.spawn-radius", 16);
 
-        configuration.getString("settings.permissions-file", "permissions.yml");
+        this.configuration.getString("settings.permissions-file", "permissions.yml");
 
-        if (configuration.getNode("aliases") == null) {
+        if (this.configuration.getNode("aliases") == null) {
             List<String> icanhasbukkit = new ArrayList<>();
             icanhasbukkit.add("version");
-            configuration.setProperty("aliases.icanhasbukkit", icanhasbukkit);
+            this.configuration.setProperty("aliases.icanhasbukkit", icanhasbukkit);
         }
-        configuration.save();
+        this.configuration.save();
     }
 
     public void loadPlugins() {
-        pluginManager.registerInterface(JavaPluginLoader.class);
+        this.pluginManager.registerInterface(JavaPluginLoader.class);
 
-        File pluginFolder = (File) console.options.valueOf("plugins");
+        File pluginFolder = (File) this.console.options.valueOf("plugins");
 
         if (pluginFolder.exists()) {
-            Plugin[] plugins = pluginManager.loadPlugins(pluginFolder);
+            Plugin[] plugins = this.pluginManager.loadPlugins(pluginFolder);
             for (Plugin plugin : plugins) {
                 try {
                     plugin.onLoad();
@@ -197,7 +199,7 @@ public final class CraftServer implements Server {
     }
 
     public void enablePlugins(PluginLoadOrder type) {
-        Plugin[] plugins = pluginManager.getPlugins();
+        Plugin[] plugins = this.pluginManager.getPlugins();
 
         for (Plugin plugin : plugins) {
             if ((!plugin.isEnabled()) && (plugin.getDescription().getLoad() == type)) {
@@ -206,25 +208,25 @@ public final class CraftServer implements Server {
         }
 
         if (type == PluginLoadOrder.POSTWORLD) {
-            commandMap.registerServerAliases();
+            this.commandMap.registerServerAliases();
             loadCustomPermissions();
             DefaultPermissions.registerCorePermissions();
         }
     }
 
     public void disablePlugins() {
-        pluginManager.disablePlugins();
+        this.pluginManager.disablePlugins();
     }
 
     private void loadPlugin(Plugin plugin) {
         try {
-            pluginManager.enablePlugin(plugin);
+            this.pluginManager.enablePlugin(plugin);
 
             List<Permission> perms = plugin.getDescription().getPermissions();
 
             for (Permission perm : perms) {
                 try {
-                    pluginManager.addPermission(perm);
+                    this.pluginManager.addPermission(perm);
                 } catch (IllegalArgumentException ex) {
                     getLogger().log(Level.WARNING, "Plugin " + plugin.getDescription().getFullName() + " tried to register permission '" + perm.getName() + "' but it's already registered", ex);
                 }
@@ -241,15 +243,15 @@ public final class CraftServer implements Server {
     // Poseidon end
 
     public String getName() {
-        return serverName;
+        return this.serverName;
     }
 
     public String getVersion() {
-        return serverVersion; // Poseidon
+        return this.serverVersion; // Poseidon
     }
 
     public Player[] getOnlinePlayers() {
-        List<EntityPlayer> online = server.players;
+        List<EntityPlayer> online = this.server.players;
         Player[] players = new Player[online.size()];
 
         for (int i = 0; i < players.length; i++) {
@@ -331,7 +333,7 @@ public final class CraftServer implements Server {
     }
 
     public int getMaxPlayers() {
-        return server.maxPlayers;
+        return this.server.maxPlayers;
     }
 
     // NOTE: These are dependent on the corrisponding call in MinecraftServer
@@ -403,16 +405,22 @@ public final class CraftServer implements Server {
     }
 
     public PluginManager getPluginManager() {
-        return pluginManager;
+        return this.pluginManager;
     }
 
     public BukkitScheduler getScheduler() {
-        return scheduler;
+        return this.scheduler;
     }
+
+    // Poseidon start - backport getCommandMap
+    public CommandMap getCommandMap() {
+        return this.commandMap;
+    }
+    // Poseidon end
 
     // Poseidon start - implement plugin messaging
     public Messenger getMessenger() {
-        return messenger;
+        return this.messenger;
     }
 
     public void sendPluginMessage(Plugin owningPlugin, String channel, byte[] message) {
@@ -430,7 +438,7 @@ public final class CraftServer implements Server {
     // Poseidon end
 
     public ServicesManager getServicesManager() {
-        return servicesManager;
+        return this.servicesManager;
     }
 
     // Poseidon start - network API
@@ -440,11 +448,11 @@ public final class CraftServer implements Server {
     // Poseidon end
 
     public List<World> getWorlds() {
-        return new ArrayList<>(worlds.values());
+        return new ArrayList<>(this.worlds.values());
     }
 
     public ServerConfigurationManager getHandle() {
-        return server;
+        return this.server;
     }
 
 
@@ -454,7 +462,7 @@ public final class CraftServer implements Server {
     }
 
     public boolean dispatchCommand(CommandSender sender, String commandLine) {
-        if (commandMap.dispatch(sender, commandLine)) {
+        if (this.commandMap.dispatch(sender, commandLine)) {
             return true;
         }
 
@@ -471,25 +479,25 @@ public final class CraftServer implements Server {
 
     public void reload() {
         loadConfig();
-        PropertyManager config = new PropertyManager(console.options);
+        PropertyManager config = new PropertyManager(this.console.options);
 
-        console.propertyManager = config;
+        this.console.propertyManager = config;
 
-        boolean animals = config.getBoolean("spawn-animals", console.spawnAnimals);
-        boolean monsters = config.getBoolean("spawn-monsters", console.worlds.get(0).spawnMonsters > 0);
+        boolean animals = config.getBoolean("spawn-animals", this.console.spawnAnimals);
+        boolean monsters = config.getBoolean("spawn-monsters", this.console.worlds.get(0).spawnMonsters > 0);
 
-        console.onlineMode = config.getBoolean("online-mode", console.onlineMode);
-        console.spawnAnimals = config.getBoolean("spawn-animals", console.spawnAnimals);
-        console.pvpMode = config.getBoolean("pvp", console.pvpMode);
-        console.allowFlight = config.getBoolean("allow-flight", console.allowFlight);
+        this.console.onlineMode = config.getBoolean("online-mode", this.console.onlineMode);
+        this.console.spawnAnimals = config.getBoolean("spawn-animals", this.console.spawnAnimals);
+        this.console.pvpMode = config.getBoolean("pvp", this.console.pvpMode);
+        this.console.allowFlight = config.getBoolean("allow-flight", this.console.allowFlight);
 
-        for (WorldServer world : console.worlds) {
+        for (WorldServer world : this.console.worlds) {
             world.spawnMonsters = monsters ? 1 : 0;
             world.setSpawnFlags(monsters, animals);
         }
 
-        pluginManager.clearPlugins();
-        commandMap.clearCommands();
+        this.pluginManager.clearPlugins();
+        this.commandMap.clearCommands();
 
         int pollCount = 0;
 
@@ -521,7 +529,7 @@ public final class CraftServer implements Server {
     }
 
     private void loadCustomPermissions() {
-        File file = new File(configuration.getString("settings.permissions-file"));
+        File file = new File(this.configuration.getString("settings.permissions-file"));
         FileInputStream stream;
 
         try {
@@ -537,7 +545,7 @@ public final class CraftServer implements Server {
         Map<String, Map<String, Object>> perms;
 
         try {
-            perms = (Map<String, Map<String, Object>>)yaml.load(stream);
+            perms = (Map<String, Map<String, Object>>) this.yaml.load(stream);
         } catch (MarkedYAMLException ex) {
             getLogger().log(Level.WARNING, "Server permissions file " + file + " is not valid YAML: " + ex);
             return;
@@ -559,7 +567,7 @@ public final class CraftServer implements Server {
 
         for (String name : keys) {
             try {
-                pluginManager.addPermission(Permission.loadPermission(name, perms.get(name)));
+                this.pluginManager.addPermission(Permission.loadPermission(name, perms.get(name)));
             } catch (Throwable ex) {
                 Bukkit.getServer().getLogger().log(Level.SEVERE, "Permission node '" + name + "' in server config is invalid", ex);
             }
@@ -568,7 +576,7 @@ public final class CraftServer implements Server {
 
     @Override
     public String toString() {
-        return "CraftServer{" + "serverName=" + serverName + ",serverVersion=" + serverVersion + ",protocolVersion=" + protocolVersion + '}';
+        return "CraftServer{" + "serverName=" + this.serverName + ",serverVersion=" + this.serverVersion + ",protocolVersion=" + this.protocolVersion + '}';
     }
 
     public @Nullable World createWorld(String name, World.Environment environment) {
@@ -602,34 +610,35 @@ public final class CraftServer implements Server {
         Convertable converter = new WorldLoaderServer(folder);
         if (converter.isConvertable(name)) {
             getLogger().info("Converting world '" + name + "'");
-            converter.convert(name, new ConvertProgressUpdater(console));
+            converter.convert(name, new ConvertProgressUpdater(this.console));
         }
 
-        int dimension = 10 + console.worlds.size();
-        WorldServer internal = new WorldServer(console, new ServerNBTManager(new File("."), name, true), name, dimension, seed, environment, generator);
+        int dimension = 10 + this.console.worlds.size();
+        WorldServer internal = new WorldServer(this.console, new ServerNBTManager(new File("."), name, true), name, dimension, seed, environment, generator);
 
-        if (!(worlds.containsKey(name.toLowerCase()))) {
+        if (!(this.worlds.containsKey(name.toLowerCase()))) {
             return null;
         }
 
-        internal.worldMaps = console.worlds.get(0).worldMaps;
+        internal.worldMaps = this.console.worlds.get(0).worldMaps;
 
-        internal.tracker = new EntityTracker(console, dimension);
-        internal.addIWorldAccess(new WorldManager(console, internal));
+        internal.tracker = new EntityTracker(this.console, dimension);
+        internal.addIWorldAccess(new WorldManager(this.console, internal));
         internal.spawnMonsters = 1;
         internal.setSpawnFlags(true, true);
-        console.worlds.add(internal);
+        this.console.worlds.add(internal);
 
         if (generator != null) {
             internal.getWorld().getPopulators().addAll(generator.getDefaultPopulators(internal.getWorld()));
         }
 
-        pluginManager.callEvent(new WorldInitEvent(internal.getWorld()));
-        System.out.print("Preparing start region for level " + (console.worlds.size() -1) + " (Seed: " + internal.getSeed() + ")");
+        this.pluginManager.callEvent(new WorldInitEvent(internal.getWorld()));
+        System.out.print("Preparing start region for level " + (this.console.worlds.size() -1) + " (Seed: " + internal.getSeed() + ")");
 
         if (internal.getWorld().getKeepSpawnInMemory()) {
             short short1 = 196;
             long i = System.currentTimeMillis();
+            internal.chunkProviderServer.prefetchSpawnArea(short1); // Poseidon - async chunk system
             for (int j = -short1; j <= short1; j += 16) {
                 for (int k = -short1; k <= short1; k += 16) {
                     long l = System.currentTimeMillis();
@@ -655,7 +664,7 @@ public final class CraftServer implements Server {
                 }
             }
         }
-        pluginManager.callEvent(new WorldLoadEvent(internal.getWorld()));
+        this.pluginManager.callEvent(new WorldLoadEvent(internal.getWorld()));
         return internal.getWorld();
     }
 
@@ -670,7 +679,7 @@ public final class CraftServer implements Server {
 
         WorldServer handle = ((CraftWorld) world).getHandle();
 
-        if (!(console.worlds.contains(handle))) {
+        if (!(this.console.worlds.contains(handle))) {
             return false;
         }
 
@@ -695,22 +704,24 @@ public final class CraftServer implements Server {
             getPluginManager().callEvent(event);
         }
 
-        worlds.remove(world.getName().toLowerCase());
-        console.worlds.remove(console.worlds.indexOf(handle));
+        handle.chunkProviderServer.close(); // Poseidon - async chunk system
+
+        this.worlds.remove(world.getName().toLowerCase());
+        this.console.worlds.remove(this.console.worlds.indexOf(handle));
 
         return true;
     }
 
     public MinecraftServer getServer() {
-        return console;
+        return this.console;
     }
 
     public @Nullable World getWorld(String name) {
-        return worlds.get(name.toLowerCase());
+        return this.worlds.get(name.toLowerCase());
     }
 
     public @Nullable World getWorld(UUID uid) {
-        for (World world : worlds.values()) {
+        for (World world : this.worlds.values()) {
             if (world.getUID().equals(uid)) {
                 return world;
             }
@@ -724,7 +735,7 @@ public final class CraftServer implements Server {
             System.out.println("World " + world.getName() + " is a duplicate of another world and has been prevented from loading. Please delete the uid.dat file from " + world.getName() + "'s world directory if you want to be able to load the duplicate world.");
             return;
         }
-        worlds.put(world.getName().toLowerCase(), world);
+        this.worlds.put(world.getName().toLowerCase(), world);
     }
 
     public Logger getLogger() {
@@ -736,7 +747,7 @@ public final class CraftServer implements Server {
     }
 
     public @Nullable PluginCommand getPluginCommand(String name) {
-        Command command = commandMap.getCommand(name);
+        Command command = this.commandMap.getCommand(name);
 
         if (command instanceof PluginCommand) {
             return (PluginCommand) command;
@@ -746,7 +757,7 @@ public final class CraftServer implements Server {
     }
 
     public void savePlayers() {
-        server.savePlayers();
+        this.server.savePlayers();
     }
 
     // Poseidon start - remove built-in database
@@ -786,7 +797,7 @@ public final class CraftServer implements Server {
     }
 
     public Map<String, String[]> getCommandAliases() {
-        ConfigurationNode node = configuration.getNode("aliases");
+        ConfigurationNode node = this.configuration.getNode("aliases");
         Map<String, String[]> result = new LinkedHashMap<>();
 
         if (node != null) {
@@ -807,12 +818,12 @@ public final class CraftServer implements Server {
     }
 
     public int getSpawnRadius() {
-        return configuration.getInt("settings.spawn-radius", 16);
+        return this.configuration.getInt("settings.spawn-radius", 16);
     }
 
     public void setSpawnRadius(int value) {
-        configuration.setProperty("settings.spawn-radius", value);
-        configuration.save();
+        this.configuration.setProperty("settings.spawn-radius", value);
+        this.configuration.save();
     }
 
     public boolean getOnlineMode() {
@@ -824,7 +835,7 @@ public final class CraftServer implements Server {
     }
 
     public @Nullable ChunkGenerator getGenerator(String world) {
-        ConfigurationNode node = configuration.getNode("worlds");
+        ConfigurationNode node = this.configuration.getNode("worlds");
         ChunkGenerator result = null;
 
         if (node != null) {
@@ -836,7 +847,7 @@ public final class CraftServer implements Server {
                 if ((name != null) && (!name.equals(""))) {
                     String[] split = name.split(":", 2);
                     String id = (split.length > 1) ? split[1] : null;
-                    Plugin plugin = pluginManager.getPlugin(split[0]);
+                    Plugin plugin = this.pluginManager.getPlugin(split[0]);
 
                     if (plugin == null) {
                         getLogger().severe("Could not set generator for default world '" + world + "': Plugin '" + split[0] + "' does not exist");
@@ -853,7 +864,7 @@ public final class CraftServer implements Server {
     }
 
     public @Nullable CraftMapView getMap(short id) {
-        WorldMapCollection collection = console.worlds.get(0).worldMaps;
+        WorldMapCollection collection = this.console.worlds.get(0).worldMaps;
         WorldMap worldmap = (WorldMap) collection.a(WorldMap.class, "map_" + id);
         if (worldmap == null) {
             return null;
@@ -868,7 +879,7 @@ public final class CraftServer implements Server {
     }
 
     public void shutdown() {
-        console.a();
+        this.console.a();
     }
 
     public int broadcast(String message, String permission) {
@@ -949,31 +960,31 @@ public final class CraftServer implements Server {
     public PlayerProfile createProfile(UUID id, String name, boolean online) {
         Preconditions.checkArgument(id != null, "id cannot be null");
         Preconditions.checkArgument(name != null, "name cannot be null");
-        return new PlayerProfileImpl(new MinecraftProfile(id, name, online));
+        return new CraftPlayerProfile(new MinecraftProfile(id, name, online));
     }
 
     public PlayerProfile createOfflineProfile(String name) {
         Preconditions.checkArgument(name != null, "name cannot be null");
-        return new PlayerProfileImpl(MinecraftProfile.createOffline(name));
+        return new CraftPlayerProfile(MinecraftProfile.createOffline(name));
     }
     // Poseidon end
 
     public Set<String> getIPBans() {
-        return new HashSet<>(server.banByIP);
+        return new HashSet<>(this.server.banByIP);
     }
 
     public void banIP(String address) {
-        server.c(address);
+        this.server.c(address);
     }
 
     public void unbanIP(String address) {
-        server.d(address);
+        this.server.d(address);
     }
 
     public Set<OfflinePlayer> getBannedPlayers() {
         Set<OfflinePlayer> result = new HashSet<>();
 
-        for (String name : server.banByName) {
+        for (String name : this.server.banByName) {
             result.add(getOfflinePlayer(name));
         }
 
@@ -981,15 +992,15 @@ public final class CraftServer implements Server {
     }
 
     public void setWhitelist(boolean value) {
-        server.o = value;
-        console.propertyManager.b("white-list", value);
-        console.propertyManager.savePropertiesFile();
+        this.server.o = value;
+        this.console.propertyManager.b("white-list", value);
+        this.console.propertyManager.savePropertiesFile();
     }
 
     public Set<OfflinePlayer> getWhitelistedPlayers() {
         Set<OfflinePlayer> result = new HashSet<>();
 
-        for (String name : server.e()) {
+        for (String name : this.server.e()) {
             result.add(getOfflinePlayer(name));
         }
 
@@ -997,19 +1008,23 @@ public final class CraftServer implements Server {
     }
 
     public void reloadWhitelist() {
-        server.f();
+        this.server.f();
     }
 
     // Poseidon start
+    public ConsoleCommandSender getConsoleSender() {
+        return this.console.console;
+    }
+
     public boolean isPrimaryThread() {
-        return console.isPrimaryThread();
+        return this.console.isPrimaryThread();
     }
     // Poseidon end
 
     // Poseidon start - PersistentDataContainer API
     @Override
     public PersistentDataContainer createPersistentDataContainer() {
-        return new PersistentDataContainerImpl();
+        return new CraftPersistentDataContainer();
     }
     // Poseidon end
 }

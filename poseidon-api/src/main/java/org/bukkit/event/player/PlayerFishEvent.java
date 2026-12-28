@@ -29,7 +29,7 @@ public class PlayerFishEvent extends PlayerEvent implements Cancellable {
      * @return Entity caught by the player, null if fishing, bobber has gotten stuck in the ground or nothing has been caught
      */
     public @Nullable Entity getCaught() {
-        return entity;
+        return this.entity;
     }
 
     /**
@@ -38,11 +38,11 @@ public class PlayerFishEvent extends PlayerEvent implements Cancellable {
      * @return A State detailing the state of the fishing
      */
     public State getState() {
-        return state;
+        return this.state;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

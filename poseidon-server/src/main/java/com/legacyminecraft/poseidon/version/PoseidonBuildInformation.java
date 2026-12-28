@@ -9,15 +9,17 @@ import java.util.jar.Manifest;
 public record PoseidonBuildInformation(
         String serverBrand,
         String implVersion,
+        String specVersion,
         Optional<String> gitBranch,
         Optional<String> gitCommit,
         Optional<Instant> buildTimestamp
 ) {
     private static final String ATTRIBUTE_SERVER_BRAND = "Implementation-Title";
     private static final String ATTRIBUTE_IMPL_VERSION = "Implementation-Version";
-    public static final String ATTRIBUTE_GIT_BRANCH = "Git-Branch";
-    public static final String ATTRIBUTE_GIT_COMMIT = "Git-Commit";
-    public static final String ATTRIBUTE_BUILD_TIMESTAMP = "Build-Timestamp";
+    private static final String ATTRIBUTE_SPEC_VERSION = "Specification-Version";
+    private static final String ATTRIBUTE_GIT_BRANCH = "Git-Branch";
+    private static final String ATTRIBUTE_GIT_COMMIT = "Git-Commit";
+    private static final String ATTRIBUTE_BUILD_TIMESTAMP = "Build-Timestamp";
 
     public PoseidonBuildInformation() {
         Manifest manifest;
@@ -30,6 +32,7 @@ public record PoseidonBuildInformation(
         this(
                 getManifestAttribute(manifest, ATTRIBUTE_SERVER_BRAND).orElseThrow(),
                 getManifestAttribute(manifest, ATTRIBUTE_IMPL_VERSION).orElseThrow(),
+                getManifestAttribute(manifest, ATTRIBUTE_SPEC_VERSION).orElseThrow(),
                 getManifestAttribute(manifest, ATTRIBUTE_GIT_BRANCH),
                 getManifestAttribute(manifest, ATTRIBUTE_GIT_COMMIT),
                 getManifestAttribute(manifest, ATTRIBUTE_BUILD_TIMESTAMP).map(Instant::parse)

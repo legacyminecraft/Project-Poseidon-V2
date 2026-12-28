@@ -1,5 +1,7 @@
 package org.bukkit.plugin;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
+
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
@@ -10,6 +12,7 @@ import java.util.logging.Logger;
  *
  * @see Logger
  */
+@PoseidonBackport
 public class PluginLogger extends Logger {
 
     private final String logPrefix;
@@ -28,7 +31,7 @@ public class PluginLogger extends Logger {
 
     @Override
     public void log(LogRecord logRecord) {
-        logRecord.setMessage(logPrefix + logRecord.getMessage());
+        logRecord.setMessage(this.logPrefix + logRecord.getMessage());
         super.log(logRecord);
     }
 }

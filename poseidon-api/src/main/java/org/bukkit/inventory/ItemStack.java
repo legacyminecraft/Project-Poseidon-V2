@@ -57,7 +57,7 @@ public class ItemStack {
      * @return Type of the items in this stack
      */
     public @Nullable Material getType() {
-        return Material.getMaterial(type);
+        return Material.getMaterial(this.type);
     }
 
     /**
@@ -77,7 +77,7 @@ public class ItemStack {
      * @return Type Id of the items in this stack
      */
     public int getTypeId() {
-        return type;
+        return this.type;
     }
 
     /**
@@ -98,7 +98,7 @@ public class ItemStack {
      * @return Amount of items in this stick
      */
     public int getAmount() {
-        return amount;
+        return this.amount;
     }
 
     /**
@@ -117,10 +117,10 @@ public class ItemStack {
      */
     public @Nullable MaterialData getData() {
         if (Material.getMaterial(getTypeId()).getData() != null) {
-            data = Material.getMaterial(getTypeId()).getNewData((byte) this.durability);
+            this.data = Material.getMaterial(getTypeId()).getNewData((byte) this.durability);
         }
 
-        return data;
+        return this.data;
     }
 
     /**
@@ -157,7 +157,7 @@ public class ItemStack {
      * @return Durability of this item
      */
     public short getDurability() {
-        return durability;
+        return this.durability;
     }
 
     /**
@@ -171,10 +171,10 @@ public class ItemStack {
     }
 
     private void createData(final byte data) {
-        Material mat = Material.getMaterial(type);
+        Material mat = Material.getMaterial(this.type);
 
         if (mat == null) {
-            this.data = new MaterialData(type, data);
+            this.data = new MaterialData(this.type, data);
         } else {
             this.data = mat.getNewData(data);
         }
@@ -198,7 +198,7 @@ public class ItemStack {
 
     @Override
     public ItemStack clone() {
-        return new ItemStack(type, amount, durability);
+        return new ItemStack(this.type, this.amount, this.durability);
     }
 
     @Override

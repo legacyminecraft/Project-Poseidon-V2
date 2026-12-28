@@ -16,8 +16,8 @@ public class ServerCommandEvent extends ServerEvent {
 
     public ServerCommandEvent(ConsoleCommandSender console, String message) {
         super(Type.SERVER_COMMAND);
-        command = message;
-        sender = console;
+        this.command = message;
+        this.sender = console;
     }
 
     /**
@@ -26,7 +26,7 @@ public class ServerCommandEvent extends ServerEvent {
      * @return Command the user is attempting to execute
      */
     public String getCommand() {
-        return command;
+        return this.command;
     }
 
     /**
@@ -42,7 +42,7 @@ public class ServerCommandEvent extends ServerEvent {
      * Get the command sender.
      */
     public CommandSender getSender() {
-        return sender;
+        return this.sender;
     }
 
     @Override

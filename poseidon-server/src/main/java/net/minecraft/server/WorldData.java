@@ -1,6 +1,6 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -23,13 +23,21 @@ public class WorldData {
     private boolean n;
     private int o;
 
-    public final PersistentDataContainerImpl container = new PersistentDataContainerImpl(); // Poseidon
+    // Poseidon start
+    public final CraftPersistentDataContainer container = new CraftPersistentDataContainer();
+    private float spawnYaw;
+    private float spawnPitch;
+    // Poseidon end
 
     public WorldData(NBTTagCompound nbttagcompound) {
         this.a = nbttagcompound.getLong("RandomSeed");
         this.b = nbttagcompound.e("SpawnX");
         this.c = nbttagcompound.e("SpawnY");
         this.d = nbttagcompound.e("SpawnZ");
+        // Poseidon start
+        this.spawnYaw = nbttagcompound.g("SpawnYaw");
+        this.spawnPitch = nbttagcompound.g("SpawnPitch");
+        // Poseidon end
         this.e = nbttagcompound.getLong("Time");
         this.f = nbttagcompound.getLong("LastPlayed");
         this.g = nbttagcompound.getLong("SizeOnDisk");
@@ -45,7 +53,7 @@ public class WorldData {
         }
 
         // Poseidon start - PersistentDataContainer API
-        PersistentDataContainerImpl container = new PersistentDataContainerImpl(nbttagcompound.k(PersistentDataContainerImpl.TAG_KEY));
+        CraftPersistentDataContainer container = new CraftPersistentDataContainer(nbttagcompound.k(CraftPersistentDataContainer.TAG_KEY));
         container.copyTo(this.container, true);
         // Poseidon end
     }
@@ -60,6 +68,10 @@ public class WorldData {
         this.b = worlddata.b;
         this.c = worlddata.c;
         this.d = worlddata.d;
+        // Poseidon start
+        this.spawnYaw = worlddata.spawnYaw;
+        this.spawnPitch = worlddata.spawnPitch;
+        // Poseidon end
         this.e = worlddata.e;
         this.f = worlddata.f;
         this.g = worlddata.g;
@@ -103,6 +115,10 @@ public class WorldData {
         nbttagcompound.a("SpawnX", this.b);
         nbttagcompound.a("SpawnY", this.c);
         nbttagcompound.a("SpawnZ", this.d);
+        // Poseidon start
+        nbttagcompound.a("SpawnYaw", this.spawnYaw);
+        nbttagcompound.a("SpawnPitch", this.spawnPitch);
+        // Poseidon end
         nbttagcompound.setLong("Time", this.e);
         nbttagcompound.setLong("SizeOnDisk", this.g);
         nbttagcompound.setLong("LastPlayed", System.currentTimeMillis());
@@ -115,7 +131,7 @@ public class WorldData {
         if (nbttagcompound1 != null) {
             nbttagcompound.a("Player", nbttagcompound1);
         }
-        nbttagcompound.a(PersistentDataContainerImpl.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
+        nbttagcompound.a(CraftPersistentDataContainer.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
     }
 
     public long getSeed() {
@@ -155,10 +171,26 @@ public class WorldData {
     }
 
     public void setSpawn(int i, int j, int k) {
+        // Poseidon start - add yaw and pitch
+        setSpawn(i, j, k, 0.0F, 0.0F);
+    }
+
+    public void setSpawn(int i, int j, int k, float yaw, float pitch) {
         this.b = i;
         this.c = j;
         this.d = k;
+        this.spawnYaw = yaw;
+        this.spawnPitch = pitch;
     }
+
+    public float getSpawnYaw() {
+        return this.spawnYaw;
+    }
+
+    public float getSpawnPitch() {
+        return this.spawnPitch;
+    }
+    // Poseidon end
 
     public void a(String s) {
         this.name = s;

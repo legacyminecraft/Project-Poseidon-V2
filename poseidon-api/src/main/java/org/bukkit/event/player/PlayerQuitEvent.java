@@ -24,7 +24,7 @@ public class PlayerQuitEvent extends PlayerEvent {
      * @return string quit message
      */
     public @Nullable String getQuitMessage() {
-        return quitMessage;
+        return this.quitMessage;
     }
 
     /**

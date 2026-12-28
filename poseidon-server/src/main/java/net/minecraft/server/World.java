@@ -4,8 +4,8 @@ import com.legacyminecraft.poseidon.config.PoseidonWorldConfig;
 import com.legacyminecraft.poseidon.util.ChunkPos;
 import com.legacyminecraft.poseidon.world.AntiXrayEngine;
 import com.legacyminecraft.poseidon.world.ChunkSection;
-import com.legacyminecraft.poseidon.world.LocalCreatureSpawner;
 import com.legacyminecraft.poseidon.world.FifoChunkCache;
+import com.legacyminecraft.poseidon.world.LocalCreatureSpawner;
 import it.unimi.dsi.fastutil.ints.Int2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.bukkit.Bukkit;
@@ -120,14 +120,14 @@ public class World implements IBlockAccess {
     }
 
     public void markForRemoval(TileEntity tileentity) {
-        tileEntitiesToUnload.add(tileentity);
+        this.tileEntitiesToUnload.add(tileentity);
     }
 
     // CraftBukkit - changed signature
     public World(IDataManager idatamanager, String s, long i, WorldProvider worldprovider, @Nullable ChunkGenerator gen, org.bukkit.World.Environment env) {
         this.generator = gen;
         this.world = new CraftWorld((WorldServer) this, gen, env);
-        tileEntitiesToUnload = new ArrayList<>();
+        this.tileEntitiesToUnload = new ArrayList<>();
         // CraftBukkit end
 
         this.Q = this.random.nextInt(12000);
@@ -197,7 +197,7 @@ public class World implements IBlockAccess {
                 if (spawn.getWorld() != this.getWorld()) {
                     throw new IllegalStateException("Cannot set spawn point for " + this.worldData.name + " to be in another world (" + spawn.getWorld().getName() + ")");
                 } else {
-                    this.worldData.setSpawn(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ());
+                    this.worldData.setSpawn(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ(), spawn.getYaw(), spawn.getPitch()); // Poseidon - add yaw and pitch
                     this.isLoading = false;
                     return;
                 }
@@ -315,6 +315,12 @@ public class World implements IBlockAccess {
         return chunk;
         // Poseidon end
     }
+
+    // Poseidon start - async chunk system
+    public void clearChunkCache() {
+        this.chunkCache.clear();
+    }
+    // Poseidon end
 
     // Poseidon start
     public @Nullable Chunk getChunkIfLoaded(int i, int j) {
@@ -1247,8 +1253,8 @@ public class World implements IBlockAccess {
         this.L = false;
 
         // Craftbukkit start
-        if (!tileEntitiesToUnload.isEmpty()) {
-            this.c.removeAll(tileEntitiesToUnload);
+        if (!this.tileEntitiesToUnload.isEmpty()) {
+            this.c.removeAll(this.tileEntitiesToUnload);
             this.tileEntitiesToUnload.clear();
         }
         // Craftbukkit end
@@ -2106,6 +2112,12 @@ public class World implements IBlockAccess {
         i = x * 16;
         j = z * 16;
         Chunk chunk = this.getChunkAt(x, z);
+
+        // Poseidon start - async chunk system
+        if (chunk.isEmpty()) {
+            return;
+        }
+        // Poseidon end
 
         // Poseidon start - remove
             /*if (this.Q == 0) {

@@ -17,4 +17,11 @@ public interface IChunkProvider {
     boolean unloadChunks();
 
     boolean canSave();
+
+    // Poseidon start - async chunk system
+    // Generates a chunk without accessing other chunks, Chunk#propagateLighting must be called afterwards
+    default Chunk generateTerrain(int i, int j) {
+        return getOrCreateChunk(i, j);
+    }
+    // Poseidon end
 }

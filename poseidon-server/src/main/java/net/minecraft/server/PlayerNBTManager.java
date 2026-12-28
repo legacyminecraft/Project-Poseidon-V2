@@ -237,13 +237,7 @@ public class PlayerNBTManager implements PlayerFileData, IDataManager {
     // Poseidon start
     public @Nullable NBTTagCompound a(MinecraftProfile profile) {
         try {
-            File file;
-            if (Poseidon.getConfig().uuidSupport.storePlayerDataByUuid) {
-                file = getUuidDatFile(profile);
-            } else {
-                file = getNameDatFile(profile.name());
-            }
-
+            File file = getPlayerDataFile(profile);
             if (file.exists()) {
                 return CompressedStreamTools.a(new FileInputStream(file));
             }
@@ -252,6 +246,14 @@ public class PlayerNBTManager implements PlayerFileData, IDataManager {
         }
 
         return null;
+    }
+
+    public File getPlayerDataFile(MinecraftProfile profile) throws IOException {
+        if (Poseidon.getConfig().uuidSupport.storePlayerDataByUuid) {
+            return getUuidDatFile(profile);
+        } else {
+            return getNameDatFile(profile.name());
+        }
     }
 
     private File getFileByNameIgnoreCase(String name) {
@@ -300,22 +302,22 @@ public class PlayerNBTManager implements PlayerFileData, IDataManager {
 
     // CraftBukkit start
     public UUID getUUID() {
-        if (uuid != null) return uuid;
+        if (this.uuid != null) return this.uuid;
         try {
             File file1 = new File(this.b, "uid.dat");
             if (!file1.exists()) {
                 DataOutputStream dos = new DataOutputStream(new FileOutputStream(file1));
-                uuid = UUID.randomUUID();
-                dos.writeLong(uuid.getMostSignificantBits());
-                dos.writeLong(uuid.getLeastSignificantBits());
+                this.uuid = UUID.randomUUID();
+                dos.writeLong(this.uuid.getMostSignificantBits());
+                dos.writeLong(this.uuid.getLeastSignificantBits());
                 dos.close();
             }
             else {
                 DataInputStream dis = new DataInputStream(new FileInputStream(file1));
-                uuid = new UUID(dis.readLong(), dis.readLong());
+                this.uuid = new UUID(dis.readLong(), dis.readLong());
                 dis.close();
             }
-            return uuid;
+            return this.uuid;
         }
         catch (IOException ex) {
             return null;

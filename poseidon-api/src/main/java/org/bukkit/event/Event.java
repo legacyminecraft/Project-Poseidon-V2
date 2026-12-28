@@ -1,6 +1,7 @@
 package org.bukkit.event;
 
 import com.google.common.base.Preconditions;
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.Bukkit;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockBurnEvent;
@@ -105,10 +106,12 @@ public abstract class Event implements Serializable {
     // Poseidon start
     private final boolean isAsync;
 
+    @PoseidonBackport
     protected Event() {
         this(false);
     }
 
+    @PoseidonBackport
     protected Event(boolean isAsync) {
         this.type = Type.FIXED_EVENT;
         this.name = getClass().getName();
@@ -141,6 +144,7 @@ public abstract class Event implements Serializable {
      *
      * @return false if event was cancelled, if cancellable. otherwise true.
      */
+    @PoseidonBackport
     public boolean callEvent() {
         Bukkit.getPluginManager().callEvent(this);
         if (this instanceof Cancellable cancellable) {
@@ -158,7 +162,7 @@ public abstract class Event implements Serializable {
      */
     @Deprecated // Poseidon - deprecate
     public final Type getType() {
-        return type;
+        return this.type;
     }
 
     /**
@@ -167,7 +171,7 @@ public abstract class Event implements Serializable {
      * @return Name of this event
      */
     public final String getEventName() {
-        return name; // Poseidon
+        return this.name; // Poseidon
     }
 
     // Poseidon start
@@ -185,12 +189,13 @@ public abstract class Event implements Serializable {
      *
      * @return false by default, true if the event fires asynchronously
      */
+    @PoseidonBackport
     public final boolean isAsynchronous() {
-        return isAsync;
+        return this.isAsync;
     }
 
     public HandlerList getHandlers() {
-        if (type == Type.CUSTOM_EVENT) {
+        if (this.type == Type.CUSTOM_EVENT) {
             TransitionalCustomEvent.getHandlerList().bake();
             return TransitionalCustomEvent.getHandlerList();
         } else {
@@ -980,12 +985,12 @@ public abstract class Event implements Serializable {
          * @return Category of this Event.Type
          */
         public Category getCategory() {
-            return category;
+            return this.category;
         }
 
         // Poseidon start
         public Class<? extends Event> getEventClass() {
-            return eventClass;
+            return this.eventClass;
         }
         // Poseidon end
     }

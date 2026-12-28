@@ -23,26 +23,26 @@ public class RegisteredServiceProvider<T> implements Comparable<RegisteredServic
     }
 
     public Class<T> getService() {
-        return service;
+        return this.service;
     }
 
     public Plugin getPlugin() {
-        return plugin;
+        return this.plugin;
     }
 
     public T getProvider() {
-        return provider;
+        return this.provider;
     }
 
     public ServicePriority getPriority() {
-        return priority;
+        return this.priority;
     }
 
     public int compareTo(RegisteredServiceProvider<?> other) {
-        if (priority.ordinal() == other.getPriority().ordinal()) {
+        if (this.priority.ordinal() == other.getPriority().ordinal()) {
             return 0;
         } else {
-            return priority.ordinal() < other.getPriority().ordinal() ? 1 : -1;
+            return this.priority.ordinal() < other.getPriority().ordinal() ? 1 : -1;
         }
     }
 }

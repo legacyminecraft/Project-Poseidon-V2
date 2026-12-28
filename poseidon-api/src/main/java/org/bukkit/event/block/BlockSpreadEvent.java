@@ -34,7 +34,7 @@ public class BlockSpreadEvent extends BlockFormEvent {
      * @return the Block for the source block involved in this event.
      */
     public Block getSource() {
-        return source;
+        return this.source;
     }
 
     @Override

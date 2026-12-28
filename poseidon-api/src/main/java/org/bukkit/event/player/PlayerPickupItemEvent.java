@@ -28,7 +28,7 @@ public class PlayerPickupItemEvent extends PlayerEvent implements Cancellable {
      * @return Item
      */
     public Item getItem() {
-        return item;
+        return this.item;
     }
 
     /**
@@ -37,11 +37,11 @@ public class PlayerPickupItemEvent extends PlayerEvent implements Cancellable {
      * @return amount remaining on the ground
      */
     public int getRemaining() {
-        return remaining;
+        return this.remaining;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

@@ -61,7 +61,7 @@ public class FurnaceRecipe implements Recipe {
      * @return The input material.
      */
     public @Nullable MaterialData getInput() {
-        return ingredient;
+        return this.ingredient;
     }
 
     /**
@@ -69,6 +69,6 @@ public class FurnaceRecipe implements Recipe {
      * @return The resulting stack.
      */
     public ItemStack getResult() {
-        return output;
+        return this.output;
     }
 }

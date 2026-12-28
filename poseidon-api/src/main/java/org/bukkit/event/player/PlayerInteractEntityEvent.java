@@ -30,7 +30,7 @@ public class PlayerInteractEntityEvent extends PlayerEvent implements Cancellabl
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

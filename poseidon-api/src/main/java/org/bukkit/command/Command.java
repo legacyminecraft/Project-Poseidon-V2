@@ -54,7 +54,7 @@ public abstract class Command {
      * @return Name of this command
      */
     public String getName() {
-        return name;
+        return this.name;
     }
 
     /**
@@ -63,7 +63,7 @@ public abstract class Command {
      * @return Permission name, or null if none
      */
     public @Nullable String getPermission() {
-        return permission;
+        return this.permission;
     }
 
     /**
@@ -84,7 +84,7 @@ public abstract class Command {
      * @return true if they can use it, otherwise false
      */
     public boolean testPermission(CommandSender target) {
-        if ((permission == null) || (permission.isEmpty()) || (target.hasPermission(permission))) {
+        if ((this.permission == null) || (this.permission.isEmpty()) || (target.hasPermission(this.permission))) {
             return true;
         }
 
@@ -98,7 +98,7 @@ public abstract class Command {
      * @return Label of this command or null if not registered
      */
     public String getLabel() {
-        return label;
+        return this.label;
     }
 
     /**
@@ -170,7 +170,7 @@ public abstract class Command {
      * @return List of aliases
      */
     public List<String> getAliases() {
-        return activeAliases;
+        return this.activeAliases;
     }
 
     /**
@@ -179,7 +179,7 @@ public abstract class Command {
      * @return Description of this command
      */
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
     /**
@@ -188,7 +188,7 @@ public abstract class Command {
      * @return One or more example usages
      */
     public String getUsage() {
-        return usageMessage;
+        return this.usageMessage;
     }
 
     /**

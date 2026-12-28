@@ -27,7 +27,7 @@ public class PlayerPortalEvent extends PlayerTeleportEvent {
     }
 
     public boolean useTravelAgent() {
-        return useTravelAgent;
+        return this.useTravelAgent;
     }
 
     public TravelAgent getPortalTravelAgent() {

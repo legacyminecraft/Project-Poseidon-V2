@@ -1,20 +1,21 @@
 package net.minecraft.server;
 
 import com.legacyminecraft.poseidon.Poseidon;
-import com.legacyminecraft.poseidon.event.entity.PlayerDeathEvent;
 import com.legacyminecraft.poseidon.event.profile.PlayerProfileNameChangedEvent;
 import com.legacyminecraft.poseidon.profile.MinecraftProfile;
-import com.legacyminecraft.poseidon.profile.PlayerProfileImpl;
 import com.legacyminecraft.poseidon.util.ChunkPos;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.inventory.CraftInventoryPlayer;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
+import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.Nullable;
 
@@ -38,6 +39,9 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
     // Poseidon start
     public final MinecraftProfile profile;
     public final IntArrayList removeQueue = new IntArrayList();
+    public long loginTime;
+    public long lastChunkPos = Long.MIN_VALUE;
+    public boolean callingDeathEvent = false;
     // Poseidon end
 
     // Poseidon - change signature
@@ -59,7 +63,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
             k = world.f(i, j);
         }
 
-        this.setPositionRotation((double) i + 0.5D, k, (double) j + 0.5D, 0.0F, 0.0F);
+        this.setPositionRotation((double) i + 0.5D, k, (double) j + 0.5D, world.worldData.getSpawnYaw(), world.worldData.getSpawnPitch()); // Poseidon - use spawn yaw and pitch
         this.b = minecraftserver;
         this.bs = 0.0F;
         // Poseidon start
@@ -110,11 +114,18 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
     // Poseidon start
     public void a(NBTTagCompound nbttagcompound) {
         super.a(nbttagcompound);
-        String lastKnownName = nbttagcompound.getString("lastKnownName");
-        if (lastKnownName != null && !lastKnownName.isEmpty() && !this.profile.name().equals(lastKnownName)) {
+        String lastKnownName = CraftPlayer.getLastKnownName(nbttagcompound);
+        if (lastKnownName != null && !this.profile.name().equals(lastKnownName)) {
             MinecraftServer.log.info(lastKnownName + " has changed their name to " + this.profile.name() + " (UUID: " + this.profile.id() + ")");
-            new PlayerProfileNameChangedEvent(new PlayerProfileImpl(this.profile), lastKnownName).callEvent();
+            new PlayerProfileNameChangedEvent(new CraftPlayerProfile(this.profile), lastKnownName).callEvent();
         }
+
+        ((CraftPlayer) getBukkitEntity()).readExtraData(nbttagcompound);
+    }
+
+    public void b(NBTTagCompound nbttagcompound) {
+        super.b(nbttagcompound);
+        ((CraftPlayer) getBukkitEntity()).setExtraData(nbttagcompound);
     }
     // Poseidon end
 
@@ -140,11 +151,6 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
         this.activeContainer.a();
 
         // Poseidon start
-        if (!this.world.isStatic && this.activeContainer != null && !this.activeContainer.b(this)) {
-            this.y();
-            this.activeContainer = this.defaultContainer;
-        }
-
         int length = Math.min(this.removeQueue.size(), 127);
         for (int i = 0; i < length; i++) {
             int entityId = this.removeQueue.getInt(i);
@@ -188,9 +194,11 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
         PlayerInventory inventoryToKeep = new CraftInventoryPlayer(new InventoryPlayer(null)); // Poseidon
 
         PlayerDeathEvent event = new PlayerDeathEvent(bukkitEntity, loot, inventoryToKeep); // Poseidon - EntityDeathEvent -> PlayerDeathEvent
+        this.callingDeathEvent = true; // Poseidon
         this.world.getServer().getPluginManager().callEvent(event);
 
         // Poseidon start
+        this.callingDeathEvent = false;
         if (event.getDeathMessage() != null && !event.getDeathMessage().isBlank()) {
             this.b.serverConfigurationManager.sendAll(new Packet3Chat(event.getDeathMessage()));
         }
@@ -207,7 +215,7 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
         // CraftBukkit end
 
         // Poseidon start - fix player death animation
-        if (this.world.getConfig().entities.fixPlayerDeathAnimation) {
+        if (this.health <= 0 && this.world.getConfig().entities.fixPlayerDeathAnimation) {
             for (int i = 0; i < 5; ++i) {
                 ItemStack itemstack = this.bN[i];
                 if (itemstack != null && itemstack.id > 0) {
@@ -279,9 +287,13 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
 
             for (int count = 0; !this.chunkCoordIntPairQueue.isEmpty() && count < maxChunkPacketsPerTick; count++) {
                 long chunkPos = this.chunkCoordIntPairQueue.removeLong(0);
-                Chunk chunk = worldserver.chunkProviderServer.getChunkAt(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                Chunk chunk = worldserver.getChunkIfLoaded(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                if (chunk == null) {
+                    worldserver.chunkProviderServer.requestChunkForPlayer(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                    chunk = worldserver.getChunkIfLoaded(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos));
+                }
 
-                if (!chunk.done
+                if (chunk == null || !chunk.done
                         || (worldserver.antiXrayEngine.isEnabled()
                         && !worldserver.antiXrayEngine.areAdjacentChunksLoaded(chunk.x, chunk.z))) {
                     if (chunksToRequeue == null) {
@@ -431,6 +443,22 @@ public class EntityPlayer extends EntityHuman implements ICrafting {
             this.netServerHandler.a(this.locX, this.locY, this.locZ, this.yaw, this.pitch);
         }
     }
+
+    // Poseidon start - the player's position is driven by the client, so undo the movement simulated during the
+    // player tick, unless the player was teleported meanwhile
+    public void a(float f, float f1) {
+        double d0 = this.locX;
+        double d1 = this.locY;
+        double d2 = this.locZ;
+        int teleportCount = this.netServerHandler.teleportCount;
+
+        super.a(f, f1);
+        if (this.netServerHandler.teleportCount == teleportCount) {
+            this.br = 0.0F;
+            this.setPosition(d0, d1, d2);
+        }
+    }
+    // Poseidon end
 
     protected void a(double d0, boolean flag) {}
 

@@ -1,7 +1,5 @@
 package org.bukkit.block;
 
-import com.legacyminecraft.poseidon.block.TileState;
-
 /**
  * Represents either a SignPost or a WallSign
  */

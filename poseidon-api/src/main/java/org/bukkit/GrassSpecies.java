@@ -36,7 +36,7 @@ public enum GrassSpecies {
      * @return A byte containing the data value of this grass species
      */
     public byte getData() {
-        return data;
+        return this.data;
     }
 
     /**

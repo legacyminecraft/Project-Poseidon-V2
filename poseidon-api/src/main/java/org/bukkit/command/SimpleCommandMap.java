@@ -1,9 +1,16 @@
 package org.bukkit.command;
 
+import com.legacyminecraft.poseidon.command.brigadier.BrigadierCommandExecutor;
+import com.legacyminecraft.poseidon.command.brigadier.CommandSourceStack;
+import com.legacyminecraft.poseidon.command.brigadier.CommandSyntaxExceptionHandler;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import org.bukkit.Server;
+import org.bukkit.plugin.IllegalPluginAccessException;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -50,6 +57,46 @@ public class SimpleCommandMap implements CommandMap {
         return register(command.getName(), fallbackPrefix, command);
     }
 
+    // Poseidon start - brigadier command API
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, String description) {
+        return register(plugin, node, description, List.of());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, String description, Collection<String> aliases) {
+        return register(plugin, node, CommandSyntaxExceptionHandler.sendMessage(), description, aliases);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, CommandSyntaxExceptionHandler exceptionHandler, String description) {
+        return register(plugin, node, exceptionHandler, description, List.of());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public boolean register(Plugin plugin, LiteralCommandNode<CommandSourceStack> node, CommandSyntaxExceptionHandler exceptionHandler, String description, Collection<String> aliases) {
+        if (plugin == null) {
+            throw new IllegalArgumentException("Plugin cannot be null");
+        } else if (!plugin.isEnabled()) {
+            throw new IllegalPluginAccessException("Plugin attempted to register command " + node.getName() + " while not enabled");
+        }
+
+        PluginCommand command = new PluginCommand(node.getName(), plugin);
+        command.setExecutor(new BrigadierCommandExecutor(node, exceptionHandler));
+        command.setDescription(description);
+        command.setAliases(new ArrayList<>(aliases));
+        return register(plugin.getDescription().getName(), command);
+    }
+    // Poseidon end
+
     /**
      * {@inheritDoc}
      */
@@ -81,7 +128,7 @@ public class SimpleCommandMap implements CommandMap {
     private synchronized boolean register(String label, String fallbackPrefix, Command command, boolean isAlias) {
         String lowerLabel = label.trim().toLowerCase();
 
-        if (isAlias && knownCommands.containsKey(lowerLabel)) {
+        if (isAlias && this.knownCommands.containsKey(lowerLabel)) {
             // Request is for an alias and it conflicts with a existing command or previous alias ignore it
             // Note: This will mean it gets removed from the commands list of active aliases
             return false;
@@ -91,19 +138,19 @@ public class SimpleCommandMap implements CommandMap {
         boolean registerdPassedLabel = true;
 
         // If the command exists but is an alias we overwrite it, otherwise we rename it based on the fallbackPrefix
-        while (knownCommands.containsKey(lowerLabel) && !aliases.contains(lowerLabel)) {
+        while (this.knownCommands.containsKey(lowerLabel) && !this.aliases.contains(lowerLabel)) {
             lowerLabel = lowerPrefix + ":" + lowerLabel;
             registerdPassedLabel = false;
         }
 
         if (isAlias) {
-            aliases.add(lowerLabel);
+            this.aliases.add(lowerLabel);
         } else {
             // Ensure lowerLabel isn't listed as a alias anymore and update the commands registered name
-            aliases.remove(lowerLabel);
+            this.aliases.remove(lowerLabel);
             command.setLabel(lowerLabel);
         }
-        knownCommands.put(lowerLabel, command);
+        this.knownCommands.put(lowerLabel, command);
 
         return registerdPassedLabel;
     }
@@ -145,20 +192,26 @@ public class SimpleCommandMap implements CommandMap {
     }
 
     public synchronized void clearCommands() {
-        for (Map.Entry<String, Command> entry : knownCommands.entrySet()) {
+        for (Map.Entry<String, Command> entry : this.knownCommands.entrySet()) {
             entry.getValue().unregister(this);
         }
-        knownCommands.clear();
-        aliases.clear();
-        setDefaultCommands(server);
+        this.knownCommands.clear();
+        this.aliases.clear();
+        setDefaultCommands(this.server);
     }
 
     public @Nullable Command getCommand(String name) {
-        return knownCommands.get(name.toLowerCase());
+        return this.knownCommands.get(name.toLowerCase());
     }
 
+    // Poseidon start - backport getKnownCommands
+    public Map<String, Command> getKnownCommands() {
+        return this.knownCommands;
+    }
+    // Poseidon end
+
     public void registerServerAliases() {
-        Map<String, String[]> values = server.getCommandAliases();
+        Map<String, String[]> values = this.server.getCommandAliases();
 
         for (String alias : values.keySet()) {
             String[] targetNames = values.get(alias);
@@ -178,14 +231,14 @@ public class SimpleCommandMap implements CommandMap {
             // We register these as commands so they have absolute priority.
 
             if (!targets.isEmpty()) {
-                knownCommands.put(alias.toLowerCase(), new MultipleCommandAlias(alias.toLowerCase(), targets.toArray(new Command[0])));
+                this.knownCommands.put(alias.toLowerCase(), new MultipleCommandAlias(alias.toLowerCase(), targets.toArray(new Command[0])));
             } else {
-                knownCommands.remove(alias.toLowerCase());
+                this.knownCommands.remove(alias.toLowerCase());
             }
 
             if (!bad.isEmpty()) {
                 bad = bad.substring(0, bad.length() - 2);
-                server.getLogger().warning("The following command(s) could not be aliased under '" + alias + "' because they do not exist: " + bad);
+                this.server.getLogger().warning("The following command(s) could not be aliased under '" + alias + "' because they do not exist: " + bad);
             }
         }
     }

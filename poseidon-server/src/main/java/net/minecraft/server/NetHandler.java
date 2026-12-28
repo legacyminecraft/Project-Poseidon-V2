@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.messaging.StandardMessenger;
 import com.legacyminecraft.poseidon.network.connection.AbstractPlayerConnection;
+import org.bukkit.craftbukkit.plugin.messaging.StandardMessenger;
 import org.jspecify.annotations.Nullable;
 
 public abstract class NetHandler {

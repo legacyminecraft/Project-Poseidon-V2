@@ -24,7 +24,7 @@ public class MapInitializeEvent extends ServerEvent {
      * @return Map for this event
      */
     public MapView getMap() {
-        return mapView;
+        return this.mapView;
     }
 
     @Override

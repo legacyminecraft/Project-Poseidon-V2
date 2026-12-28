@@ -1,10 +1,10 @@
 package org.bukkit.craftbukkit.block;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import net.minecraft.server.TileEntitySign;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
 import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.persistence.PersistentDataContainer;
 
 public class CraftSign extends CraftBlockState implements Sign {
     private final CraftWorld world;
@@ -13,20 +13,20 @@ public class CraftSign extends CraftBlockState implements Sign {
     public CraftSign(final Block block) {
         super(block);
 
-        world = (CraftWorld) block.getWorld();
-        sign = (TileEntitySign) world.getTileEntityAt(getX(), getY(), getZ());
+        this.world = (CraftWorld) block.getWorld();
+        this.sign = (TileEntitySign) this.world.getTileEntityAt(getX(), getY(), getZ());
     }
 
     public String[] getLines() {
-        return sign.lines;
+        return this.sign.lines;
     }
 
     public String getLine(int index) throws IndexOutOfBoundsException {
-        return sign.lines[index];
+        return this.sign.lines[index];
     }
 
     public void setLine(int index, String line) throws IndexOutOfBoundsException {
-        sign.lines[index] = line;
+        this.sign.lines[index] = line;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class CraftSign extends CraftBlockState implements Sign {
         boolean result = super.update(force);
 
         if (result) {
-            sign.update();
+            this.sign.update();
         }
 
         return result;

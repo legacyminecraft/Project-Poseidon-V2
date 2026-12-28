@@ -26,11 +26,11 @@ public class PlayerDropItemEvent extends PlayerEvent implements Cancellable {
      * @return ItemDrop created by the player
      */
     public Item getItemDrop() {
-        return drop;
+        return this.drop;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

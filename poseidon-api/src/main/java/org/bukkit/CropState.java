@@ -57,7 +57,7 @@ public enum CropState {
      * @return A byte containing the data value of this growth state
      */
     public byte getData() {
-        return data;
+        return this.data;
     }
 
     /**

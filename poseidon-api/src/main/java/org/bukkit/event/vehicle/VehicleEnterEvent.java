@@ -26,11 +26,11 @@ public class VehicleEnterEvent extends VehicleEvent implements Cancellable {
      * @return the Entity that entered the vehicle
      */
     public Entity getEntered() {
-        return entered;
+        return this.entered;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {

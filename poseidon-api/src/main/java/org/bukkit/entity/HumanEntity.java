@@ -1,5 +1,6 @@
 package org.bukkit.entity;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.permissions.Permissible;
@@ -61,4 +62,16 @@ public interface HumanEntity extends LivingEntity, AnimalTamer, Permissible {
      * @return slumber ticks
      */
     int getSleepTicks();
+
+    // Poseidon start
+    /**
+     * Causes the player to wake up if they are currently sleeping.
+     *
+     * @param setSpawnLocation whether to set their spawn location to the bed
+     *     they are currently sleeping in
+     * @throws IllegalStateException if not sleeping
+     */
+    @PoseidonBackport
+    void wakeup(boolean setSpawnLocation);
+    // Poseidon end
 }

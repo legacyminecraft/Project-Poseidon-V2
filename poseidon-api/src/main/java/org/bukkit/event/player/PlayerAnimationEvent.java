@@ -23,7 +23,7 @@ public class PlayerAnimationEvent extends PlayerEvent implements Cancellable {
         super(Type.PLAYER_ANIMATION, player);
 
         // Only supported animation type for now:
-        animationType = PlayerAnimationType.ARM_SWING;
+        this.animationType = PlayerAnimationType.ARM_SWING;
     }
 
     /**
@@ -32,7 +32,7 @@ public class PlayerAnimationEvent extends PlayerEvent implements Cancellable {
      * @return the animation type
      */
     public PlayerAnimationType getAnimationType() {
-        return animationType;
+        return this.animationType;
     }
 
     public boolean isCancelled() {

@@ -15,6 +15,6 @@ public class AuthorNagException extends RuntimeException {
 
     @Override
     public String getMessage() {
-        return message;
+        return this.message;
     }
 }

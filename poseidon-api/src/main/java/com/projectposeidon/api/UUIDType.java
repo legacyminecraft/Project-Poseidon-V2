@@ -1,7 +1,7 @@
 package com.projectposeidon.api;
 
-import com.legacyminecraft.poseidon.profile.PlayerProfile;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.profile.PlayerProfile;
 
 /**
  * This class is provided for backward compatibility of plugins using the

@@ -263,6 +263,14 @@ public class RegionFile {
         return this.d[i + j * 32];
     }
 
+    // Poseidon start - async chunk system
+    public void write(int i, int j, byte[] compressed) {
+        if (!this.d(i, j)) {
+            this.a(i, j, compressed, compressed.length);
+        }
+    }
+    // Poseidon end
+
     public boolean c(int i, int j) {
         return this.e(i, j) != 0;
     }

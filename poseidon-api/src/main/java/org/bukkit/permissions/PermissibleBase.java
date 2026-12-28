@@ -32,18 +32,18 @@ public class PermissibleBase implements Permissible {
     }
     
     public boolean isOp() {
-        if (opable == null) {
+        if (this.opable == null) {
             return false;
         } else {
-            return opable.isOp();
+            return this.opable.isOp();
         }
     }
 
     public void setOp(boolean value) {
-        if (opable == null) {
+        if (this.opable == null) {
             throw new UnsupportedOperationException("Cannot change op value as no ServerOperator is set");
         } else {
-            opable.setOp(value);
+            this.opable.setOp(value);
         }
     }
 
@@ -52,7 +52,7 @@ public class PermissibleBase implements Permissible {
             throw new IllegalArgumentException("Permission name cannot be null");
         }
 
-        return permissions.containsKey(name.toLowerCase());
+        return this.permissions.containsKey(name.toLowerCase());
     }
 
     public boolean isPermissionSet(Permission perm) {
@@ -71,7 +71,7 @@ public class PermissibleBase implements Permissible {
         String name = inName.toLowerCase();
 
         if (isPermissionSet(name)) {
-            return permissions.get(name).getValue();
+            return this.permissions.get(name).getValue();
         } else {
             Permission perm = Bukkit.getServer().getPluginManager().getPermission(name);
 
@@ -91,7 +91,7 @@ public class PermissibleBase implements Permissible {
         String name = perm.getName().toLowerCase();
 
         if (isPermissionSet(name)) {
-            return permissions.get(name).getValue();
+            return this.permissions.get(name).getValue();
         } else if (perm != null) {
             return perm.getDefault().getValue(isOp());
         } else {
@@ -123,9 +123,9 @@ public class PermissibleBase implements Permissible {
             throw new IllegalArgumentException("Plugin " + plugin.getDescription().getFullName() + " is disabled");
         }
 
-        PermissionAttachment result = new PermissionAttachment(plugin, parent);
+        PermissionAttachment result = new PermissionAttachment(plugin, this.parent);
 
-        attachments.add(result);
+        this.attachments.add(result);
         recalculatePermissions();
 
         return result;
@@ -136,8 +136,8 @@ public class PermissibleBase implements Permissible {
             throw new IllegalArgumentException("Attachment cannot be null");
         }
 
-        if (attachments.contains(attachment)) {
-            attachments.remove(attachment);
+        if (this.attachments.contains(attachment)) {
+            this.attachments.remove(attachment);
             PermissionRemovedExecutor ex = attachment.getRemovalCallback();
 
             if (ex != null) {
@@ -146,38 +146,38 @@ public class PermissibleBase implements Permissible {
 
             recalculatePermissions();
         } else {
-            throw new IllegalArgumentException("Given attachment is not part of Permissible object " + parent);
+            throw new IllegalArgumentException("Given attachment is not part of Permissible object " + this.parent);
         }
     }
 
     public void recalculatePermissions() {
         clearPermissions();
         Set<Permission> defaults = Bukkit.getServer().getPluginManager().getDefaultPermissions(isOp());
-        Bukkit.getServer().getPluginManager().subscribeToDefaultPerms(isOp(), parent);
+        Bukkit.getServer().getPluginManager().subscribeToDefaultPerms(isOp(), this.parent);
 
         for (Permission perm : defaults) {
             String name = perm.getName().toLowerCase();
-            permissions.put(name, new PermissionAttachmentInfo(parent, name, null, true));
-            Bukkit.getServer().getPluginManager().subscribeToPermission(name, parent);
+            this.permissions.put(name, new PermissionAttachmentInfo(this.parent, name, null, true));
+            Bukkit.getServer().getPluginManager().subscribeToPermission(name, this.parent);
             calculateChildPermissions(perm.getChildren(), false, null);
         }
 
-        for (PermissionAttachment attachment : attachments) {
+        for (PermissionAttachment attachment : this.attachments) {
             calculateChildPermissions(attachment.getPermissions(), false, attachment);
         }
     }
 
     public synchronized void clearPermissions() { // Poseidon - private -> public
-        Set<String> perms = permissions.keySet();
+        Set<String> perms = this.permissions.keySet();
 
         for (String name : perms) {
-            Bukkit.getServer().getPluginManager().unsubscribeFromPermission(name, parent);
+            Bukkit.getServer().getPluginManager().unsubscribeFromPermission(name, this.parent);
         }
 
-        Bukkit.getServer().getPluginManager().unsubscribeFromDefaultPerms(false, parent);
-        Bukkit.getServer().getPluginManager().unsubscribeFromDefaultPerms(true, parent);
+        Bukkit.getServer().getPluginManager().unsubscribeFromDefaultPerms(false, this.parent);
+        Bukkit.getServer().getPluginManager().unsubscribeFromDefaultPerms(true, this.parent);
 
-        permissions.clear();
+        this.permissions.clear();
     }
 
     private void calculateChildPermissions(Map<String, Boolean> children, boolean invert, @Nullable PermissionAttachment attachment) {
@@ -188,8 +188,8 @@ public class PermissibleBase implements Permissible {
             boolean value = children.get(name) ^ invert;
             String lname = name.toLowerCase();
 
-            permissions.put(lname, new PermissionAttachmentInfo(parent, lname, attachment, value));
-            Bukkit.getServer().getPluginManager().subscribeToPermission(name, parent);
+            this.permissions.put(lname, new PermissionAttachmentInfo(this.parent, lname, attachment, value));
+            Bukkit.getServer().getPluginManager().subscribeToPermission(name, this.parent);
 
             if (perm != null) {
                 calculateChildPermissions(perm.getChildren(), !value, attachment);
@@ -225,7 +225,7 @@ public class PermissibleBase implements Permissible {
         PermissionAttachment result = addAttachment(plugin);
 
         if (Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(plugin, new RemoveAttachmentRunnable(result), ticks) == -1) {
-            Bukkit.getServer().getLogger().log(Level.WARNING, "Could not add PermissionAttachment to " + parent + " for plugin " + plugin.getDescription().getFullName() + ": Scheduler returned -1");
+            Bukkit.getServer().getLogger().log(Level.WARNING, "Could not add PermissionAttachment to " + this.parent + " for plugin " + plugin.getDescription().getFullName() + ": Scheduler returned -1");
             result.remove();
             return null;
         } else {
@@ -234,7 +234,7 @@ public class PermissibleBase implements Permissible {
     }
 
     public Set<PermissionAttachmentInfo> getEffectivePermissions() {
-        return new HashSet<>(permissions.values());
+        return new HashSet<>(this.permissions.values());
     }
 
     private class RemoveAttachmentRunnable implements Runnable {
@@ -245,7 +245,7 @@ public class PermissibleBase implements Permissible {
         }
 
         public void run() {
-            attachment.remove();
+            this.attachment.remove();
         }
     }
 }

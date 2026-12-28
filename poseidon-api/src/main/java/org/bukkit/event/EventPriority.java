@@ -1,8 +1,11 @@
 package org.bukkit.event;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
+
 /**
  * Represents an event's priority in execution
  */
+@PoseidonBackport
 public enum EventPriority {
 
     /**
@@ -42,6 +45,6 @@ public enum EventPriority {
     }
 
     public int getSlot() {
-        return slot;
+        return this.slot;
     }
 }

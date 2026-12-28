@@ -25,15 +25,15 @@ public class WeatherChangeEvent extends WeatherEvent implements Cancellable {
      * @return true if the weather is being set to raining, false otherwise
      */
     public boolean toWeatherState() {
-        return to;
+        return this.to;
     }
 
     public boolean isCancelled() {
-        return canceled;
+        return this.canceled;
     }
 
     public void setCancelled(boolean cancel) {
-        canceled = cancel;
+        this.canceled = cancel;
     }
 
     @Override

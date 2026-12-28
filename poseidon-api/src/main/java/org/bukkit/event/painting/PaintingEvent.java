@@ -21,6 +21,6 @@ public abstract class PaintingEvent extends Event {
      * @return the painting
      */
     public Painting getPainting() {
-        return painting;
+        return this.painting;
     }
 }

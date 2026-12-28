@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.event.world.TreeGrowEvent;
 import com.legacyminecraft.poseidon.util.BlockPos;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import org.bukkit.BlockChangeDelegate;
@@ -9,6 +8,7 @@ import org.bukkit.TreeType;
 import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.block.CraftBlockState;
 import org.bukkit.entity.Player;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -79,8 +79,8 @@ public class BlockSapling extends BlockFlower {
         }
         // CraftBukkit end
 
-        // Poseidon start - add TreeGrowEvent
-        TreeGrowEvent event = new TreeGrowEvent(new Location(world.getWorld(), i, j, k), species, player, delegate.getBlockStates());
+        // Poseidon start - add StructureGrowEvent
+        StructureGrowEvent event = new StructureGrowEvent(new Location(world.getWorld(), i, j, k), species, player, delegate.getBlockStates());
         world.getServer().getPluginManager().callEvent(event);
         if (!event.isCancelled()) {
             event.getBlocks().forEach(blockState -> blockState.update(true));
@@ -92,7 +92,7 @@ public class BlockSapling extends BlockFlower {
         return i & 3;
     }
 
-    // Poseidon start - add TreeGrowEvent
+    // Poseidon start - add StructureGrowEvent
     private static final class CapturingBlockChangeDelegate implements BlockChangeDelegate {
         private final World world;
         private final Long2ObjectOpenHashMap<CraftBlockState> blockStates = new Long2ObjectOpenHashMap<>();

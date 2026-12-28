@@ -26,7 +26,7 @@ public class EntityDeathEvent extends EntityEvent {
      * @return Items to drop when the entity dies
      */
     public List<ItemStack> getDrops() {
-        return drops;
+        return this.drops;
     }
 
     @Override

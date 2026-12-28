@@ -28,14 +28,14 @@ public class EntityDamageByProjectileEvent extends EntityDamageByEntityEvent {
      * @return the projectile
      */
     public Projectile getProjectile() {
-        return projectile;
+        return this.projectile;
     }
 
     public void setBounce(boolean bounce) {
-        projectile.setBounce(bounce);
+        this.projectile.setBounce(bounce);
     }
 
     public boolean getBounce() {
-        return projectile.doesBounce();
+        return this.projectile.doesBounce();
     }
 }

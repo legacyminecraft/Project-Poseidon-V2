@@ -59,11 +59,11 @@ public class ShapelessRecipe implements Recipe {
      * @return The changed recipe, so you can chain calls.
      */
     public ShapelessRecipe addIngredient(int count, MaterialData ingredient) {
-        if (ingredients.size() + count > 9) {
+        if (this.ingredients.size() + count > 9) {
             throw new IllegalArgumentException("Shapeless recipes cannot have more than 9 ingredients");
         }
         while (count-- > 0) {
-            ingredients.add(ingredient);
+            this.ingredients.add(ingredient);
         }
         return this;
     }
@@ -110,7 +110,7 @@ public class ShapelessRecipe implements Recipe {
      * @return The result stack.
      */
     public ItemStack getResult() {
-        return output;
+        return this.output;
     }
 
     /**
@@ -118,6 +118,6 @@ public class ShapelessRecipe implements Recipe {
      * @return The input list
      */
     public ArrayList<MaterialData> getIngredientList() {
-        return ingredients;
+        return this.ingredients;
     }
 }

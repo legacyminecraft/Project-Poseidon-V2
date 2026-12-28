@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Random;
 
 public class BlockPistonMoving extends BlockContainer {
@@ -65,6 +66,16 @@ public class BlockPistonMoving extends BlockContainer {
             }
         }
     }
+
+    // Poseidon start - backport Block#getDrops
+    @Override
+    public List<ItemStack> getDrops(World world, int i, int j, int k, int l, @Nullable ItemStack tool) {
+        TileEntityPiston tileentitypiston = b(world, i, j, k);
+        Block block = tileentitypiston != null ? Block.byId[tileentitypiston.a()] : null;
+
+        return block != null ? block.getDrops(world, i, j, k, tileentitypiston.e(), tool) : List.of();
+    }
+    // Poseidon end
 
     public void doPhysics(World world, int i, int j, int k, int l) {
         if (!world.isStatic && world.getTileEntity(i, j, k) == null) {

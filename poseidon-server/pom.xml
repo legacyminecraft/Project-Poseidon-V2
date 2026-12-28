@@ -13,13 +13,14 @@
 
     <properties>
         <joptsimple.version>6.0-alpha-3</joptsimple.version>
-        <jline.version>4.4.8</jline.version>
+        <jline.version>4.7.0</jline.version>
         <kyori-ansi.version>1.1.1</kyori-ansi.version>
-        <logback.version>1.6.5</logback.version>
+        <logback.version>1.6.8</logback.version>
         <spark.version>1.10.172-SNAPSHOT</spark.version>
-        <sqlite-jdbc.version>3.53.4.0</sqlite-jdbc.version>
-        <mysql-connector-j.version>26.7.0</mysql-connector-j.version>
-        <netty.version>4.2.19.Final</netty.version>
+        <sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
+        <mysql-connector-j.version>26.10.0</mysql-connector-j.version>
+        <postgresql.version>42.7.14</postgresql.version>
+        <netty.version>4.2.22.Final</netty.version>
     </properties>
 
     <dependencies>
@@ -67,6 +68,11 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>${mysql-connector-j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
@@ -139,6 +145,26 @@
                 </executions>
             </plugin>
             <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>${build-helper-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>server.specVersion</name>
+                            <value>${project.version}</value>
+                            <regex>^(\d+\.\d+\.\d+).*$</regex>
+                            <replacement>$1</replacement>
+                            <failIfNoMatch>true</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven-compiler-plugin.version}</version>
@@ -153,6 +179,7 @@
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
                     <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                    <workingDirectory>${project.build.directory}</workingDirectory>
                 </configuration>
             </plugin>
             <plugin>
@@ -217,7 +244,7 @@
                             <Implementation-Version>${project.version}</Implementation-Version>
                             <Implementation-Vendor>${server.vendor}</Implementation-Vendor>
                             <Specification-Title>${server.brand}</Specification-Title>
-                            <Specification-Version>${project.version}</Specification-Version>
+                            <Specification-Version>${server.specVersion}</Specification-Version>
                             <Specification-Vendor>${server.vendor}</Specification-Vendor>
                             <Sealed>true</Sealed>
                         </manifestEntries>

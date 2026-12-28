@@ -1,5 +1,6 @@
 package org.bukkit.scheduler;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -28,4 +29,20 @@ public interface BukkitTask {
      * @return true if the task is run by main thread
      */
     boolean isSync();
+
+    // Poseidon start - backport modern scheduler API
+    /**
+     * Returns true if this task has been cancelled.
+     *
+     * @return true if the task has been cancelled
+     */
+    @PoseidonBackport
+    boolean isCancelled();
+
+    /**
+     * Will attempt to cancel this task.
+     */
+    @PoseidonBackport
+    void cancel();
+    // Poseidon end
 }

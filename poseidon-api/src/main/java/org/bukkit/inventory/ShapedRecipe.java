@@ -65,7 +65,7 @@ public class ShapedRecipe implements Recipe {
         if (!hasKey(key)) {
             throw new IllegalArgumentException("Symbol " + key + " does not appear in the shape.");
         }
-        ingredients.put(key, ingredient);
+        this.ingredients.put(key, ingredient);
         return this;
     }
 
@@ -98,7 +98,7 @@ public class ShapedRecipe implements Recipe {
     private boolean hasKey(char c) {
         String key = Character.toString(c);
 
-        for (String row : rows) {
+        for (String row : this.rows) {
             if (row.contains(key)) {
                 return true;
             }
@@ -111,7 +111,7 @@ public class ShapedRecipe implements Recipe {
      * @return The mapping of character to ingredients.
      */
     public HashMap<Character, MaterialData> getIngredientMap() {
-        return ingredients;
+        return this.ingredients;
     }
 
     /**
@@ -119,7 +119,7 @@ public class ShapedRecipe implements Recipe {
      * @return The recipe's shape.
      */
     public String[] getShape() {
-        return rows;
+        return this.rows;
     }
 
     /**
@@ -127,6 +127,6 @@ public class ShapedRecipe implements Recipe {
      * @return The result stack.
      */
     public ItemStack getResult() {
-        return output;
+        return this.output;
     }
 }

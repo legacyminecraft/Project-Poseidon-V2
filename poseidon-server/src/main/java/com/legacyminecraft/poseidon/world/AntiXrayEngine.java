@@ -55,7 +55,7 @@ public final class AntiXrayEngine {
 
         for (int x = -2; x < 18; x++) {
             for (int z = -2; z < 18; z++) {
-                Chunk chunk = world.getChunkAt(chunkX + (x >> 4), chunkZ + (z >> 4));
+                Chunk chunk = this.world.getChunkAt(chunkX + (x >> 4), chunkZ + (z >> 4));
                 int relX = (x + 16) & 15;
                 int relZ = (z + 16) & 15;
                 for (int y = 0; y < 128; y++) {

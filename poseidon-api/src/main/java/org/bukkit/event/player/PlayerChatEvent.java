@@ -26,7 +26,7 @@ public class PlayerChatEvent extends PlayerEvent implements Cancellable {
 
     protected PlayerChatEvent(final Type type, final Player player, final String message) {
         super(type, player);
-        recipients = new HashSet<>(Arrays.asList(player.getServer().getOnlinePlayers()));
+        this.recipients = new HashSet<>(Arrays.asList(player.getServer().getOnlinePlayers()));
         this.message = message;
     }
 
@@ -36,7 +36,7 @@ public class PlayerChatEvent extends PlayerEvent implements Cancellable {
      * @return Message the player is attempting to send
      */
     public String getMessage() {
-        return message;
+        return this.message;
     }
 
     /**
@@ -64,7 +64,7 @@ public class PlayerChatEvent extends PlayerEvent implements Cancellable {
      * @return String.Format compatible format string
      */
     public String getFormat() {
-        return format;
+        return this.format;
     }
 
     /**
@@ -75,7 +75,7 @@ public class PlayerChatEvent extends PlayerEvent implements Cancellable {
     public void setFormat(final String format) {
         // Oh for a better way to do this!
         try {
-            String.format(format, player, message);
+            String.format(format, this.player, this.message);
         } catch (RuntimeException ex) {
             ex.fillInStackTrace();
             throw ex;
@@ -90,11 +90,11 @@ public class PlayerChatEvent extends PlayerEvent implements Cancellable {
      * @return All Players who will see this chat message
      */
     public Set<Player> getRecipients() {
-        return recipients;
+        return this.recipients;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

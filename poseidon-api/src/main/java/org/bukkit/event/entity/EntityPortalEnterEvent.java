@@ -24,7 +24,7 @@ public class EntityPortalEnterEvent extends EntityEvent {
      * @return The portal block the entity is touching
      */
     public Location getLocation() {
-        return location;
+        return this.location;
     }
 
     @Override

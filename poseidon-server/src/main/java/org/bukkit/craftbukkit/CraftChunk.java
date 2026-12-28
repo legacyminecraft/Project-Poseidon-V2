@@ -1,6 +1,5 @@
 package org.bukkit.craftbukkit;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import net.minecraft.server.BiomeBase;
 import net.minecraft.server.ChunkPosition;
 import net.minecraft.server.WorldChunkManager;
@@ -12,9 +11,12 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.entity.Entity;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.Collection;
 
 public class CraftChunk implements Chunk {
     private WeakReference<net.minecraft.server.Chunk> weakChunk;
@@ -25,20 +27,20 @@ public class CraftChunk implements Chunk {
 
     public CraftChunk(net.minecraft.server.Chunk chunk) {
         this.weakChunk = new WeakReference<>(chunk);
-        worldServer = (WorldServer) getHandle().world;
-        x = getHandle().x;
-        z = getHandle().z;
+        this.worldServer = (WorldServer) getHandle().world;
+        this.x = getHandle().x;
+        this.z = getHandle().z;
     }
 
     public World getWorld() {
-        return worldServer.getWorld();
+        return this.worldServer.getWorld();
     }
 
     public net.minecraft.server.Chunk getHandle() {
-        net.minecraft.server.Chunk c = weakChunk.get();
+        net.minecraft.server.Chunk c = this.weakChunk.get();
         if (c == null) {
-            c = worldServer.getChunkAt(x, z);
-            weakChunk = new WeakReference<>(c);
+            c = this.worldServer.getChunkAt(this.x, this.z);
+            this.weakChunk = new WeakReference<>(c);
         }
         return c;
     }
@@ -50,11 +52,11 @@ public class CraftChunk implements Chunk {
     // Poseidon end
 
     public int getX() {
-        return x;
+        return this.x;
     }
 
     public int getZ() {
-        return z;
+        return this.z;
     }
 
     @Override
@@ -94,7 +96,7 @@ public class CraftChunk implements Chunk {
             if (!(obj instanceof ChunkPosition position)) {
                 continue;
             }
-            entities[index++] = worldServer.getWorld().getBlockAt(position.x + (chunk.x << 4), position.y, position.z + (chunk.z << 4)).getState();
+            entities[index++] = this.worldServer.getWorld().getBlockAt(position.x + (chunk.x << 4), position.y, position.z + (chunk.z << 4)).getState();
         }
         return entities;
     }
@@ -122,6 +124,23 @@ public class CraftChunk implements Chunk {
     public boolean unload(boolean save, boolean safe) {
         return getWorld().unloadChunk(getX(), getZ(), save, safe);
     }
+
+    // Poseidon start - backport async chunk API
+    @Override
+    public boolean addPluginChunkTicket(Plugin plugin) {
+        return getWorld().addPluginChunkTicket(getX(), getZ(), plugin);
+    }
+
+    @Override
+    public boolean removePluginChunkTicket(Plugin plugin) {
+        return getWorld().removePluginChunkTicket(getX(), getZ(), plugin);
+    }
+
+    @Override
+    public Collection<Plugin> getPluginChunkTickets() {
+        return getWorld().getPluginChunkTickets(getX(), getZ());
+    }
+    // Poseidon end
 
     public ChunkSnapshot getChunkSnapshot() {
         return getChunkSnapshot(true, false, false);

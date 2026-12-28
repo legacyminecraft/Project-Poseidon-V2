@@ -1,11 +1,11 @@
 package org.bukkit.craftbukkit.block;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainer;
 import net.minecraft.server.TileEntityMobSpawner;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.entity.CreatureType;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 public class CraftCreatureSpawner extends CraftBlockState implements CreatureSpawner {
@@ -15,20 +15,20 @@ public class CraftCreatureSpawner extends CraftBlockState implements CreatureSpa
     public CraftCreatureSpawner(final Block block) {
         super(block);
 
-        world = (CraftWorld) block.getWorld();
-        spawner = (TileEntityMobSpawner) world.getTileEntityAt(getX(), getY(), getZ());
+        this.world = (CraftWorld) block.getWorld();
+        this.spawner = (TileEntityMobSpawner) this.world.getTileEntityAt(getX(), getY(), getZ());
     }
 
     public @Nullable CreatureType getCreatureType() {
-        return CreatureType.fromName(spawner.mobName);
+        return CreatureType.fromName(this.spawner.mobName);
     }
 
     public void setCreatureType(CreatureType creatureType) {
-        spawner.mobName = creatureType.getName();
+        this.spawner.mobName = creatureType.getName();
     }
 
     public String getCreatureTypeId() {
-        return spawner.mobName;
+        return this.spawner.mobName;
     }
 
     public void setCreatureTypeId(String creatureType) {
@@ -37,15 +37,15 @@ public class CraftCreatureSpawner extends CraftBlockState implements CreatureSpa
         if (type == null) {
             return;
         }
-        spawner.mobName = type.getName();
+        this.spawner.mobName = type.getName();
     }
 
     public int getDelay() {
-        return spawner.spawnDelay;
+        return this.spawner.spawnDelay;
     }
 
     public void setDelay(int delay) {
-        spawner.spawnDelay = delay;
+        this.spawner.spawnDelay = delay;
     }
 
     // Poseidon start - PersistentDataContainer API

@@ -22,7 +22,7 @@ public class CraftMinecart extends CraftVehicle implements Minecart {
         }
 
         public int getId() {
-            return id;
+            return this.id;
         }
     }
 
@@ -30,53 +30,53 @@ public class CraftMinecart extends CraftVehicle implements Minecart {
 
     public CraftMinecart(CraftServer server, EntityMinecart entity) {
         super(server, entity);
-        minecart = entity;
+        this.minecart = entity;
     }
 
     public void setDamage(int damage) {
-        minecart.damage = damage;
+        this.minecart.damage = damage;
     }
 
     public int getDamage() {
-        return minecart.damage;
+        return this.minecart.damage;
     }
 
     public double getMaxSpeed() {
-        return minecart.maxSpeed;
+        return this.minecart.maxSpeed;
     }
 
     public void setMaxSpeed(double speed) {
         if (speed >= 0D) {
-            minecart.maxSpeed = speed;
+            this.minecart.maxSpeed = speed;
         }
     }
 
     public boolean isSlowWhenEmpty() {
-        return minecart.slowWhenEmpty;
+        return this.minecart.slowWhenEmpty;
     }
 
     public void setSlowWhenEmpty(boolean slow) {
-        minecart.slowWhenEmpty = slow;
+        this.minecart.slowWhenEmpty = slow;
     }
 
     public Vector getFlyingVelocityMod() {
-        return new Vector(minecart.flyingX, minecart.flyingY, minecart.flyingZ);
+        return new Vector(this.minecart.flyingX, this.minecart.flyingY, this.minecart.flyingZ);
     }
 
     public void setFlyingVelocityMod(Vector flying) {
-        minecart.flyingX = flying.getX();
-        minecart.flyingY = flying.getY();
-        minecart.flyingZ = flying.getZ();
+        this.minecart.flyingX = flying.getX();
+        this.minecart.flyingY = flying.getY();
+        this.minecart.flyingZ = flying.getZ();
     }
 
     public Vector getDerailedVelocityMod() {
-        return new Vector(minecart.derailedX, minecart.derailedY, minecart.derailedZ);
+        return new Vector(this.minecart.derailedX, this.minecart.derailedY, this.minecart.derailedZ);
     }
 
     public void setDerailedVelocityMod(Vector derailed) {
-        minecart.derailedX = derailed.getX();
-        minecart.derailedY = derailed.getY();
-        minecart.derailedZ = derailed.getZ();
+        this.minecart.derailedX = derailed.getX();
+        this.minecart.derailedY = derailed.getY();
+        this.minecart.derailedZ = derailed.getZ();
     }
 
     @Override

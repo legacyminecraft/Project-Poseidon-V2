@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import com.legacyminecraft.poseidon.util.ChunkPos;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import org.jspecify.annotations.Nullable;
 
@@ -97,7 +98,28 @@ public class PlayerManager {
         }
 
         this.managedPlayers.add(entityplayer);
+        // Poseidon start - async chunk system
+        loadChunksNearPlayer(entityplayer, true);
     }
+
+    // Entities only tick if all chunks within 32 blocks are loaded, and players must not collide with missing chunks
+    private void loadChunksNearPlayer(EntityPlayer entityplayer, boolean force) {
+        int chunkX = MathHelper.floor(entityplayer.locX) >> 4;
+        int chunkZ = MathHelper.floor(entityplayer.locZ) >> 4;
+        long chunkPos = ChunkPos.of(chunkX, chunkZ);
+        if (!force && entityplayer.lastChunkPos == chunkPos) {
+            return;
+        }
+
+        entityplayer.lastChunkPos = chunkPos;
+        ChunkProviderServer chunkProvider = a().chunkProviderServer;
+        for (int x = chunkX - 2; x <= chunkX + 2; x++) {
+            for (int z = chunkZ - 2; z <= chunkZ + 2; z++) {
+                chunkProvider.getChunkAt(x, z);
+            }
+        }
+    }
+    // Poseidon end
 
     public void removePlayer(EntityPlayer entityplayer) {
         int i = (int) entityplayer.d >> 4;
@@ -137,10 +159,11 @@ public class PlayerManager {
             int j1 = j - l;
 
             if (i1 != 0 || j1 != 0) {
+                LongArrayList newChunks = new LongArrayList(); // Poseidon - async chunk system
                 for (int k1 = i - this.f; k1 <= i + this.f; ++k1) {
                     for (int l1 = j - this.f; l1 <= j + this.f; ++l1) {
                         if (!this.a(k1, l1, k, l)) {
-                            this.a(k1, l1, true).a(entityplayer);
+                            newChunks.add(ChunkPos.of(k1, l1)); // Poseidon - async chunk system
                         }
 
                         if (!this.a(k1 - i1, l1 - j1, i, j)) {
@@ -152,6 +175,12 @@ public class PlayerManager {
                         }
                     }
                 }
+
+                // Poseidon start - async chunk system
+                // Load the nearest chunks first
+                newChunks.sort((a, b) -> Long.compare(getSquaredDistance(a, i, j), getSquaredDistance(b, i, j)));
+                newChunks.forEach(chunkPos -> a(ChunkPos.x(chunkPos), ChunkPos.z(chunkPos), true).a(entityplayer));
+                // Poseidon end
 
                 entityplayer.d = entityplayer.locX;
                 entityplayer.e = entityplayer.locZ;
@@ -175,7 +204,23 @@ public class PlayerManager {
                 // Poseidon end
             }
         }
+
+        loadChunksNearPlayer(entityplayer, false); // Poseidon - async chunk system
     }
+
+    // Poseidon start - async chunk system
+    private static long getSquaredDistance(long chunkPos, int chunkX, int chunkZ) {
+        long x = ChunkPos.x(chunkPos) - chunkX;
+        long z = ChunkPos.z(chunkPos) - chunkZ;
+        return x * x + z * z;
+    }
+    // Poseidon end
+
+    // Poseidon start - backport async chunk API
+    public boolean isChunkWatched(int chunkX, int chunkZ) {
+        return this.b.containsKey(ChunkPos.of(chunkX, chunkZ));
+    }
+    // Poseidon end
 
     public int getFurthestViewableBlock() {
         return this.f * 16 - 16;

@@ -22,6 +22,6 @@ public class PaintingBreakByEntityEvent extends PaintingBreakEvent {
      * @return the entity that removed the painting.
      */
     public @Nullable Entity getRemover() {
-        return remover;
+        return this.remover;
     }
 }

@@ -1,5 +1,6 @@
 package org.bukkit.event.player;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 
@@ -37,6 +38,7 @@ public class PlayerLoginEvent extends PlayerEvent {
      *
      * @return the IP address
      */
+    @PoseidonBackport
     public InetAddress getAddress() {
         return this.ipAddress;
     }
@@ -48,7 +50,7 @@ public class PlayerLoginEvent extends PlayerEvent {
      * @return Current Result of the login
      */
     public Result getResult() {
-        return result;
+        return this.result;
     }
 
     /**
@@ -66,7 +68,7 @@ public class PlayerLoginEvent extends PlayerEvent {
      * @return Current kick message
      */
     public String getKickMessage() {
-        return message;
+        return this.message;
     }
 
     /**
@@ -82,8 +84,8 @@ public class PlayerLoginEvent extends PlayerEvent {
      * Allows the player to log in
      */
     public void allow() {
-        result = Result.ALLOWED;
-        message = "";
+        this.result = Result.ALLOWED;
+        this.message = "";
     }
 
     /**

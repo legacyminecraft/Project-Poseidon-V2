@@ -28,7 +28,7 @@ public class EntityRegainHealthEvent extends EntityEvent implements Cancellable 
      * @return The amount of health regained
      */
     public int getAmount() {
-        return amount;
+        return this.amount;
     }
 
     /**
@@ -46,15 +46,15 @@ public class EntityRegainHealthEvent extends EntityEvent implements Cancellable 
      * @return A RegainReason detailing the reason for the entity regaining health
      */
     public RegainReason getRegainReason() {
-        return regainReason;
+        return this.regainReason;
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {
-        cancelled = cancel;
+        this.cancelled = cancel;
     }
 
     @Override

@@ -20,13 +20,13 @@ public class MapFont {
      * @throws IllegalStateException if this font is static.
      */
     public void setChar(char ch, CharacterSprite sprite) {
-        if (!malleable) {
+        if (!this.malleable) {
             throw new IllegalStateException("this font is not malleable");
         }
-        
-        chars.put(ch, sprite);
-        if (sprite.getHeight() > height) {
-            height = sprite.getHeight();
+
+        this.chars.put(ch, sprite);
+        if (sprite.getHeight() > this.height) {
+            this.height = sprite.getHeight();
         }
     }
     
@@ -37,7 +37,7 @@ public class MapFont {
      */
     @Nullable
     public CharacterSprite getChar(char ch) {
-        return chars.get(ch);
+        return this.chars.get(ch);
     }
     
     /**
@@ -52,7 +52,7 @@ public class MapFont {
         
         int result = 0;
         for (int i = 0; i < text.length(); ++i) {
-            result += chars.get(text.charAt(i)).getWidth();
+            result += this.chars.get(text.charAt(i)).getWidth();
         }
         return result;
     }
@@ -62,7 +62,7 @@ public class MapFont {
      * @return The height of the font.
      */
     public int getHeight() {
-        return height;
+        return this.height;
     }
     
     /**
@@ -74,7 +74,7 @@ public class MapFont {
         for (int i = 0; i < text.length(); ++i) {
             char ch = text.charAt(i);
             if (ch == '\u00A7' || ch == '\n') continue;
-            if (chars.get(ch) == null) return false;
+            if (this.chars.get(ch) == null) return false;
         }
         return true;
     }
@@ -105,8 +105,8 @@ public class MapFont {
          * @return True if the pixel is solid, false if transparent.
          */
         public boolean get(int row, int col) {
-            if (row < 0 || col < 0 || row >= height || col >= width) return false;
-            return data[row * width + col];
+            if (row < 0 || col < 0 || row >= this.height || col >= this.width) return false;
+            return this.data[row * this.width + col];
         }
         
         /**
@@ -114,7 +114,7 @@ public class MapFont {
          * @return The width of the character.
          */
         public int getWidth() {
-            return width;
+            return this.width;
         }
         
         /**
@@ -122,7 +122,7 @@ public class MapFont {
          * @return The height of the character.
          */
         public int getHeight() {
-            return height;
+            return this.height;
         }
         
     }

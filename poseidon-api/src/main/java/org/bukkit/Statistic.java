@@ -44,7 +44,7 @@ public enum Statistic {
      * @return ID of this statistic
      */
     public int getId() {
-        return id;
+        return this.id;
     }
 
     /**
@@ -55,7 +55,7 @@ public enum Statistic {
      * @return true if this is a substatistic
      */
     public boolean isSubstatistic() {
-        return isSubstat;
+        return this.isSubstat;
     }
 
     /**
@@ -64,7 +64,7 @@ public enum Statistic {
      * @return true if this deals with blocks, false if with items
      */
     public boolean isBlock() {
-        return isSubstat && isBlock;
+        return this.isSubstat && this.isBlock;
     }
 
     /**

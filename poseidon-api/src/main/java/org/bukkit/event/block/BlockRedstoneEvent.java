@@ -25,7 +25,7 @@ public class BlockRedstoneEvent extends BlockEvent {
      * @return The previous current
      */
     public int getOldCurrent() {
-        return oldCurrent;
+        return this.oldCurrent;
     }
 
     /**
@@ -34,7 +34,7 @@ public class BlockRedstoneEvent extends BlockEvent {
      * @return The new current
      */
     public int getNewCurrent() {
-        return newCurrent;
+        return this.newCurrent;
     }
 
     /**

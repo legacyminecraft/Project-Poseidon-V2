@@ -63,7 +63,7 @@ public class Permission {
      * @return Fully qualified name
      */
     public String getName() {
-        return name;
+        return this.name;
     }
 
     /**
@@ -74,7 +74,7 @@ public class Permission {
      * @return Permission children
      */
     public Map<String, Boolean> getChildren() {
-        return children;
+        return this.children;
     }
 
     /**
@@ -83,7 +83,7 @@ public class Permission {
      * @return Default value of this permission.
      */
     public PermissionDefault getDefault() {
-        return defaultValue;
+        return this.defaultValue;
     }
 
     /**
@@ -95,11 +95,11 @@ public class Permission {
      * @param value The new default to set
      */
     public void setDefault(PermissionDefault value) {
-        if (defaultValue == null) {
+        if (this.defaultValue == null) {
             throw new IllegalArgumentException("Default value cannot be null");
         }
 
-        defaultValue = value;
+        this.defaultValue = value;
         recalculatePermissibles();
     }
 
@@ -109,7 +109,7 @@ public class Permission {
      * @return Brief description of this permission
      */
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
     /**
@@ -121,9 +121,9 @@ public class Permission {
      */
     public void setDescription(@Nullable String value) {
         if (value == null) {
-            description = "";
+            this.description = "";
         } else {
-            description = value;
+            this.description = value;
         }
     }
 
@@ -135,7 +135,7 @@ public class Permission {
      * @return Set containing permissibles with this permission
      */
     public Set<Permissible> getPermissibles() {
-        return Bukkit.getServer().getPluginManager().getPermissionSubscriptions(name);
+        return Bukkit.getServer().getPluginManager().getPermissionSubscriptions(this.name);
     }
 
     /**

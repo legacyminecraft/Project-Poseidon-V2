@@ -21,6 +21,6 @@ public class EntityDamageByEntityEvent extends EntityDamageEvent implements Canc
      * @return Entity that damaged the defender.
      */
     public Entity getDamager() {
-        return damager;
+        return this.damager;
     }
 }

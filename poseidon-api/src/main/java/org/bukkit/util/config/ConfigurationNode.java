@@ -27,7 +27,7 @@ public class ConfigurationNode {
      * @return A map of key value pairs with the path as the key and the object as the value
      */
     public Map<String, Object> getAll() {
-        return recursiveBuilder(root);
+        return recursiveBuilder(this.root);
     }
 
     /**
@@ -73,11 +73,11 @@ public class ConfigurationNode {
     @SuppressWarnings("unchecked")
     public @Nullable Object getProperty(String path) {
         if (!path.contains(".")) {
-            return root.get(path);
+            return this.root.get(path);
         }
 
         String[] parts = path.split("\\.");
-        Map<String, Object> node = root;
+        Map<String, Object> node = this.root;
 
         for (int i = 0; i < parts.length; i++) {
             Object o = node.get(parts[i]);
@@ -110,12 +110,12 @@ public class ConfigurationNode {
     @SuppressWarnings("unchecked")
     public void setProperty(String path, Object value) {
         if (!path.contains(".")) {
-            root.put(path, value);
+            this.root.put(path, value);
             return;
         }
 
         String[] parts = path.split("\\.");
-        Map<String, Object> node = root;
+        Map<String, Object> node = this.root;
 
         for (int i = 0; i < parts.length; i++) {
             Object o = node.get(parts[i]);
@@ -245,7 +245,7 @@ public class ConfigurationNode {
     @SuppressWarnings("unchecked")
     public @Nullable List<String> getKeys(@Nullable String path) {
         if (path == null) {
-            return new ArrayList<>(root.keySet());
+            return new ArrayList<>(this.root.keySet());
         }
         Object o = getProperty(path);
 
@@ -264,7 +264,7 @@ public class ConfigurationNode {
      * @return List of keys
      */
     public List<String> getKeys() {
-        return new ArrayList<>(root.keySet());
+        return new ArrayList<>(this.root.keySet());
     }
 
     /**
@@ -548,12 +548,12 @@ public class ConfigurationNode {
     @SuppressWarnings("unchecked")
     public void removeProperty(String path) {
         if (!path.contains(".")) {
-            root.remove(path);
+            this.root.remove(path);
             return;
         }
 
         String[] parts = path.split("\\.");
-        Map<String, Object> node = root;
+        Map<String, Object> node = this.root;
 
         for (int i = 0; i < parts.length; i++) {
             Object o = node.get(parts[i]);

@@ -1,6 +1,6 @@
 package net.minecraft.server;
 
-import com.legacyminecraft.poseidon.persistence.PersistentDataContainerImpl;
+import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -16,7 +16,7 @@ public class TileEntity {
     public int z;
     protected boolean h;
 
-    public final PersistentDataContainerImpl container = new PersistentDataContainerImpl(); // Poseidon
+    public final CraftPersistentDataContainer container = new CraftPersistentDataContainer(); // Poseidon
 
     public TileEntity() {}
 
@@ -35,7 +35,7 @@ public class TileEntity {
         this.z = nbttagcompound.e("z");
 
         // Poseidon start - PersistentDataContainer API
-        PersistentDataContainerImpl container = new PersistentDataContainerImpl(nbttagcompound.k(PersistentDataContainerImpl.TAG_KEY));
+        CraftPersistentDataContainer container = new CraftPersistentDataContainer(nbttagcompound.k(CraftPersistentDataContainer.TAG_KEY));
         container.copyTo(this.container, true);
         // Poseidon end
     }
@@ -50,7 +50,7 @@ public class TileEntity {
             nbttagcompound.a("x", this.x);
             nbttagcompound.a("y", this.y);
             nbttagcompound.a("z", this.z);
-            nbttagcompound.a(PersistentDataContainerImpl.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
+            nbttagcompound.a(CraftPersistentDataContainer.TAG_KEY, this.container.getCompound()); // Poseidon - PersistentDataContainer API
         }
     }
 

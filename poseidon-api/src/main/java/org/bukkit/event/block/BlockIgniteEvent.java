@@ -33,7 +33,7 @@ public class BlockIgniteEvent extends BlockEvent implements Cancellable {
      * @return An IgniteCause value detailing the cause of block ignition
      */
     public IgniteCause getCause() {
-        return cause;
+        return this.cause;
     }
 
     /**
@@ -42,11 +42,11 @@ public class BlockIgniteEvent extends BlockEvent implements Cancellable {
      * @return The Player who placed the fire block, if not ignited by a player returns null
      */
     public @Nullable Player getPlayer() {
-        return thePlayer;
+        return this.thePlayer;
     }
 
     public boolean isCancelled() {
-        return cancel;
+        return this.cancel;
     }
 
     public void setCancelled(boolean cancel) {

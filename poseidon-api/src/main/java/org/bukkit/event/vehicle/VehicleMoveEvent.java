@@ -29,7 +29,7 @@ public class VehicleMoveEvent extends VehicleEvent {
      * @return
      */
     public Location getFrom() {
-        return from;
+        return this.from;
     }
 
     /**
@@ -38,7 +38,7 @@ public class VehicleMoveEvent extends VehicleEvent {
      * @return
      */
     public Location getTo() {
-        return to;
+        return this.to;
     }
 
     @Override

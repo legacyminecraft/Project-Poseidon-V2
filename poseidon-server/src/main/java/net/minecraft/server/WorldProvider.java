@@ -39,6 +39,13 @@ public abstract class WorldProvider {
         return new ChunkProviderGenerate(this.a, this.a.getSeed());
     }
 
+    // Poseidon start - async chunk system
+    // The returned provider shares no state with the world, so it can generate terrain on another thread
+    public IChunkProvider createTerrainProvider() {
+        return new ChunkProviderGenerate(this.a, this.a.getSeed(), new WorldChunkManager(this.a));
+    }
+    // Poseidon end
+
     public boolean canSpawn(int i, int j) {
         int k = this.a.a(i, j);
 

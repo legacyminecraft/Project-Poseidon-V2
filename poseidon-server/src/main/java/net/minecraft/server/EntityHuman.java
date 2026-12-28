@@ -369,8 +369,6 @@ public abstract class EntityHuman extends EntityLiving {
             nbttagcompound.a("SpawnZ", this.b.z);
             nbttagcompound.setString("SpawnWorld", this.spawnWorld); // CraftBukkit
         }
-
-        nbttagcompound.setString("lastKnownName", this.name); // Poseidon
     }
 
     public void a(IInventory iinventory) {}
@@ -455,7 +453,7 @@ public abstract class EntityHuman extends EntityLiving {
     protected void a(EntityLiving entityliving, boolean flag) {
         if (!(entityliving instanceof EntityCreeper) && !(entityliving instanceof EntityGhast)) {
             if (entityliving instanceof EntityWolf entitywolf) {
-                if (entitywolf.isTamed() && this.name.equals(entitywolf.getOwnerName())) {
+                if (entitywolf.isTamed() && entitywolf.isOwner(this)) { // Poseidon - track wolf owner by UUID
                     return;
                 }
             }
@@ -468,7 +466,7 @@ public abstract class EntityHuman extends EntityLiving {
                     Entity entity = iterator.next();
                     EntityWolf entitywolf1 = (EntityWolf) entity;
 
-                    if (entitywolf1.isTamed() && entitywolf1.F() == null && this.name.equals(entitywolf1.getOwnerName()) && (!flag || !entitywolf1.isSitting())) {
+                    if (entitywolf1.isTamed() && entitywolf1.F() == null && entitywolf1.isOwner(this) && (!flag || !entitywolf1.isSitting())) { // Poseidon - track wolf owner by UUID
                         // CraftBukkit start
                         org.bukkit.entity.Entity bukkitTarget = entity == null ? null : entityliving.getBukkitEntity();
 

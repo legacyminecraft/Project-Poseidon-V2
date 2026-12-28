@@ -1,5 +1,7 @@
 package net.minecraft.server;
 
+import com.legacyminecraft.poseidon.Poseidon;
+
 import java.io.File;
 import java.util.List;
 
@@ -28,6 +30,6 @@ public class ServerNBTManager extends PlayerNBTManager {
     }
 
     public void e() {
-        RegionFileCache.a();
+        Poseidon.getChunkSystem().runIo(RegionFileCache::a); // Poseidon - async chunk system
     }
 }

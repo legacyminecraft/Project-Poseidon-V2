@@ -70,7 +70,7 @@ public class WhitelistCommand extends VanillaCommand {
             }
         }
 
-        sender.sendMessage(ChatColor.RED + "Correct command usage:\n" + usageMessage);
+        sender.sendMessage(ChatColor.RED + "Correct command usage:\n" + this.usageMessage);
         return false;
     }
 

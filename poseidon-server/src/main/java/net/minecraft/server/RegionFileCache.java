@@ -81,4 +81,16 @@ public class RegionFileCache {
 
         return regionfile.b(i & 31, j & 31);
     }
+
+    // Poseidon start - async chunk system
+    public static void write(File file1, int i, int j, byte[] compressed) {
+        a(file1, i, j).write(i & 31, j & 31, compressed);
+    }
+
+    public static boolean hasChunk(File file1, int i, int j) {
+        // Don't create the region file if it doesn't exist
+        File file2 = new File(new File(file1, "region"), "r." + (i >> 5) + "." + (j >> 5) + ".mcr");
+        return file2.exists() && a(file1, i, j).c(i & 31, j & 31);
+    }
+    // Poseidon end
 }

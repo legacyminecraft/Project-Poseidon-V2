@@ -52,8 +52,10 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
     private Map<Integer, Short> n = new HashMap<>();
 
     // Poseidon start
+    private final Object messageSendLock = new Object();
     private int ticks = 0;
     private short pingId = -1;
+    int teleportCount = 0;
     // Poseidon end
 
     // Poseidon - change signature
@@ -112,6 +114,13 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
 
     public void a() {
         this.i = false;
+
+        // Poseidon start - run the full player tick every server tick instead of on every movement packet
+        if (!this.player.dead && !this.disconnected.get()) {
+            this.player.a(true);
+        }
+        // Poseidon end
+
         this.networkManager.b();
         if (this.f - this.g > 20) {
             this.sendPacket(new Packet0KeepAlive());
@@ -198,7 +207,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
 
         // CraftBukkit start
         Player player = this.getPlayer();
-        Location from = new Location(player.getWorld(), lastPosX, lastPosY, lastPosZ, lastYaw, lastPitch); // Get the Players previous Event location.
+        Location from = new Location(player.getWorld(), this.lastPosX, this.lastPosY, this.lastPosZ, this.lastYaw, this.lastPitch); // Get the Players previous Event location.
         Location to = player.getLocation().clone(); // Start off the To location as the Players current location.
 
         // If the packet contains movement information then we update the To location with the correct XYZ.
@@ -299,7 +308,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
                 }
 
                 this.player.onGround = packet10flying.g;
-                this.player.a(true);
+                //this.player.a(true); // Poseidon
                 this.player.move(d5, 0.0D, d4);
                 this.player.setLocation(d1, d2, d3, f, f1);
                 this.player.motX = d5;
@@ -322,7 +331,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
             }
 
             if (this.player.isSleeping()) {
-                this.player.a(true);
+                //this.player.a(true); // Poseidon
                 this.player.setLocation(this.x, this.y, this.z, this.player.yaw, this.player.pitch);
                 worldserver.playerJoinedWorld(this.player);
                 return;
@@ -364,7 +373,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
                 f3 = packet10flying.pitch;
             }
 
-            this.player.a(true);
+            //this.player.a(true); // Poseidon
             this.player.br = 0.0F;
             this.player.setLocation(this.x, this.y, this.z, f2, f3);
             if (!this.checkMovement) {
@@ -494,6 +503,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
         this.justTeleported = true;
         // CraftBukkit end
 
+        this.teleportCount++; // Poseidon
         this.checkMovement = false;
         this.x = d0;
         this.y = d1;
@@ -739,9 +749,13 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
             this.player.compassTarget = new Location(this.getPlayer().getWorld(), packet6.x, packet6.y, packet6.z);
         } else if (packet instanceof Packet3Chat packet3) {
             String message = packet3.message;
-            for (final String line: TextWrapper.wrapText(message)) {
-                this.networkManager.queue(new Packet3Chat(line));
+            // Poseidon start - thread-safe sending of multiple messages
+            synchronized (this.messageSendLock) {
+                for (final String line: TextWrapper.wrapText(message)) {
+                    this.networkManager.queue(new Packet3Chat(line));
+                }
             }
+            // Poseidon end
             packet = null;
         } // Poseidon start - handle chunk compression when writing packet
         /*else if (packet.k) {
@@ -755,6 +769,16 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
 
         this.g = this.f;
     }
+
+    // Poseidon start - thread-safe sending of multiple messages
+    public void sendMessages(String[] messages) {
+        synchronized (this.messageSendLock) {
+            for (String message : messages) {
+                sendPacket(new Packet3Chat(message));
+            }
+        }
+    }
+    // Poseidon end
 
     public void a(Packet16BlockItemSwitch packet16blockitemswitch) {
         if (this.player.dead) return; // CraftBukkit
@@ -806,7 +830,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
                 }
 
                 s = String.format(event.getFormat(), event.getPlayer().getDisplayName(), event.getMessage());
-                minecraftServer.console.sendMessage(s);
+                this.minecraftServer.console.sendMessage(s);
                 for (Player recipient : event.getRecipients()) {
                     recipient.sendMessage(s);
                 }

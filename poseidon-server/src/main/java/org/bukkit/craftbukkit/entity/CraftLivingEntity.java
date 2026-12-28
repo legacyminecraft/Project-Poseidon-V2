@@ -36,16 +36,19 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
             throw new IllegalArgumentException("Health must be between 0 and 200");
         }
 
-        if (entity instanceof EntityPlayer && health == 0) {
-            ((EntityPlayer) entity).die(null);
-        }
-
+        // Poseidon start - set health before calling die, don't kill dead players again
+        int previousHealth = getHandle().health;
         getHandle().health = health;
+
+        if (this.entity instanceof EntityPlayer entityplayer && health == 0 && previousHealth > 0) {
+            entityplayer.die(null);
+        }
+        // Poseidon end
     }
 
     @Override
     public EntityLiving getHandle() {
-        return (EntityLiving) entity;
+        return (EntityLiving) this.entity;
     }
 
     public void setHandle(final EntityLiving entity) {
@@ -172,11 +175,11 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
     }
 
     public void damage(int amount) {
-        entity.damageEntity(null, amount);
+        this.entity.damageEntity(null, amount);
     }
 
     public void damage(int amount, org.bukkit.entity.Entity source) {
-        entity.damageEntity(((CraftEntity) source).getHandle(), amount);
+        this.entity.damageEntity(((CraftEntity) source).getHandle(), amount);
     }
 
     public Location getEyeLocation() {

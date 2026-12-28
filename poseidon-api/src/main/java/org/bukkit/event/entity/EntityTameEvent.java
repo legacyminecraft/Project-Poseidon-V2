@@ -21,11 +21,11 @@ public class EntityTameEvent extends EntityEvent implements Cancellable {
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        return this.cancelled;
     }
 
     public void setCancelled(boolean cancel) {
-        cancelled = cancel;
+        this.cancelled = cancel;
     }
 
     /**
@@ -34,7 +34,7 @@ public class EntityTameEvent extends EntityEvent implements Cancellable {
      * @return the owning AnimalTamer
      */
     public AnimalTamer getOwner() {
-        return owner;
+        return this.owner;
     }
 
     @Override
