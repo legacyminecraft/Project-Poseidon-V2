@@ -32,6 +32,7 @@ import org.bukkit.block.CreatureSpawner;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.block.CraftBlock;
+import org.bukkit.craftbukkit.entity.CraftItem;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.CreatureType;
@@ -39,6 +40,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Event.Type;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -52,6 +54,9 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CraftEventFactory {
     private static boolean canBuild(CraftWorld world, Player player, int x, int z) {
@@ -306,4 +311,31 @@ public class CraftEventFactory {
         Bukkit.getPluginManager().callEvent(event);
         return event;
     }
+
+    // Poseidon start
+    /**
+     * BlockDropItemEvent
+     */
+    public static void handleBlockDropItemEvent(BlockState state, EntityHuman player, List<EntityItem> drops) {
+        List<org.bukkit.entity.Item> items = new ArrayList<>();
+        for (EntityItem drop : drops) {
+            items.add((org.bukkit.entity.Item) drop.getBukkitEntity());
+        }
+
+        BlockDropItemEvent event = new BlockDropItemEvent(state.getBlock(), state, (Player) player.getBukkitEntity(), items);
+        Bukkit.getPluginManager().callEvent(event);
+
+        for (org.bukkit.entity.Item item : items) {
+            EntityItem entityitem = (EntityItem) ((CraftItem) item).getHandle();
+            // Items added by plugins are already in the world, only the captured ones still have to be spawned
+            boolean captured = drops.remove(entityitem);
+
+            if (event.isCancelled()) {
+                item.remove();
+            } else if (captured && !entityitem.dead) {
+                entityitem.world.addEntity(entityitem);
+            }
+        }
+    }
+    // Poseidon end
 }

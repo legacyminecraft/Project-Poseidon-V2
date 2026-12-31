@@ -1,5 +1,6 @@
 package org.bukkit.event.block;
 
+import com.legacyminecraft.poseidon.PoseidonBackport;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -20,6 +21,7 @@ public class BlockBreakEvent extends BlockEvent implements Cancellable {
 
     private Player player;
     private boolean cancel;
+    private boolean dropItems = true; // Poseidon
 
     public BlockBreakEvent(final Block theBlock, Player player) {
         super(Type.BLOCK_BREAK, theBlock);
@@ -35,6 +37,33 @@ public class BlockBreakEvent extends BlockEvent implements Cancellable {
     public Player getPlayer() {
         return this.player;
     }
+
+    // Poseidon start
+    /**
+     * Sets whether the block will attempt to drop items as it normally would.
+     * <p>
+     * If this is {@code false}, nothing dropped as a result of the break will
+     * spawn. This includes the contents of containers, which are lost, and
+     * drops of attached blocks that break along with the block.
+     * {@link BlockDropItemEvent} is not called in this case.
+     *
+     * @param dropItems whether the block will attempt to drop items
+     */
+    @PoseidonBackport
+    public void setDropItems(boolean dropItems) {
+        this.dropItems = dropItems;
+    }
+
+    /**
+     * Gets whether the block will attempt to drop items as it normally would.
+     *
+     * @return whether the block will attempt to drop items
+     */
+    @PoseidonBackport
+    public boolean isDropItems() {
+        return this.dropItems;
+    }
+    // Poseidon end
 
     public boolean isCancelled() {
         return this.cancel;

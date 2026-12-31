@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
@@ -7,6 +8,9 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ItemInWorldManager {
 
@@ -148,6 +152,7 @@ public class ItemInWorldManager {
     }
 
     public boolean c(int i, int j, int k) {
+        boolean dropItems = true; // Poseidon - backport BlockBreakEvent#setDropItems
         // CraftBukkit start
         if (this.player instanceof EntityPlayer) {
             org.bukkit.block.Block block = this.world.getWorld().getBlockAt(i, j, k);
@@ -158,6 +163,7 @@ public class ItemInWorldManager {
             if (event.isCancelled()) {
                 return false;
             }
+            dropItems = event.isDropItems(); // Poseidon - backport BlockBreakEvent#setDropItems
         }
         // CraftBukkit end
 
@@ -165,13 +171,24 @@ public class ItemInWorldManager {
         int i1 = this.world.getData(i, j, k);
 
         this.world.a(this.player, 2001, i, j, k, l + this.world.getData(i, j, k) * 256);
-        boolean flag = this.b(i, j, k);
-        ItemStack itemstack = this.player.G();
+        // Poseidon start - backport BlockDropItemEvent
+        BlockState blockState = this.world.getWorld().getBlockAt(i, j, k).getState();
+        List<EntityItem> drops = new ArrayList<>();
+        boolean flag;
+        ItemStack itemstack;
 
-        // Poseidon start - moved up to fix blocks only harvestable with tool not dropping item on last tool use
-        if (flag && this.player.b(Block.byId[l])) {
-            Block.byId[l].a(this.world, this.player, i, j, k, i1);
-            ((EntityPlayer) this.player).netServerHandler.sendPacket(new Packet53BlockChange(i, j, k, this.world));
+        this.world.capturedDrops = drops;
+        try {
+            flag = this.b(i, j, k);
+            itemstack = this.player.G();
+
+            // Moved up to fix blocks only harvestable with tool not dropping item on last tool use
+            if (flag && this.player.b(Block.byId[l])) {
+                Block.byId[l].a(this.world, this.player, i, j, k, i1);
+                ((EntityPlayer) this.player).netServerHandler.sendPacket(new Packet53BlockChange(i, j, k, this.world));
+            }
+        } finally {
+            this.world.capturedDrops = null;
         }
         // Poseidon end
 
@@ -182,6 +199,12 @@ public class ItemInWorldManager {
                 this.player.H();
             }
         }
+
+        // Poseidon start - backport BlockDropItemEvent
+        if (flag && dropItems) {
+            CraftEventFactory.handleBlockDropItemEvent(blockState, this.player, drops);
+        }
+        // Poseidon end
 
         return flag;
     }

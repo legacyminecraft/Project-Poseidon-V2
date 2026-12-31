@@ -60,6 +60,7 @@ public class World implements IBlockAccess {
     public int n = 0;
     public boolean suppressPhysics = false;
     public boolean suppressOnPlace = false; // Poseidon - run on-place side effects after BlockPlaceEvent
+    public @Nullable List<EntityItem> capturedDrops; // Poseidon - backport BlockDropItemEvent
     private long I = System.currentTimeMillis();
     protected int p = 40;
     public int spawnMonsters;
@@ -939,6 +940,13 @@ public class World implements IBlockAccess {
 
     public boolean addEntity(Entity entity, SpawnReason spawnReason) { // Changed signature, added SpawnReason
     // CraftBukkit end
+        // Poseidon start - backport BlockDropItemEvent
+        if (this.capturedDrops != null && entity instanceof EntityItem entityitem) {
+            this.capturedDrops.add(entityitem);
+            return true;
+        }
+        // Poseidon end
+
         int i = MathHelper.floor(entity.locX / 16.0D);
         int j = MathHelper.floor(entity.locZ / 16.0D);
         boolean flag = entity instanceof EntityHuman;
