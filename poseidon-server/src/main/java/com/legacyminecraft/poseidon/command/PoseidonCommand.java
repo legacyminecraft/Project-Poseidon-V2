@@ -4,15 +4,12 @@ import com.legacyminecraft.poseidon.command.brigadier.CommandSourceStack;
 import com.legacyminecraft.poseidon.command.brigadier.CommandSyntaxExceptionHandler;
 import com.legacyminecraft.poseidon.command.brigadier.Commands;
 import com.legacyminecraft.poseidon.command.brigadier.InternalBrigadierCommand;
-import com.legacyminecraft.poseidon.config.PoseidonGlobalConfig;
-import com.legacyminecraft.poseidon.config.PoseidonWorldConfig;
+import com.legacyminecraft.poseidon.config.PoseidonConfigurations;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import net.minecraft.server.World;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.util.permissions.DefaultPermissions;
 import org.slf4j.Logger;
@@ -56,9 +53,7 @@ public final class PoseidonCommand extends InternalBrigadierCommand {
 
     private static int reload(CommandContext<CommandSourceStack> context) {
         try {
-            PoseidonGlobalConfig.load();
-            PoseidonWorldConfig.loadDefaults();
-            Bukkit.getWorlds().stream().map(w -> ((CraftWorld) w).getHandle()).forEach(World::reloadConfig);
+            PoseidonConfigurations.reload();
             context.getSource().getSender().sendMessage(ChatColor.GREEN + "Poseidon configuration reloaded.");
         } catch (Throwable e) {
             context.getSource().getSender().sendMessage(ChatColor.RED + "An error occurred while reloading the configuration");

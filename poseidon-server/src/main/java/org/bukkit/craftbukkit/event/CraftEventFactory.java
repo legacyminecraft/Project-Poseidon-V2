@@ -61,7 +61,7 @@ import java.util.List;
 public class CraftEventFactory {
     private static boolean canBuild(CraftWorld world, Player player, int x, int z) {
         WorldServer worldServer = world.getHandle();
-        int spawnSize = Bukkit.getServer().getSpawnRadius();
+        int spawnSize = worldServer.getConfig().spawnProtectionRadius; // Poseidon - per-world spawn protection
 
         if (spawnSize <= 0) return true;
         if (player.isOp()) return true;

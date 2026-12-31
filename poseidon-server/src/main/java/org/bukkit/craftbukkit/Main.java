@@ -87,7 +87,7 @@ public class Main {
                         .defaultsTo(true)
                         .describedAs("Log append");
 
-                acceptsAll(asList("b", "bukkit-settings"), "File for bukkit settings")
+                acceptsAll(asList("b", "bukkit-settings"), "Deprecated, only used to migrate an existing bukkit.yml to the Poseidon configuration") // Poseidon
                         .withRequiredArg()
                         .ofType(File.class)
                         .defaultsTo(new File("bukkit.yml"))

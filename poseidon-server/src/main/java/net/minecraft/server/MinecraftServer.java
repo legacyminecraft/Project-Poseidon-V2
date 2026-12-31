@@ -2,7 +2,8 @@ package net.minecraft.server;
 
 import com.legacyminecraft.poseidon.Poseidon;
 import com.legacyminecraft.poseidon.PoseidonServer;
-import com.legacyminecraft.poseidon.migration.LegacyConfigMigration;
+import com.legacyminecraft.poseidon.migration.BukkitConfigMigration;
+import com.legacyminecraft.poseidon.migration.LegacyPoseidonConfigMigration;
 import com.legacyminecraft.poseidon.network.connection.AbstractPlayerConnection;
 import com.legacyminecraft.poseidon.network.connection.ConnectionManager;
 import com.legacyminecraft.poseidon.network.netty.NettyConnectionManager;
@@ -96,7 +97,8 @@ public class MinecraftServer implements Runnable, ICommandListener {
         long j = System.nanoTime(); // Poseidon - moved from below
 
         // Poseidon start
-        LegacyConfigMigration.run();
+        LegacyPoseidonConfigMigration.run();
+        BukkitConfigMigration.run(((File) this.options.valueOf("bukkit-settings")).toPath());
         this.poseidonServer = new PoseidonServer();
         Poseidon.setServer(this.poseidonServer);
         // Poseidon end
@@ -178,7 +180,7 @@ public class MinecraftServer implements Runnable, ICommandListener {
 
         // CraftBukkit start
         if (this.propertyManager.properties.containsKey("spawn-protection")) {
-            log.info("'spawn-protection' in server.properties has been moved to 'settings.spawn-radius' in bukkit.yml. I will move your config for you.");
+            log.info("'spawn-protection' in server.properties has been moved to 'spawn-protection-radius' in config/world-defaults.yml. I will move your config for you."); // Poseidon - merge bukkit.yml into Poseidon configuration
             this.server.setSpawnRadius(this.propertyManager.getInt("spawn-protection", 16));
             this.propertyManager.properties.remove("spawn-protection");
             this.propertyManager.savePropertiesFile();

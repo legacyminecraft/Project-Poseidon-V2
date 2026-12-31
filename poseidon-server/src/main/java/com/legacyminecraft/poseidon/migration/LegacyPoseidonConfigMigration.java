@@ -16,16 +16,16 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
-public final class LegacyConfigMigration {
+public final class LegacyPoseidonConfigMigration {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss-SSS");
-    private static final Logger log = LoggerFactory.getLogger(LegacyConfigMigration.class);
+    private static final Logger log = LoggerFactory.getLogger(LegacyPoseidonConfigMigration.class);
 
     public static void run() {
         try {
             runThrowing();
         } catch (Exception e) {
-            log.error("Failed to migrate legacy configuration file");
+            log.error("Failed to migrate legacy Poseidon configuration file");
             throw new RuntimeException(e);
         }
     }
@@ -36,7 +36,7 @@ public final class LegacyConfigMigration {
             return;
         }
 
-        log.info("Migrating legacy configuration file");
+        log.info("Migrating legacy Poseidon configuration file");
 
         YamlConfigurationLoader loader = PoseidonConfigurations.createLoaderBuilder()
                 .path(legacyConfigPath)
@@ -91,6 +91,6 @@ public final class LegacyConfigMigration {
         PoseidonWorldConfig.saveDefaults();
         Files.move(legacyConfigPath, Paths.get("poseidon.yml." + FORMATTER.format(ZonedDateTime.now()) + ".migrated"));
 
-        log.info("Successfully migrated legacy configuration file");
+        log.info("Successfully migrated legacy Poseidon configuration file");
     }
 }

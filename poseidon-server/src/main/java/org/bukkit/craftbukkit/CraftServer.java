@@ -5,6 +5,8 @@ import com.google.common.collect.MapMaker;
 import com.legacyminecraft.poseidon.Poseidon;
 import com.legacyminecraft.poseidon.PoseidonServer;
 import com.legacyminecraft.poseidon.command.InternalCommandMap;
+import com.legacyminecraft.poseidon.config.PoseidonConfigurations;
+import com.legacyminecraft.poseidon.config.PoseidonWorldConfig;
 import com.legacyminecraft.poseidon.network.ping.ServerIcon;
 import com.legacyminecraft.poseidon.network.protocol.ProtocolManager;
 import com.legacyminecraft.poseidon.performance.spark.PoseidonSpark;
@@ -71,8 +73,6 @@ import org.bukkit.plugin.messaging.Messenger;
 import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitWorker;
-import org.bukkit.util.config.Configuration;
-import org.bukkit.util.config.ConfigurationNode;
 import org.bukkit.util.permissions.DefaultPermissions;
 import org.jline.reader.LineReader;
 import org.jspecify.annotations.Nullable;
@@ -112,7 +112,7 @@ public final class CraftServer implements Server {
     protected final MinecraftServer console;
     protected final ServerConfigurationManager server;
     private final Map<String, World> worlds = new LinkedHashMap<>();
-    private final Configuration configuration;
+    //private final Configuration configuration; // Poseidon - remove
     private final Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions())); // Poseidon - upgrade snakeyaml
 
     // Poseidon start
@@ -133,10 +133,9 @@ public final class CraftServer implements Server {
 
         Bukkit.setServer(this);
 
-        this.configuration = new Configuration((File) console.options.valueOf("bukkit-settings"));
-        loadConfig();
-
         // Poseidon start
+        //this.configuration = new Configuration((File) console.options.valueOf("bukkit-settings"));
+        //loadConfig();
         this.messenger = new StandardMessenger(console.connectionManager);
         this.spark = new PoseidonSpark(this);
         poseidonServer.initialize();
@@ -156,15 +155,14 @@ public final class CraftServer implements Server {
         //ChunkCompressionThread.startThread(); // Poseidon - handle chunk compression when writing packet
     }
 
-    private void loadConfig() {
+    // Poseidon start - remove
+    /*private void loadConfig() {
         this.configuration.load();
-        // Poseidon start - remove built-in database
-        /*configuration.getString("database.url", "jdbc:sqlite:{DIR}{NAME}.db");
+        configuration.getString("database.url", "jdbc:sqlite:{DIR}{NAME}.db");
         configuration.getString("database.username", "bukkit");
         configuration.getString("database.password", "walrus");
         configuration.getString("database.driver", "org.sqlite.JDBC");
-        configuration.getString("database.isolation", "SERIALIZABLE");*/
-        // Poseidon end
+        configuration.getString("database.isolation", "SERIALIZABLE");
 
         this.configuration.getString("settings.update-folder", "update");
         this.configuration.getInt("settings.spawn-radius", 16);
@@ -177,7 +175,8 @@ public final class CraftServer implements Server {
             this.configuration.setProperty("aliases.icanhasbukkit", icanhasbukkit);
         }
         this.configuration.save();
-    }
+    }*/
+    // Poseidon end
 
     public void loadPlugins() {
         this.pluginManager.registerInterface(JavaPluginLoader.class);
@@ -401,7 +400,7 @@ public final class CraftServer implements Server {
     // End Temporary calls
 
     public String getUpdateFolder() {
-        return this.configuration.getString("settings.update-folder", "update");
+        return Poseidon.getConfig().plugins.updateFolder; // Poseidon - merge bukkit.yml into Poseidon configuration
     }
 
     public PluginManager getPluginManager() {
@@ -478,7 +477,7 @@ public final class CraftServer implements Server {
     }
 
     public void reload() {
-        loadConfig();
+        PoseidonConfigurations.reload(); // Poseidon - merge bukkit.yml into Poseidon configuration
         PropertyManager config = new PropertyManager(this.console.options);
 
         this.console.propertyManager = config;
@@ -529,7 +528,7 @@ public final class CraftServer implements Server {
     }
 
     private void loadCustomPermissions() {
-        File file = new File(this.configuration.getString("settings.permissions-file"));
+        File file = new File(Poseidon.getConfig().misc.permissionsFile); // Poseidon - merge bukkit.yml into Poseidon configuration
         FileInputStream stream;
 
         try {
@@ -797,33 +796,24 @@ public final class CraftServer implements Server {
     }
 
     public Map<String, String[]> getCommandAliases() {
-        ConfigurationNode node = this.configuration.getNode("aliases");
+        // Poseidon start - merge bukkit.yml into Poseidon configuration
         Map<String, String[]> result = new LinkedHashMap<>();
-
-        if (node != null) {
-            for (String key : node.getKeys()) {
-                List<String> commands = new ArrayList<>();
-
-                if (node.getProperty(key) instanceof List) {
-                    commands = node.getStringList(key, null);
-                } else {
-                    commands.add(node.getString(key));
-                }
-
-                result.put(key, commands.toArray(new String[0]));
-            }
-        }
-
+        Poseidon.getConfig().commands.aliases.forEach((alias, commands) ->
+                result.put(alias, commands.toArray(new String[0])));
         return result;
+        // Poseidon end
     }
 
     public int getSpawnRadius() {
-        return this.configuration.getInt("settings.spawn-radius", 16);
+        return PoseidonWorldConfig.getDefaults().spawnProtectionRadius; // Poseidon - merge bukkit.yml into Poseidon configuration
     }
 
     public void setSpawnRadius(int value) {
-        this.configuration.setProperty("settings.spawn-radius", value);
-        this.configuration.save();
+        // Poseidon start - merge bukkit.yml into Poseidon configuration
+        PoseidonWorldConfig.getDefaults().spawnProtectionRadius = Math.max(0, value);
+        PoseidonWorldConfig.saveDefaults();
+        this.console.worlds.forEach(WorldServer::reloadConfig);
+        // Poseidon end
     }
 
     public boolean getOnlineMode() {
@@ -835,28 +825,22 @@ public final class CraftServer implements Server {
     }
 
     public @Nullable ChunkGenerator getGenerator(String world) {
-        ConfigurationNode node = this.configuration.getNode("worlds");
+        // Poseidon start - merge bukkit.yml into Poseidon configuration
+        String name = Poseidon.getConfig().plugins.worldGenerators.get(world);
         ChunkGenerator result = null;
 
-        if (node != null) {
-            node = node.getNode(world);
+        if (name != null && !name.isEmpty()) {
+            // Poseidon end
+            String[] split = name.split(":", 2);
+            String id = (split.length > 1) ? split[1] : null;
+            Plugin plugin = this.pluginManager.getPlugin(split[0]);
 
-            if (node != null) {
-                String name = node.getString("generator");
-
-                if ((name != null) && (!name.equals(""))) {
-                    String[] split = name.split(":", 2);
-                    String id = (split.length > 1) ? split[1] : null;
-                    Plugin plugin = this.pluginManager.getPlugin(split[0]);
-
-                    if (plugin == null) {
-                        getLogger().severe("Could not set generator for default world '" + world + "': Plugin '" + split[0] + "' does not exist");
-                    } else if (!plugin.isEnabled()) {
-                        getLogger().severe("Could not set generator for default world '" + world + "': Plugin '" + split[0] + "' is not enabled yet (is it load:STARTUP?)");
-                    } else {
-                        result = plugin.getDefaultWorldGenerator(world, id);
-                    }
-                }
+            if (plugin == null) {
+                getLogger().severe("Could not set generator for default world '" + world + "': Plugin '" + split[0] + "' does not exist");
+            } else if (!plugin.isEnabled()) {
+                getLogger().severe("Could not set generator for default world '" + world + "': Plugin '" + split[0] + "' is not enabled yet (is it load:STARTUP?)");
+            } else {
+                result = plugin.getDefaultWorldGenerator(world, id);
             }
         }
 

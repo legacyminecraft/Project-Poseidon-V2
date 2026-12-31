@@ -459,14 +459,18 @@ public interface Server extends PluginMessageRecipient { // Poseidon - extends P
     Map<String, String[]> getCommandAliases();
 
     /**
-     * Gets the radius, in blocks, around each worlds spawn point to protect
+     * Gets the default radius, in blocks, around each world's spawn point to protect
+     * <p>
+     * Individual worlds can override this value in their configuration.
      *
      * @return Spawn radius, or 0 if none
      */
     int getSpawnRadius();
 
     /**
-     * Sets the radius, in blocks, around each worlds spawn point to protect
+     * Sets the default radius, in blocks, around each world's spawn point to protect
+     * <p>
+     * This does not affect worlds that override this value in their configuration.
      *
      * @param value New spawn radius, or 0 if none
      */

@@ -97,8 +97,10 @@ public class WorldServer extends World implements BlockChangeDelegate {
             i1 = l;
         }
 
-        // CraftBukkit - Configurable spawn protection
-        return i1 > this.getServer().getSpawnRadius() || this.server.serverConfigurationManager.isOp(entityhuman.name);
+        // Poseidon start - per-world spawn protection
+        int radius = getConfig().spawnProtectionRadius;
+        return radius <= 0 || i1 > radius || this.server.serverConfigurationManager.isOp(entityhuman.name);
+        // Poseidon end
     }
 
     protected void c(Entity entity) {

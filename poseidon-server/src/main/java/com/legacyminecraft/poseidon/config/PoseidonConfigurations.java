@@ -6,6 +6,9 @@ import com.legacyminecraft.poseidon.config.constraint.Positive;
 import com.legacyminecraft.poseidon.config.constraint.PositiveOrZero;
 import com.legacyminecraft.poseidon.config.type.Duration;
 import com.legacyminecraft.poseidon.config.type.InetAddressSerializer;
+import net.minecraft.server.World;
+import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.CraftWorld;
 import org.geysermc.configurate.yaml.BlankLineStyle;
 import org.geysermc.configurate.yaml.NodeStyle;
 import org.geysermc.configurate.yaml.YamlConfigurationLoader;
@@ -21,6 +24,12 @@ public final class PoseidonConfigurations {
     public static final String GLOBAL_CONFIG_FILE_NAME = "global-config.yml";
     public static final String WORLD_DEFAULTS_FILE_NAME = "world-defaults.yml";
     public static final String WORLD_CONFIG_FILE_NAME = "world-config.yml";
+
+    public static void reload() {
+        PoseidonGlobalConfig.load();
+        PoseidonWorldConfig.loadDefaults();
+        Bukkit.getWorlds().stream().map(w -> ((CraftWorld) w).getHandle()).forEach(World::reloadConfig);
+    }
 
     public static YamlConfigurationLoader.Builder createLoaderBuilder() {
         return YamlConfigurationLoader.builder()

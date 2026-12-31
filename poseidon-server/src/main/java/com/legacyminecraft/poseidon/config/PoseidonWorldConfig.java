@@ -8,6 +8,7 @@ import org.geysermc.configurate.yaml.YamlConfigurationLoader;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.loader.HeaderMode;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Comment;
 import org.spongepowered.configurate.objectmapping.meta.PostProcess;
@@ -91,6 +92,7 @@ public final class PoseidonWorldConfig {
 
         YamlConfigurationLoader loader = PoseidonConfigurations.createLoaderBuilder()
                 .path(path)
+                .headerMode(HeaderMode.PRESERVE)
                 .defaultOptions(opt -> opt.header(
                         WORLD_HEADER.formatted(CONFIG_FOLDER, WORLD_DEFAULTS_FILE_NAME, worldFolder.getFileName())))
                 .build();
@@ -380,6 +382,12 @@ public final class PoseidonWorldConfig {
         Set to 0 to always spawn players at the same position.""")
     @PositiveOrZero
     public int spawnRandomizationRadius = 10;
+
+    @Comment("""
+        The radius in blocks around the world spawn in which only operators can build.
+        Set to 0 to disable spawn protection.""")
+    @PositiveOrZero
+    public int spawnProtectionRadius = 16;
 
     @Comment("Whether to move players who are stuck inside blocks upwards to a free position when they join.")
     public boolean teleportToHighestSafeBlockOnJoin = false;

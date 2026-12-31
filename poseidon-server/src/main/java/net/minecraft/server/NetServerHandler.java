@@ -566,7 +566,7 @@ public class NetServerHandler extends NetHandler implements ICommandListener {
 
             if (packet14blockdig.e == 0) {
                 // CraftBukkit
-                if (i1 < this.server.getSpawnRadius() && !flag) {
+                if (i1 < worldserver.getConfig().spawnProtectionRadius && !flag) { // Poseidon - per-world spawn protection
                     this.player.netServerHandler.sendPacket(new Packet53BlockChange(i, j, k, worldserver));
                 } else {
                     // CraftBukkit - add face argument

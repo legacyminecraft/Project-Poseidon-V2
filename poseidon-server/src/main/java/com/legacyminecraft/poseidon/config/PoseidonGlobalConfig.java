@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -525,7 +526,49 @@ public final class PoseidonGlobalConfig {
 
     @ConfigSerializable
     public static final class Commands {
+        @Comment("""
+            Additional names for commands. Each alias runs all commands in its list, without a leading slash.
+            An alias with the name of an existing command replaces it, and an empty list disables that command.
+            Requires a restart to take effect.""")
+        public Map<String, List<String>> aliases = Map.of();
+
         @Comment("The names of plugins to hide from the /plugins and /version commands. Names are case-sensitive.")
         public List<String> hiddenPlugins = List.of();
+
+        @PostProcess
+        private void postProcess() {
+            if (isFirstLoad) {
+                this.aliases = Map.of("icanhasbukkit", List.of("version"));
+            }
+        }
+    }
+
+    @Comment("Settings for plugins.")
+    public Plugins plugins;
+
+    @ConfigSerializable
+    public static final class Plugins {
+        @Comment("""
+            The folder inside the plugins folder from which updated plugin files are installed.
+            Updates are installed when the server starts.""")
+        public String updateFolder = "update";
+
+        @Comment("""
+            The plugins that generate worlds, as a map of world names to generators.
+            A generator has the format 'PluginName' or 'PluginName:id'. Other worlds use the built-in generator.
+            The plugin must be loaded on startup (load: STARTUP) to generate the main world and its nether.
+            Only affects newly generated chunks. Requires a restart to take effect.""")
+        public Map<String, String> worldGenerators = Map.of();
+    }
+
+    @Comment("Miscellaneous settings.")
+    public Misc misc;
+
+    @ConfigSerializable
+    public static final class Misc {
+        @Comment("""
+            The file in which custom permissions are defined.
+            Requires a restart to take effect.""")
+        public String permissionsFile = "permissions.yml";
     }
 }
