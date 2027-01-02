@@ -4,6 +4,7 @@ import com.legacyminecraft.poseidon.Poseidon;
 import com.legacyminecraft.poseidon.network.connection.AbstractPlayerConnection;
 import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
 import com.legacyminecraft.poseidon.network.login.LoginState;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +18,11 @@ public final class ForwardedPlayerDataListener implements PluginMessageListener 
     private static final Logger log = LoggerFactory.getLogger(ForwardedPlayerDataListener.class);
 
     @Override
-    public void onPluginMessageReceived(PlayerConnection source, String channel, byte[] message) {
+    public void onPluginMessageReceived(String channel, Player player, byte[] message) {
+    }
+
+    @Override
+    public void onPluginMessageReceived(String channel, PlayerConnection source, byte[] message) {
         if (!(source instanceof AbstractPlayerConnection connection)) {
             return;
         }

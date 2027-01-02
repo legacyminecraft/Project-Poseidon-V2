@@ -1,10 +1,17 @@
 package net.minecraft.server;
 
 import com.legacyminecraft.poseidon.network.connection.AbstractPlayerConnection;
-import org.bukkit.craftbukkit.plugin.messaging.StandardMessenger;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 
 public abstract class NetHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(NetHandler.class); // Poseidon
 
     public NetHandler() {}
 
@@ -227,17 +234,31 @@ public abstract class NetHandler {
     // Poseidon start - implement plugin messaging
     public final void handlePluginMessage(Packet250PluginMessage pluginMessage) {
         AbstractPlayerConnection connection = getConnection();
+        if (!connection.isConnected()) {
+            return;
+        }
+
         String channel = pluginMessage.channel;
         byte[] message = pluginMessage.message;
 
-        switch (channel) {
-            case StandardMessenger.REGISTER_CHANNEL ->
-                    StandardMessenger.decodeChannels(message).forEach(connection::addChannel);
-            case StandardMessenger.UNREGISTER_CHANNEL ->
-                    StandardMessenger.decodeChannels(message).forEach(connection::removeChannel);
-            default ->
-                    getServer().server.getMessenger().dispatchInboundMessage(connection, channel, message);
+        try {
+            switch (channel) {
+                case Packet250PluginMessage.REGISTER_CHANNEL ->
+                        decodeChannels(message).forEach(connection::addChannel);
+                case Packet250PluginMessage.UNREGISTER_CHANNEL ->
+                        decodeChannels(message).forEach(connection::removeChannel);
+                default ->
+                        getServer().server.getMessenger().dispatchIncomingMessage(connection, channel, message);
+            }
+        } catch (Exception e) {
+            log.error("Couldn't handle plugin message on channel {}", channel, e);
+            connection.disconnect("Invalid plugin message payload");
         }
+    }
+
+    private static List<String> decodeChannels(byte[] message) {
+        String channels = new String(message, StandardCharsets.UTF_8);
+        return Arrays.stream(channels.split("\0")).filter(channel -> !channel.isEmpty()).toList();
     }
     // Poseidon end
 }

@@ -1,34 +1,23 @@
 package org.bukkit.event.player;
 
 import com.legacyminecraft.poseidon.PoseidonBackport;
-import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
-import org.bukkit.event.Event;
+import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 
 /**
- * This event is fired when a {@link PlayerConnection} registers or unregisters
- * for a plugin channel.
+ * This event is called after a player registers or unregisters a new plugin
+ * channel.
  */
 @PoseidonBackport
-public abstract class PlayerChannelEvent extends Event {
+public abstract class PlayerChannelEvent extends PlayerEvent {
 
     private static final HandlerList HANDLER_LIST = new HandlerList();
 
-    private final PlayerConnection connection;
     private final String channel;
 
-    public PlayerChannelEvent(PlayerConnection connection, String channel) {
-        this.connection = connection;
+    public PlayerChannelEvent(Player player, String channel) {
+        super(Type.FIXED_EVENT, player);
         this.channel = channel;
-    }
-
-    /**
-     * Returns the player connection involved in this event.
-     *
-     * @return the player connection
-     */
-    public final PlayerConnection getConnection() {
-        return this.connection;
     }
 
     /**

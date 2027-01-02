@@ -96,6 +96,7 @@ import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.messaging.StandardMessenger;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
@@ -103,9 +104,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -723,6 +726,26 @@ public class CraftWorld implements World {
 
         return list;
     }
+
+    // Poseidon start - implement plugin messaging
+    public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+        StandardMessenger.validatePluginMessage(this.server.getMessenger(), source, channel, message);
+
+        for (Player player : getPlayers()) {
+            player.sendPluginMessage(source, channel, message);
+        }
+    }
+
+    public Set<String> getListeningPluginChannels() {
+        Set<String> result = new HashSet<>();
+
+        for (Player player : getPlayers()) {
+            result.addAll(player.getListeningPluginChannels());
+        }
+
+        return result;
+    }
+    // Poseidon end
 
     public void save() {
         boolean oldSave = this.world.canSave;

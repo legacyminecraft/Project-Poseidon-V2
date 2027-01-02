@@ -1,16 +1,19 @@
 package org.bukkit.event.player;
 
 import com.legacyminecraft.poseidon.PoseidonBackport;
-import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
+import org.bukkit.entity.Player;
 
 /**
- * This event is fired when a {@link PlayerConnection} unregisters for a plugin
+ * This is called immediately after a player unregisters from a plugin
  * channel.
+ * <p>
+ * This event is not called for channels that the client unregisters before it
+ * has finished logging in.
  */
 @PoseidonBackport
 public class PlayerUnregisterChannelEvent extends PlayerChannelEvent {
 
-    public PlayerUnregisterChannelEvent(PlayerConnection connection, String channel) {
-        super(connection, channel);
+    public PlayerUnregisterChannelEvent(Player player, String channel) {
+        super(player, channel);
     }
 }

@@ -470,8 +470,8 @@ public final class SimplePluginManager implements PluginManager {
             }
 
             try {
-                this.server.getMessenger().unregisterInboundChannels(plugin);
-                this.server.getMessenger().unregisterOutboundChannels(plugin);
+                this.server.getMessenger().unregisterIncomingPluginChannel(plugin);
+                this.server.getMessenger().unregisterOutgoingPluginChannel(plugin);
             } catch (Throwable ex) {
                 this.server.getLogger().log(Level.SEVERE, "Error occurred (in the plugin loader) while unregistering plugin channels for " + plugin.getDescription().getFullName() + " (Is it up to date?): " + ex.getMessage(), ex);
             }

@@ -55,7 +55,7 @@ public final class PoseidonServer {
         getProtocolManager().registerDefaults();
         Bukkit.getPluginManager().registerEvents(PacketRateLimiter.LISTENER, InternalBukkitAccess.INSTANCE);
         Bukkit.getPluginManager().registerEvents(PingCalculator.LISTENER, InternalBukkitAccess.INSTANCE);
-        Bukkit.getMessenger().registerInboundChannel(InternalBukkitAccess.INSTANCE,
+        Bukkit.getMessenger().registerIncomingPluginChannel(InternalBukkitAccess.INSTANCE,
                 PlayerDataForwarding.CHANNEL, ForwardedPlayerDataListener.INSTANCE);
         DefaultPermissions.registerPermission(
                 "poseidon.anticheat.anti-xray.exempt",

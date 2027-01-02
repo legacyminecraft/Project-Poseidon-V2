@@ -1,16 +1,18 @@
 package org.bukkit.event.player;
 
 import com.legacyminecraft.poseidon.PoseidonBackport;
-import com.legacyminecraft.poseidon.network.connection.PlayerConnection;
+import org.bukkit.entity.Player;
 
 /**
- * This event is fired when a {@link PlayerConnection} registers for a plugin
- * channel.
+ * This is called immediately after a player registers for a plugin channel.
+ * <p>
+ * This event is not called for channels that the client registers before it
+ * has finished logging in.
  */
 @PoseidonBackport
 public class PlayerRegisterChannelEvent extends PlayerChannelEvent {
 
-    public PlayerRegisterChannelEvent(PlayerConnection connection, String channel) {
-        super(connection, channel);
+    public PlayerRegisterChannelEvent(Player player, String channel) {
+        super(player, channel);
     }
 }

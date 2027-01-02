@@ -1,6 +1,8 @@
 package com.legacyminecraft.poseidon.network.connection;
 
 import com.google.common.base.Preconditions;
+import com.google.common.io.ByteArrayDataOutput;
+import com.google.common.io.ByteStreams;
 import com.legacyminecraft.poseidon.network.login.LoginState;
 import com.legacyminecraft.poseidon.network.ping.ServerListPingHandler;
 import com.legacyminecraft.poseidon.network.protocol.OutboundPacket;
@@ -11,14 +13,15 @@ import net.minecraft.server.NetHandler;
 import net.minecraft.server.NetServerHandler;
 import net.minecraft.server.Packet250PluginMessage;
 import org.bukkit.Bukkit;
-import org.bukkit.craftbukkit.plugin.messaging.StandardMessenger;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerRegisterChannelEvent;
 import org.bukkit.event.player.PlayerUnregisterChannelEvent;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.messaging.StandardMessenger;
 import org.jspecify.annotations.Nullable;
 
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,8 +54,8 @@ public abstract class AbstractPlayerConnection implements PlayerConnection, INet
     public abstract void sendPacket(OutboundPacket packet);
 
     @Override
-    public void sendPluginMessage(Plugin owningPlugin, String channel, byte[] message) {
-        StandardMessenger.validatePluginMessage(Bukkit.getMessenger(), owningPlugin, channel, message);
+    public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+        StandardMessenger.validatePluginMessage(Bukkit.getMessenger(), source, channel, message);
 
         if (this.channels.contains(channel)) {
             sendPacket(new Packet250PluginMessage(channel, message));
@@ -64,48 +67,44 @@ public abstract class AbstractPlayerConnection implements PlayerConnection, INet
     }
 
     @Override
-    public Set<String> getListeningChannels() {
+    public Set<String> getListeningPluginChannels() {
         return Set.copyOf(this.channels);
     }
 
     public void addChannel(String channel) {
+        Preconditions.checkState(this.channels.size() < 128, "Cannot register channel. Too many channels registered!");
+        StandardMessenger.validateChannel(channel);
         if (this.channels.add(channel)) {
-            new PlayerRegisterChannelEvent(this, channel).callEvent();
+            Player player = getPlayer();
+            if (player != null) {
+                Bukkit.getPluginManager().callEvent(new PlayerRegisterChannelEvent(player, channel));
+            }
         }
     }
 
     public void removeChannel(String channel) {
+        StandardMessenger.validateChannel(channel);
         if (this.channels.remove(channel)) {
-            new PlayerUnregisterChannelEvent(this, channel).callEvent();
-        }
-    }
-
-    public void notifyChannelsRegistered(Set<String> channels) {
-        notifyChannels(channels, true);
-    }
-
-    public void notifyChannelsUnregistered(Set<String> channels) {
-        notifyChannels(channels, false);
-    }
-
-    private void notifyChannels(Set<String> channels, boolean register) {
-        String channel = register ? StandardMessenger.REGISTER_CHANNEL : StandardMessenger.UNREGISTER_CHANNEL;
-        if (!channels.isEmpty() && this.supportsMessaging.get()) {
-            byte[] encodedChannels = StandardMessenger.encodeChannels(channels);
-            sendPacket(new Packet250PluginMessage(channel, encodedChannels));
+            Player player = getPlayer();
+            if (player != null) {
+                Bukkit.getPluginManager().callEvent(new PlayerUnregisterChannelEvent(player, channel));
+            }
         }
     }
 
     public void sendSupportedChannels() {
         if (this.supportsMessaging.get()) {
-            Set<String> channels = Bukkit.getMessenger().getInboundChannels().stream()
+            Set<String> channels = Bukkit.getMessenger().getIncomingChannels().stream()
                     .filter(channel -> !channel.equals(PlayerDataForwarding.CHANNEL))
                     .collect(Collectors.toSet());
 
-            if (!channels.isEmpty()) {
-                byte[] encodedChannels = StandardMessenger.encodeChannels(channels);
-                sendPacket(new Packet250PluginMessage(StandardMessenger.REGISTER_CHANNEL, encodedChannels));
+            // Send the list even if it is empty, so that the client knows that the server supports plugin messaging
+            ByteArrayDataOutput output = ByteStreams.newDataOutput();
+            for (String channel : channels) {
+                output.write(channel.getBytes(StandardCharsets.UTF_8));
+                output.write(0);
             }
+            sendPacket(new Packet250PluginMessage(Packet250PluginMessage.REGISTER_CHANNEL, output.toByteArray()));
         }
     }
 

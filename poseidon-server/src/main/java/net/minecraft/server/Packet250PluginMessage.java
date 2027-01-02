@@ -15,6 +15,9 @@ public class Packet250PluginMessage extends Packet implements DuplexPacket {
             Packet250PluginMessage::a, Packet250PluginMessage::new
     );
 
+    public static final String REGISTER_CHANNEL = "REGISTER";
+    public static final String UNREGISTER_CHANNEL = "UNREGISTER";
+
     public String channel;
     public byte[] message;
 
@@ -28,7 +31,7 @@ public class Packet250PluginMessage extends Packet implements DuplexPacket {
     }
 
     public void a(DataInput input) throws IOException {
-        this.channel = ProtocolUtil.readString(input, Messenger.MAX_CHANNEL_LENGTH);
+        this.channel = ProtocolUtil.readString(input, Messenger.MAX_CHANNEL_SIZE);
         this.message = readMessage(input);
     }
 

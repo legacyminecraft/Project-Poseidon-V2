@@ -15,6 +15,7 @@ import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataHolder;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.messaging.PluginMessageRecipient;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
 /**
  * Represents a world, which may contain entities, chunks and blocks
  */
-public interface World extends PersistentDataHolder { // Poseidon - extends PersistentDataHolder
+public interface World extends PersistentDataHolder, PluginMessageRecipient { // Poseidon - extends PersistentDataHolder, PluginMessageRecipient
 
     /**
      * Gets the {@link Block} at the given coordinates

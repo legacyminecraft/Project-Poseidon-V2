@@ -42,9 +42,6 @@ public interface PlayerConnection extends PluginMessageRecipient {
 
     /**
      * Returns the connection flags the client sent when logging in.
-     * <p>
-     * If the most significant bit is set to {@code 1}, the client is
-     * expected to support plugin messaging.
      *
      * @return the connection flags
      */
@@ -61,6 +58,7 @@ public interface PlayerConnection extends PluginMessageRecipient {
      * Known bits:
      * <ul>
      *     <li>{@code 0}: The client has a session and can authenticate
+     *     <li>{@code 1}: The client supports plugin messaging
      *     <li>{@code 30}: The client is Beta Evolutions
      * </ul>
      *

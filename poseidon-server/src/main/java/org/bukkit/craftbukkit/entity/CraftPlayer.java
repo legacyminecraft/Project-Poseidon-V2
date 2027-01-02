@@ -34,6 +34,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.map.MapView;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.messaging.StandardMessenger;
 import org.bukkit.profile.PlayerProfile;
 import org.jspecify.annotations.Nullable;
 
@@ -146,12 +147,18 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
     // Poseidon end
 
     // Poseidon start - implement plugin messaging
-    public void sendPluginMessage(Plugin owningPlugin, String channel, byte[] message) {
-        getConnection().sendPluginMessage(owningPlugin, channel, message);
+    public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+        StandardMessenger.validatePluginMessage(this.server.getMessenger(), source, channel, message);
+
+        PlayerConnection connection = getConnection();
+        if (connection != null) {
+            connection.sendPluginMessage(source, channel, message);
+        }
     }
 
-    public Set<String> getListeningChannels() {
-        return getConnection().getListeningChannels();
+    public Set<String> getListeningPluginChannels() {
+        PlayerConnection connection = getConnection();
+        return connection == null ? Set.of() : connection.getListeningPluginChannels();
     }
     // Poseidon end
 

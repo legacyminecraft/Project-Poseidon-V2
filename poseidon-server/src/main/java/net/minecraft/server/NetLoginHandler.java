@@ -131,6 +131,14 @@ public class NetLoginHandler extends NetHandler {
         } else {
             this.networkManager.queue(new Packet2Handshake("-"));
         }
+
+        // Poseidon start - a client that sets bit 1 supports plugin messaging
+        // The channel list tells it that it can register its own channels before logging in
+        if (this.networkManager.hasHandshakeFlag(1)) {
+            this.networkManager.enablePluginMessaging();
+            this.networkManager.sendSupportedChannels();
+        }
+        // Poseidon end
     }
 
     public void a(Packet1Login packet1login) {
@@ -142,11 +150,7 @@ public class NetLoginHandler extends NetHandler {
         }
         this.networkManager.setLoginState(LoginState.LOGIN);
 
-        byte connectionFlags = packet1login.d;
-        this.networkManager.setConnectionFlags(connectionFlags);
-        if ((connectionFlags & 128) != 0) {
-            this.networkManager.enablePluginMessaging();
-        }
+        this.networkManager.setConnectionFlags(packet1login.d);
         // Poseidon end
 
         this.g = packet1login.name;
@@ -182,7 +186,6 @@ public class NetLoginHandler extends NetHandler {
             NetServerHandler netserverhandler = new NetServerHandler(this.server, this.networkManager, entityplayer);
 
             netserverhandler.sendPacket(new Packet1Login("", entityplayer.id, worldserver.getSeed(), (byte) worldserver.worldProvider.dimension));
-            netserverhandler.getConnection().sendSupportedChannels(); // Poseidon
             netserverhandler.sendPacket(new Packet6SpawnPosition(chunkcoordinates.x, chunkcoordinates.y, chunkcoordinates.z));
             this.server.serverConfigurationManager.a(entityplayer, worldserver);
             // this.server.serverConfigurationManager.sendAll(new Packet3Chat("\u00A7e" + entityplayer.name + " joined the game."));  // CraftBukkit - message moved to join event

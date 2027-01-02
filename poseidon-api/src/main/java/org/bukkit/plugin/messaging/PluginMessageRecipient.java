@@ -6,33 +6,36 @@ import org.bukkit.plugin.Plugin;
 import java.util.Set;
 
 /**
- * Represents an object which is capable of receiving plugin messages.
+ * Represents a possible recipient for a Plugin Message.
  */
 @PoseidonBackport
 public interface PluginMessageRecipient {
+    /**
+     * Sends this recipient a Plugin Message on the specified outgoing
+     * channel.
+     * <p>
+     * The message may not be larger than {@link Messenger#MAX_MESSAGE_SIZE}
+     * bytes, and the plugin must be registered to send messages on the
+     * specified channel.
+     *
+     * @param source The plugin that sent this message.
+     * @param channel The channel to send this message on.
+     * @param message The raw message to send.
+     * @throws IllegalArgumentException Thrown if the source plugin is
+     *     disabled.
+     * @throws IllegalArgumentException Thrown if source, channel or message
+     *     is null.
+     * @throws MessageTooLargeException Thrown if the message is too big.
+     * @throws ChannelNotRegisteredException Thrown if the channel is not
+     *     registered for this plugin.
+     */
+    void sendPluginMessage(Plugin source, String channel, byte[] message);
 
     /**
-     * Sends this recipient a plugin message on an outbound plugin channel.
-     * <p>
-     * The message may not be larger than {@link Messenger#MAX_MESSAGE_LENGTH}
-     * bytes, and the channel must be registered to the server's messenger.
-     * <p>
-     * If this recipient is not listening on the channel, the plugin message
-     * will not be sent.
+     * Gets a set containing all the Plugin Channels that this client is
+     * listening on.
      *
-     * @param owningPlugin the plugin that owns the channel
-     * @param channel the channel to send the plugin message on
-     * @param message the plugin message data
-     * @throws IllegalStateException if the channel is not registered or the
-     *         specified plugin does not own the channel
+     * @return Set containing all the channels that this client may accept.
      */
-    void sendPluginMessage(Plugin owningPlugin, String channel, byte[] message);
-
-    /**
-     * Returns a set of all plugin channels that this recipient is listening
-     * on.
-     *
-     * @return all channels that this recipient is listening on
-     */
-    Set<String> getListeningChannels();
+    Set<String> getListeningPluginChannels();
 }

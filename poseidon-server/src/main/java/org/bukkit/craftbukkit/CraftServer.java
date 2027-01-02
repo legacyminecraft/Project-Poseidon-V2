@@ -46,7 +46,6 @@ import org.bukkit.craftbukkit.inventory.CraftShapedRecipe;
 import org.bukkit.craftbukkit.inventory.CraftShapelessRecipe;
 import org.bukkit.craftbukkit.map.CraftMapView;
 import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
-import org.bukkit.craftbukkit.plugin.messaging.StandardMessenger;
 import org.bukkit.craftbukkit.profile.CraftPlayerProfile;
 import org.bukkit.craftbukkit.scheduler.CraftScheduler;
 import org.bukkit.entity.Player;
@@ -70,6 +69,7 @@ import org.bukkit.plugin.SimplePluginManager;
 import org.bukkit.plugin.SimpleServicesManager;
 import org.bukkit.plugin.java.JavaPluginLoader;
 import org.bukkit.plugin.messaging.Messenger;
+import org.bukkit.plugin.messaging.StandardMessenger;
 import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitWorker;
@@ -97,8 +97,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 public final class CraftServer implements Server {
     private final String serverName;
@@ -106,7 +104,7 @@ public final class CraftServer implements Server {
     private final String protocolVersion = "1.7.3";
     private final ServicesManager servicesManager = new SimpleServicesManager();
     private final BukkitScheduler scheduler = new CraftScheduler(); // Poseidon - modern scheduler
-    private final Messenger messenger; // Poseidon - implement plugin messaging
+    private final Messenger messenger = new StandardMessenger(); // Poseidon - implement plugin messaging
     private final InternalCommandMap commandMap = new InternalCommandMap(this); // Poseidon - SimpleCommandMap -> InternalCommandMap
     private final PluginManager pluginManager = new SimplePluginManager(this, this.commandMap);
     protected final MinecraftServer console;
@@ -136,7 +134,6 @@ public final class CraftServer implements Server {
         // Poseidon start
         //this.configuration = new Configuration((File) console.options.valueOf("bukkit-settings"));
         //loadConfig();
-        this.messenger = new StandardMessenger(console.connectionManager);
         this.spark = new PoseidonSpark(this);
         poseidonServer.initialize();
         this.commandMap.setDefaultCommands(this);
@@ -422,17 +419,22 @@ public final class CraftServer implements Server {
         return this.messenger;
     }
 
-    public void sendPluginMessage(Plugin owningPlugin, String channel, byte[] message) {
-        StandardMessenger.validatePluginMessage(this.messenger, owningPlugin, channel, message);
+    public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+        StandardMessenger.validatePluginMessage(this.messenger, source, channel, message);
 
-        this.console.connectionManager.getConnections().forEach(connection ->
-                connection.sendPluginMessage(owningPlugin, channel, message));
+        for (Player player : getOnlinePlayers()) {
+            player.sendPluginMessage(source, channel, message);
+        }
     }
 
-    public Set<String> getListeningChannels() {
-        return StreamSupport.stream(this.console.connectionManager.getConnections().spliterator(), false)
-                .flatMap(connection -> connection.getListeningChannels().stream())
-                .collect(Collectors.toSet());
+    public Set<String> getListeningPluginChannels() {
+        Set<String> result = new HashSet<>();
+
+        for (Player player : getOnlinePlayers()) {
+            result.addAll(player.getListeningPluginChannels());
+        }
+
+        return result;
     }
     // Poseidon end
 
